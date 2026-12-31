@@ -1,48 +1,96 @@
 # ArgoCD Sandbox — `garpunkal.dev` (`qa` / `uat` / `prod`)
 
-Local AKS-style GitOps sandbox deploying **`garpunkal.dev`** via:
-- **Argo CD `ApplicationSet`** (`argocd/applicationset.yaml`) watching this GitHub repo
-- **Helm** (`helm/garpunkal-web/`) with per-environment value files (`values-qa.yaml`, `values-uat.yaml`, `values-prod.yaml`)
-- **Docker** (`docker/`) pushed to a local container registry (`localhost:5001/garpunkal-web:v1`)
-- **External Secrets Operator (ESO) + HashiCorp Vault (dev)** syncing per-env secrets every `10s`
-- **Stakater Reloader** automatically performing zero-downtime rolling restarts when a secret rotates
+Local AKS-style GitOps platform deploying **`garpunkal.dev`** with:
+- **Argo CD `ApplicationSet`** (`argocd/applicationset.yaml`) managing `qa`, `uat`, and `prod`
+- **Helm** (`helm/garpunkal-web/`) with per-environment value files (`values-qa.yaml`, `values-uat.yaml`, `values-prod.yaml`) and `revisionHistoryLimit: 3`
+- **GitHub Actions CI → GHCR** (`.github/workflows/build-and-deploy.yml`) building multi-arch (`linux/amd64,linux/arm64`) Docker images and auto-bumping `values-qa.yaml` **only after the push succeeds**
+- **External Secrets Operator (ESO) + HashiCorp Vault (dev)** syncing per-env secrets & a shared key (`secret/shared/api`) every `10s`
+- **Stakater Reloader** automatically performing zero-downtime rolling restarts (`maxUnavailable: 0`) when secrets rotate
+- **Traefik Ingress** (`qa.localhost:8000`, `uat.localhost:8000`, `prod.localhost:8000`, `api.localhost:8000`)
+- **Prometheus + Grafana** scraping nodes, pods, and Traefik metrics
 
-## Environments
+---
 
-| Environment | Argo CD App | Namespace | Replicas | Local Port |
-|-------------|-------------|-----------|----------|------------|
-| `qa` | `garpunkal-qa` | `garpunkal-qa` | 1 | `http://localhost:9001` |
-| `uat` | `garpunkal-uat` | `garpunkal-uat` | 2 | `http://localhost:9002` |
-| `prod` | `garpunkal-prod` | `garpunkal-prod` | 3 | `http://localhost:9003` |
+## Master URL List
 
-Each page injects a floating badge showing its **Environment**, **Pod Name**, **Start Time (UTC)**, and **live secret** from Vault.
+| Service | URL | Login / Notes |
+|---------|-----|---------------|
+| **QA (via Traefik)** | http://qa.localhost:8000 | Auto-deployed by GitHub Actions CI → GHCR |
+| **UAT (via Traefik)** | http://uat.localhost:8000 | 2 replicas |
+| **PROD (via Traefik)** | http://prod.localhost:8000 | 4 replicas |
+| **Shared Key API (JSON)** | http://api.localhost:8000 | Reads the same `secret/shared/api` key |
+| **Argo CD UI** | https://localhost:8080 | `admin` / initial secret password |
+| **Grafana** | http://localhost:3000 | `admin` / `admin` |
+| **Prometheus** | http://localhost:9090 | Status → Targets (`traefik`, nodes, pods) |
+| **Traefik Dashboard** | http://localhost:9000/dashboard/ | HTTP Routers & Services |
+| **GitHub Actions CI** | https://github.com/garpunkal/ArgoCD/actions | Multi-arch Docker builds |
+| **GHCR Package** | https://github.com/users/garpunkal/packages/container/package/garpunkal-web | `ghcr.io/garpunkal/garpunkal-web` |
 
-## Try GitOps Sync
-1. Edit `replicaCount` in `helm/garpunkal-web/values-qa.yaml` (e.g. `1` → `2`).
-2. `git add . && git commit -m "scale qa to 2" && git push`
-3. Watch Argo CD (**https://localhost:8080**) detect the commit and automatically scale `garpunkal-qa`!
+---
 
-## Try Live Secret Rotation (like Azure Key Vault)
-Rotate one environment or all three at once:
+## 5-Minute Live Demo Script
+
+### 1. Show the Apps (via Traefik)
+Open:
+- **QA:** http://qa.localhost:8000
+- **UAT:** http://uat.localhost:8000
+- **PROD:** http://prod.localhost:8000
+- **Shared API:** http://api.localhost:8000
+
+Point out the floating **info badge** (bottom-right) on each site:
+- Environment pill + image tag + namespace
+- **Image:** full `repository:tag`
+- **Node & Pod (IP):** proves load balancing across worker nodes
+- **Started:** UTC pod start time (changes on rollout!)
+- **Env Secret:** unique per environment (`qa`, `uat`, `prod`)
+- **Shared Key (web / api):** live comparison against `http://api.localhost:8000` with green **`(MATCH)`**
+
+### 2. Show GitOps (Argo CD)
+Open **https://localhost:8080** and show:
+- All 3 apps generated from one **`ApplicationSet`** (`garpunkal-qa`, `garpunkal-uat`, `garpunkal-prod`)
+- **`Synced` / `Healthy`** status and live resource graph
+- ReplicaSet rollback history capped at **`revisionHistoryLimit: 3`**
+- *Bonus drift demo:* run `kubectl scale deployment garpunkal-prod -n garpunkal-prod --replicas=6` and watch Argo CD automatically self-heal it back to `4`!
+
+### 3. Show CI/CD (GitHub Actions → GHCR → Argo CD)
+Open **https://github.com/garpunkal/ArgoCD/actions** and show:
+- Pushing to `docker/**` builds a **multi-arch image** (`linux/amd64,linux/arm64`)
+- Pushes to **`ghcr.io/garpunkal/garpunkal-web:sha-<short>`**
+- **Only after the push succeeds**, the bot commits `image.tag` to `helm/garpunkal-web/values-qa.yaml` (with `[skip ci]`)
+- Argo CD detects the commit and rolls out **QA only** (UAT & PROD stay untouched until promoted!)
+
+### 4. Demo Live Zero-Downtime Secret Rotation (All 4 Apps)
+Keep a browser tab open on QA/UAT/PROD and run:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1 -Value "demo-live-999"
+```
+Watch:
+- Within ~10s, **ESO** updates the Kubernetes `Secret` in all 4 namespaces
+- **Stakater Reloader** automatically triggers rolling restarts across `shared-api`, `garpunkal-qa`, `garpunkal-uat`, and `garpunkal-prod`
+- The badge briefly flips to **`(SYNCING)`**, then back to green **`(MATCH)`** on **`demo-live-999`** with new pod names & timestamps — **zero dropped requests through Traefik!**
+
+To rotate just one environment's secret instead:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\rotate-secret.ps1 -Env qa -Value "new-qa-key-99"
-powershell -ExecutionPolicy Bypass -File .\scripts\rotate-secret.ps1 -Env all
 ```
-Within ~10 seconds ESO updates the Kubernetes `Secret` and Reloader triggers a zero-downtime rolling restart (`maxUnavailable: 0`). Refresh your browser tab to see the new pod name, timestamp, and rotated secret!
 
-## Build & Push a New Docker Image
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\build-and-push.ps1 -Tag v2
-```
-Then update `image.tag` in `helm/garpunkal-web/values.yaml` (or just one env like `values-qa.yaml`!), commit, and push.
+### 5. Show Observability (Traefik + Prometheus + Grafana)
+- **Traefik Dashboard:** http://localhost:9000/dashboard/ → **HTTP Routers** (`qa.localhost`, `uat.localhost`, `prod.localhost`, `api.localhost`)
+- **Grafana:** http://localhost:3000 (`admin` / `admin`) → **Dashboards** → **Kubernetes / Compute Resources / Namespace (Pods)** — show the rollout blip in CPU/RAM/pod count!
+- **Prometheus:** http://localhost:9090 → **Status → Targets** (show `traefik` and all cluster targets **`UP`**)
+
+---
 
 ## How This Maps to Azure / AKS
+
 | Local Sandbox | Real Azure / AKS |
 |---------------|------------------|
 | `kind` (3 nodes) | AKS cluster |
-| `kind-registry` (`localhost:5001`) | Azure Container Registry (ACR) |
+| `ghcr.io/garpunkal/garpunkal-web` | Azure Container Registry (ACR) |
 | HashiCorp Vault (dev) | Azure Key Vault |
 | `vault-token` Secret | Azure Workload Identity |
 | `ExternalSecret` (`vault`) | `ExternalSecret` (`azurekv`) |
-| Stakater Reloader | Stakater Reloader (same!) |
-| Argo CD `ApplicationSet` | Argo CD `ApplicationSet` (same!) |
+| Stakater Reloader | Stakater Reloader *(same!)* |
+| Traefik Ingress | Traefik / NGINX / App Gateway for Containers |
+| Prometheus + Grafana | Azure Monitor / Managed Prometheus & Grafana |
+| Argo CD `ApplicationSet` | Argo CD `ApplicationSet` *(same!)* |
