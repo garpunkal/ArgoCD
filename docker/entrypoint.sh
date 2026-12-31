@@ -12,6 +12,7 @@ APP_SECRET="${APP_SECRET:-not-set}"
 SHARED_KEY="${SHARED_KEY:-not-set}"
 POD_NAME="$(hostname)"
 STARTED_AT="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+DEMO_MSG="$(tr -d '\r\n' < /message.txt 2>/dev/null || echo '')"
 
 # Write runtime env/secret/image badge as JS (works on any HTML file size, including minified Astro output)
 cat <<EOF > /usr/share/nginx/html/env-badge.js
@@ -25,6 +26,7 @@ cat <<EOF > /usr/share/nginx/html/env-badge.js
       '<span style="color:#e2e8f0;font-weight:700;">${APP_VERSION}</span>' +
       '<span style="color:#94a3b8;font-size:11px;">${POD_NAMESPACE}</span>' +
     '</div>' +
+    '<div style="margin-bottom:6px;color:#fde047;font-weight:700;">${DEMO_MSG}</div>' +
     '<div style="word-break:break-all;"><span style="color:#94a3b8;">Image:</span> <span style="color:#38bdf8;">${APP_IMAGE}</span></div>' +
     '<div><span style="color:#94a3b8;">Node:</span> <span style="color:#e2e8f0;">${NODE_NAME}</span></div>' +
     '<div><span style="color:#94a3b8;">Pod:</span> <span style="color:#e2e8f0;">${POD_NAME}</span> <span style="color:#64748b;">(${POD_IP})</span></div>' +
