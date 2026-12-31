@@ -4,7 +4,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/garpunkal/garpunkal-web
-  tag: sha-3f2fb84
+  tag: sha-b6f04c9
 
 vault:
   secretKeyPath: "garpunkal/qa"
