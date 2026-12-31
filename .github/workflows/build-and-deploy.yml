@@ -38,7 +38,7 @@ jobs:
           rm -rf docker/dist
           cp -r site/dist docker/dist
 
-      - name: Compute clean version tag (fits untruncated in Kargo UI)
+      - name: Compute clean version tag & metadata
         id: meta
         run: |
           MSG=$(git log -1 --pretty=%s)
@@ -50,6 +50,7 @@ jobs:
           fi
           echo "Computed tag: $TAG"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "msg=${MSG}" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU (multi-arch builds)
         uses: docker/setup-qemu-action@v3
@@ -73,3 +74,8 @@ jobs:
           tags: |
             ghcr.io/garpunkal/garpunkal-web:${{ steps.meta.outputs.tag }}
             ghcr.io/garpunkal/garpunkal-web:latest
+          labels: |
+            org.opencontainers.image.title=${{ steps.meta.outputs.msg }}
+            org.opencontainers.image.description=Commit ${{ github.sha }}: ${{ steps.meta.outputs.msg }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=https://github.com/garpunkal/ArgoCD
