@@ -18,6 +18,8 @@ spec:
       labels:
         app: garpunkal-web
         env: '{{.env}}'
+      annotations:
+        kargo.akuity.io/authorized-stage: 'garpunkal-web:{{.env}}'
     spec:
       project: default
       source:
