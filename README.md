@@ -25,6 +25,12 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** across three envir
 | **GitHub Actions CI** | https://github.com/garpunkal/ArgoCD/actions | Pure CI image builder (`v1.0.<run>` / `ab-1234-<run>`) |
 | **GHCR Package** | https://github.com/users/garpunkal/packages/container/package/garpunkal-web | `ghcr.io/garpunkal/garpunkal-web` |
 
+### Start All Local UIs (One Command)
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
+```
+*(Prints all URLs + your Argo CD password, forwards Argo CD, Kargo, and Traefik, and stops cleanly on `Ctrl+C`.)*
+
 ---
 
 ## Screenshots
@@ -57,6 +63,7 @@ ArgoCD/
 │   ├── values-prod.yaml           # PROD overrides (green, 4 replicas, secret/garpunkal/prod)
 │   └── templates/                 # Deployment, Service, SecretStore, ExternalSecret, Vault token
 ├── scripts/
+│   ├── start-uis.ps1              # Starts all local UI & Traefik port-forwards in one command
 │   ├── rotate-secret.ps1          # Rotate qa, uat, prod, or all env secrets in local Vault
 │   └── rotate-shared-key.ps1      # Rotate the single shared key across all 4 apps
 ├── docs/screenshots/              # Argo CD & Kargo UI screenshots
