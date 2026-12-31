@@ -1,0 +1,28 @@
+envName: local
+envColor: "#38bdf8"
+
+replicaCount: 1
+
+image:
+  repository: localhost:5001/garpunkal-web
+  tag: v1
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+vault:
+  server: "http://vault.vault.svc.cluster.local:8200"
+  path: "secret"
+  secretKeyPath: "garpunkal/local"
+  property: "app_secret"
+  # Static token ONLY for local dev Vault (use Azure Workload Identity on AKS!)
+  devToken: "demo-root-token"
+
+externalSecret:
+  refreshInterval: 10s
+  targetSecretName: garpunkal-secret
+
+reloader:
+  enabled: true

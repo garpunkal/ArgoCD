@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: garpunkal-web
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - env: qa
+          - env: uat
+          - env: prod
+  template:
+    metadata:
+      name: 'garpunkal-{{.env}}'
+      labels:
+        app: garpunkal-web
+        env: '{{.env}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/garpunkal/ArgoCD.git
+        targetRevision: main
+        path: helm/garpunkal-web
+        helm:
+          releaseName: 'garpunkal-{{.env}}'
+          valueFiles:
+            - values.yaml
+            - 'values-{{.env}}.yaml'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'garpunkal-{{.env}}'
+      # Avoid Argo CD fighting the annotation that Stakater Reloader patches during secret rotation
+      ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          jqPathExpressions:
+            - .spec.template.metadata.annotations
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

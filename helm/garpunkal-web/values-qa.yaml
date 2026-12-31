@@ -1,0 +1,6 @@
+envName: qa
+envColor: "#f59e0b"
+replicaCount: 1
+
+vault:
+  secretKeyPath: "garpunkal/qa"

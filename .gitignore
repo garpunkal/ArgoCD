@@ -1,0 +1,11 @@
+node_modules/
+.astro/
+.env
+.env.*
+!.env.example
+dist/
+docker/dist/
+test-results/
+screens/
+.DS_Store
+Thumbs.db
