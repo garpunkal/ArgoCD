@@ -9,6 +9,11 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** with:
 - **Traefik Ingress** (`qa.localhost:8000`, `uat.localhost:8000`, `prod.localhost:8000`, `api.localhost:8000`)
 - **Prometheus + Grafana** scraping nodes, pods, and Traefik metrics
 
+> **Mental model in one line:** **CI builds → Kargo promotes → Argo CD deploys.**
+> - **GitHub Actions (CI):** Builds the multi-arch Docker image and pushes it to **GHCR** (or ACR).
+> - **Kargo (Promotion / Release):** Watches for new images (Freight) and controls *when* each environment gets them (`qa → uat → prod`) — promoting updates `values-<env>.yaml` in Git and pokes Argo CD.
+> - **Argo CD (Sync / Deployment):** Watches **Git** (Helm, Kustomize, or plain YAML) and keeps **Kubernetes matching Git continuously** — rolling out pods, detecting drift, self-healing, and keeping rollback history.
+
 ---
 
 ## Master URL List
