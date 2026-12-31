@@ -1,18 +1,12 @@
 # ArgoCD Sandbox — `garpunkal.dev` (`qa` / `uat` / `prod`)
 
-Local AKS-style GitOps platform deploying **`garpunkal.dev`** with:
-- **Argo CD `ApplicationSet`** (`argocd/applicationset.yaml`) managing `qa`, `uat`, and `prod`
-- **Helm** (`helm/garpunkal-web/`) with per-environment value files (`values-qa.yaml`, `values-uat.yaml`, `values-prod.yaml`) and `revisionHistoryLimit: 3`
-- **GitHub Actions CI → GHCR** (`.github/workflows/build-and-deploy.yml`) building multi-arch (`linux/amd64,linux/arm64`) Docker images and auto-bumping `values-qa.yaml` **only after the push succeeds**
-- **External Secrets Operator (ESO) + HashiCorp Vault (dev)** syncing per-env secrets & a shared key (`secret/shared/api`) every `10s`
-- **Stakater Reloader** automatically performing zero-downtime rolling restarts (`maxUnavailable: 0`) when secrets rotate
-- **Traefik Ingress** (`qa.localhost:8000`, `uat.localhost:8000`, `prod.localhost:8000`, `api.localhost:8000`)
-- **Prometheus + Grafana** scraping nodes, pods, and Traefik metrics
+Local AKS-style GitOps platform deploying **`garpunkal.dev`** across three environments (`qa`, `uat`, `prod`) with full CI/CD, progressive promotion, Ingress routing, and automated zero-downtime secret rotation.
 
 > **Mental model in one line:** **CI builds → Kargo promotes → Argo CD deploys.**
-> - **GitHub Actions (CI):** Builds the multi-arch Docker image and pushes it to **GHCR** (or ACR).
-> - **Kargo (Promotion / Release):** Watches for new images (Freight) and controls *when* each environment gets them (`qa → uat → prod`) — promoting updates `values-<env>.yaml` in Git and pokes Argo CD.
-> - **Argo CD (Sync / Deployment):** Watches **Git** (Helm, Kustomize, or plain YAML) and keeps **Kubernetes matching Git continuously** — rolling out pods, detecting drift, self-healing, and keeping rollback history.
+> - **GitHub Actions (CI):** Builds the Astro site (`site/`) + multi-arch Docker image and pushes to **GHCR** — zero cluster credentials, zero Git commits.
+> - **Kargo (Promotion / Release):** Watches **GHCR** for new images (Freight). Auto-promotes **`qa`**, keeps **`uat`** and **`prod`** manual — promoting updates `values-<env>.yaml` in Git and pokes Argo CD.
+> - **Argo CD (Sync / Deployment):** Watches **Git** (`30s` polling locally; webhooks in prod) and keeps Kubernetes matching the Helm chart + `values-<env>.yaml` continuously — rolling out pods, detecting drift, self-healing, and keeping rollback history (`revisionHistoryLimit: 3`).
+> - **ESO + Stakater Reloader (Secrets):** Syncs keys from Vault (or **Azure Key Vault** on AKS) and automatically triggers zero-downtime rolling restarts when a key rotates.
 
 ---
 
@@ -20,15 +14,15 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** with:
 
 | Service | URL | Login / Notes |
 |---------|-----|---------------|
-| **QA (via Traefik)** | http://qa.localhost:8000 | Auto-deployed by GitHub Actions CI → GHCR |
-| **UAT (via Traefik)** | http://uat.localhost:8000 | 2 replicas (promoted via Kargo) |
-| **PROD (via Traefik)** | http://prod.localhost:8000 | 4 replicas (promoted via Kargo) |
-| **Shared Key API (JSON)** | http://api.localhost:8000 | Reads the same `secret/shared/api` key |
+| **QA (via Traefik)** | http://qa.localhost:8000 | Auto-promoted by Kargo |
+| **UAT (via Traefik)** | http://uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
+| **PROD (via Traefik)** | http://prod.localhost:8000 | 4 replicas (manual promote in Kargo) |
+| **Shared Key API (JSON)** | http://api.localhost:8000 | Reads the shared `secret/shared/api` key |
 | **Argo CD UI** | https://localhost:8080 | `admin` / initial secret password |
-| **Kargo UI** | http://localhost:8088 | `admin` / `admin` *(visual `qa → uat → prod` promotions)* |
+| **Kargo UI** | http://localhost:8088 | `admin` / `admin` (`qa → uat → prod` pipeline) |
 | **Traefik Dashboard** | http://localhost:9000/dashboard/ | HTTP Routers & Services |
-| **GitHub Repo** | https://github.com/garpunkal/ArgoCD | Helm chart + `ApplicationSet` + CI |
-| **GitHub Actions CI** | https://github.com/garpunkal/ArgoCD/actions | Multi-arch Docker builds |
+| **GitHub Repo** | https://github.com/garpunkal/ArgoCD | Site + Helm chart + `ApplicationSet` + CI |
+| **GitHub Actions CI** | https://github.com/garpunkal/ArgoCD/actions | Pure CI image builder (`v1.0.<run>` / `ab-1234-<run>`) |
 | **GHCR Package** | https://github.com/users/garpunkal/packages/container/package/garpunkal-web | `ghcr.io/garpunkal/garpunkal-web` |
 
 ---
@@ -43,56 +37,98 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** with:
 
 ---
 
+## Repository Structure
+
+```text
+ArgoCD/
+├── .github/workflows/
+│   └── build-and-deploy.yml       # Pure CI: builds site/ + multi-arch Docker image -> GHCR
+├── argocd/
+│   └── applicationset.yaml        # Generates garpunkal-qa, garpunkal-uat, garpunkal-prod
+├── docker/
+│   ├── Dockerfile                 # Serves built site via nginx:alpine
+│   ├── entrypoint.sh              # Injects runtime info badge (env, tag, image, node, pod, secrets)
+│   └── message.txt                # Optional banner text shown on the info badge
+├── helm/garpunkal-web/
+│   ├── Chart.yaml
+│   ├── values.yaml                # Shared defaults (revisionHistoryLimit: 3, ESO 10s demo interval)
+│   ├── values-qa.yaml             # QA overrides (amber, 1 replica, secret/garpunkal/qa)
+│   ├── values-uat.yaml            # UAT overrides (blue, 2 replicas, secret/garpunkal/uat)
+│   ├── values-prod.yaml           # PROD overrides (green, 4 replicas, secret/garpunkal/prod)
+│   └── templates/                 # Deployment, Service, SecretStore, ExternalSecret, Vault token
+├── scripts/
+│   ├── rotate-secret.ps1          # Rotate qa, uat, prod, or all env secrets in local Vault
+│   └── rotate-shared-key.ps1      # Rotate the single shared key across all 4 apps
+├── docs/screenshots/              # Argo CD & Kargo UI screenshots
+└── site/                          # Astro source for garpunkal.dev
+```
+
+---
+
 ## 5-Minute Live Demo Script
 
-### 1. Show the Apps (via Traefik)
-Open:
-- **QA:** http://qa.localhost:8000
-- **UAT:** http://uat.localhost:8000
-- **PROD:** http://prod.localhost:8000
-- **Shared API:** http://api.localhost:8000
+### 1. Show the Running Apps (via Traefik)
+Open **QA** (`http://qa.localhost:8000`), **UAT** (`http://uat.localhost:8000`), **PROD** (`http://prod.localhost:8000`), and **Shared API** (`http://api.localhost:8000`).
 
-Point out the floating **info badge** (bottom-right) on each site:
-- Environment pill + image tag + namespace
+Point out the floating **info badge** (bottom-right):
+- Environment pill, image tag, and namespace
 - **Image:** full `repository:tag`
 - **Node & Pod (IP):** proves load balancing across worker nodes
-- **Started:** UTC pod start time (changes on rollout!)
+- **Started:** UTC pod start time (updates on rollout/rotation)
 - **Env Secret:** unique per environment (`qa`, `uat`, `prod`)
 - **Shared Key (web / api):** live comparison against `http://api.localhost:8000` with green **`(MATCH)`**
 
-### 2. Show GitOps (Argo CD)
-Open **https://localhost:8080** and show:
-- All 3 apps generated from one **`ApplicationSet`** (`garpunkal-qa`, `garpunkal-uat`, `garpunkal-prod`)
-- **`Synced` / `Healthy`** status and live resource graph
-- ReplicaSet rollback history capped at **`revisionHistoryLimit: 3`**
-- *Bonus drift demo:* run `kubectl scale deployment garpunkal-prod -n garpunkal-prod --replicas=6` and watch Argo CD automatically self-heal it back to `4`!
+### 2. Show CI → Kargo → Argo CD End-to-End
+1. Edit a file in `site/` (or `docker/message.txt`) and push to `main`.
+2. **GitHub Actions** runs `npm ci && npx astro build`, builds the multi-arch image (`linux/amd64,linux/arm64`), and pushes **`ghcr.io/garpunkal/garpunkal-web:v1.0.<run>`** (or `ab-1234-<run>` if your commit includes a ticket ID).
+3. **Kargo** (`http://localhost:8088`) discovers the new image as Freight and **auto-promotes `qa`** (updating `values-qa.yaml` in Git and poking Argo CD).
+4. Click **Promote** on **`uat`**, then **`prod`** in Kargo — zero rebuild, exact same image digest!
 
-### 3. Show CI/CD (GitHub Actions → GHCR → Argo CD)
-Open **https://github.com/garpunkal/ArgoCD/actions** and show:
-- Pushing to `docker/**` builds a **multi-arch image** (`linux/amd64,linux/arm64`)
-- Pushes to **`ghcr.io/garpunkal/garpunkal-web:sha-<short>`**
-- **Only after the push succeeds**, the bot commits `image.tag` to `helm/garpunkal-web/values-qa.yaml` (with `[skip ci]`)
-- Argo CD detects the commit and rolls out **QA only** (UAT & PROD stay untouched until promoted!)
+### 3. Show GitOps & Drift Healing (Argo CD)
+Open **https://localhost:8080** to show the resource tree, **`Synced` / `Healthy`** status, and ReplicaSet rollback history (`revisionHistoryLimit: 3`).
+- *Drift demo:* run `kubectl scale deployment garpunkal-prod -n garpunkal-prod --replicas=6` and watch Argo CD automatically revert it back to `4`.
 
-### 4. Demo Live Zero-Downtime Secret Rotation (All 4 Apps)
-Keep a browser tab open on QA/UAT/PROD and run:
+### 4. Demo Zero-Downtime Secret Rotation (All 4 Apps)
+Keep a browser tab open and run:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1 -Value "demo-live-999"
 ```
-Watch:
-- Within ~10s, **ESO** updates the Kubernetes `Secret` in all 4 namespaces
-- **Stakater Reloader** automatically triggers rolling restarts across `shared-api`, `garpunkal-qa`, `garpunkal-uat`, and `garpunkal-prod`
-- The badge briefly flips to **`(SYNCING)`**, then back to green **`(MATCH)`** on **`demo-live-999`** with new pod names & timestamps — **zero dropped requests through Traefik!**
+Within ~10s, **ESO** updates the Kubernetes `Secret` in all 4 namespaces and **Stakater Reloader** triggers rolling restarts (`maxUnavailable: 0`) across `shared-api`, `garpunkal-qa`, `garpunkal-uat`, and `garpunkal-prod`. The badge flips **`(SYNCING)` → `(MATCH)`** with zero dropped requests through Traefik.
 
-To rotate just one environment's secret instead:
+To rotate a single environment's secret instead:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\rotate-secret.ps1 -Env qa -Value "new-qa-key-99"
 ```
 
-### 5. Show Observability (Traefik + Prometheus + Grafana)
-- **Traefik Dashboard:** http://localhost:9000/dashboard/ → **HTTP Routers** (`qa.localhost`, `uat.localhost`, `prod.localhost`, `api.localhost`)
-- **Grafana:** http://localhost:3000 (`admin` / `admin`) → **Dashboards** → **Kubernetes / Compute Resources / Namespace (Pods)** — show the rollout blip in CPU/RAM/pod count!
-- **Prometheus:** http://localhost:9090 → **Status → Targets** (show `traefik` and all cluster targets **`UP`**)
+### 5. Show Ingress Routing (Traefik)
+Open **http://localhost:9000/dashboard/#/http/routers** to show live host-based routing for `qa.localhost`, `uat.localhost`, `prod.localhost`, and `api.localhost`.
+
+---
+
+## Why Argo CD & Kargo Over Azure DevOps Pipelines?
+
+In real AKS teams, **you still use Azure DevOps (or GitHub Actions) for CI**, and **Argo CD + Kargo replace the CD / Release half**:
+
+| Area | Azure DevOps Pipelines (Push) | Argo CD + Kargo (Pull / GitOps) |
+|------|-------------------------------|----------------------------------|
+| **Drift Detection** | Runs `helm upgrade` *once*; silent drift if someone edits the cluster manually | Watches Git continuously, flags **`OutOfSync`**, and **self-heals** automatically |
+| **Cluster Security** | CI runner needs deploy / `cluster-admin` creds into every AKS cluster | Argo CD runs *inside* AKS and pulls from Git **read-only** |
+| **Live Visibility** | Pass/fail text log at deploy time | Live tree of Pods, ReplicaSets, Secrets, Ingress, diffs, and health |
+| **Promotions** | State lives inside ADO's release database | **Kargo** models `qa → uat → prod` visually and writes every promotion as a **Git commit** |
+| **Speed / Queues** | Waits for ADO agent + auth + Helm run per environment | Kargo updates 1 line in Git; Argo CD (already in-cluster) rolls out almost instantly |
+| **When to use** | Simple enough for 1 small cluster, 1–2 apps, tiny team | Pays off with multiple envs, multiple apps/clusters, and audit/compliance needs |
+
+> **Rule of thumb:** Keep **Azure DevOps / GitHub Actions** purely to test, scan (e.g. Trivy), build, and push images to **ACR** (or GHCR). Let **Kargo + Argo CD** own promotions and deployments inside AKS.
+
+---
+
+## Adding Approvals to Kargo Promotions & Config Changes
+
+- **Manual Promote gate (active):** `qa` auto-promotes via `ProjectConfig`; `uat` and `prod` wait for a click in Kargo.
+- **RBAC per Stage:** With **Microsoft Entra ID** SSO, devs can promote `qa`/`uat` while only leads can promote `prod`.
+- **PR-based approvals:** Lock `main` with branch protection + Required Reviewers (for replica/config edits), or use `git-open-pr` → `git-wait-for-pr` in Kargo's `promotionTemplate` for `prod`.
+- **Verification gates:** Attach **Argo Rollouts `AnalysisTemplate`s** (smoke tests, health checks, or metric queries) so Freight can't be promoted until checks pass.
+- **Sync Windows:** Restrict `prod` syncs to business hours (e.g. Mon–Thu 9–5) in Argo CD.
 
 ---
 
@@ -104,35 +140,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\rotate-secret.ps1 -Env qa -Va
 | `ghcr.io/garpunkal/garpunkal-web` | Azure Container Registry (ACR) |
 | HashiCorp Vault (dev) | Azure Key Vault |
 | `vault-token` Secret | Azure Workload Identity |
-| `ExternalSecret` (`vault`) | `ExternalSecret` (`azurekv`) |
-| Stakater Reloader | Stakater Reloader *(same!)* |
+| `ExternalSecret` (`vault`, `10s` demo) | `ExternalSecret` (`azurekv`, typically `1m`–`1h` in prod) |
+| Stakater Reloader | Stakater Reloader *(same — optional for apps using Key Vault SDK directly)* |
 | Traefik Ingress | Traefik / NGINX / App Gateway for Containers |
-| Prometheus + Grafana | Azure Monitor / Managed Prometheus & Grafana |
-| Argo CD `ApplicationSet` | Argo CD `ApplicationSet` *(same!)* |
-
----
-
-## Why Argo CD & Kargo Over Azure DevOps Pipelines?
-
-In real AKS teams, **you still use Azure DevOps (or GitHub Actions) for CI**, and **Argo CD + Kargo replace the CD / Release half**:
-
-| Area | Azure DevOps Pipelines (Push) | Argo CD + Kargo (Pull / GitOps) |
-|------|-------------------------------|----------------------------------|
-| **Drift Detection** | Runs `helm upgrade` *once*; silent drift if someone edits the cluster manually | Watches Git continuously, flags **`OutOfSync`**, and **self-heals** automatically |
-| **Cluster Security** | CI runner needs deploy/`cluster-admin` creds into every AKS cluster | Argo CD runs *inside* AKS and pulls from Git **read-only** |
-| **Live Visibility** | Pass/fail text log at deploy time | Live tree of Pods, ReplicaSets, Secrets, Ingress, diffs, and health |
-| **Promotions** | State lives inside ADO's release database | **Kargo** models `qa → uat → prod` visually and writes every promotion as a **Git commit** |
-| **When to use** | Fine for 1 small cluster, 1–2 apps, tiny team | Pays off with multiple envs (`qa`/`uat`/`prod`), multiple apps/clusters, and audit/compliance needs |
-
-> **Rule of thumb:** Keep **Azure DevOps** to build & push images to **ACR**, and let **Argo CD + Kargo** handle deploying, drift-healing, and promoting across AKS.
-
----
-
-## Adding Approvals to Kargo Promotions
-
-Kargo supports 4 approval patterns (which can be combined):
-
-1. **Manual Promote gate (default):** Nothing promotes until a human clicks **Promote** in Kargo. Typical pattern: set `autoPromotionEnabled: true` on `qa` only, and keep `uat` and `prod` manual.
-2. **RBAC per Stage (who can approve `prod`):** With SSO/OIDC (e.g. **Microsoft Entra ID**), developers can promote `qa`/`uat`, while only tech leads / release managers get RBAC permission to promote `prod`.
-3. **PR-based approvals (audit trail):** Use `git-open-pr` → `git-wait-for-pr` in Kargo's `promotionTemplate` instead of pushing directly to `main`. Promoting `prod` opens a **GitHub Pull Request**, waits for Required Reviewers to approve & merge, and Argo CD rolls it out.
-4. **Verification gates (automated checks):** Attach **Argo Rollouts `AnalysisTemplate`s** (smoke tests, HTTP health checks, or **Prometheus** error-rate queries) so Freight can't be promoted to `prod` until the previous stage passes verification.
+| Argo CD `ApplicationSet` + Kargo | Argo CD `ApplicationSet` + Kargo *(Entra ID SSO + group RBAC)* |
