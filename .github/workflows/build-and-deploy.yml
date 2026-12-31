@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
@@ -79,3 +79,11 @@ jobs:
             org.opencontainers.image.description=Commit ${{ github.sha }}: ${{ steps.meta.outputs.msg }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=https://github.com/garpunkal/ArgoCD
+
+      - name: Tag commit in Git with image version
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG: ${{ steps.meta.outputs.msg }}"
+          git push origin "$TAG"
