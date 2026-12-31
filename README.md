@@ -21,14 +21,13 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** with:
 | Service | URL | Login / Notes |
 |---------|-----|---------------|
 | **QA (via Traefik)** | http://qa.localhost:8000 | Auto-deployed by GitHub Actions CI → GHCR |
-| **UAT (via Traefik)** | http://uat.localhost:8000 | 2 replicas |
-| **PROD (via Traefik)** | http://prod.localhost:8000 | 4 replicas |
+| **UAT (via Traefik)** | http://uat.localhost:8000 | 2 replicas (promoted via Kargo) |
+| **PROD (via Traefik)** | http://prod.localhost:8000 | 4 replicas (promoted via Kargo) |
 | **Shared Key API (JSON)** | http://api.localhost:8000 | Reads the same `secret/shared/api` key |
-| **Argo CD UI** | https://localhost:8080 | `admin` / initial secret password |
+| **Argo CD UI** | https://localhost:8080 | `admin` / `jWKONB9KZVdD9Dx6` |
 | **Kargo UI** | http://localhost:8088 | `admin` / `admin` *(visual `qa → uat → prod` promotions)* |
-| **Grafana** | http://localhost:3000 | `admin` / `admin` |
-| **Prometheus** | http://localhost:9090 | Status → Targets (`traefik`, nodes, pods) |
 | **Traefik Dashboard** | http://localhost:9000/dashboard/ | HTTP Routers & Services |
+| **GitHub Repo** | https://github.com/garpunkal/ArgoCD | Helm chart + `ApplicationSet` + CI |
 | **GitHub Actions CI** | https://github.com/garpunkal/ArgoCD/actions | Multi-arch Docker builds |
 | **GHCR Package** | https://github.com/users/garpunkal/packages/container/package/garpunkal-web | `ghcr.io/garpunkal/garpunkal-web` |
 
