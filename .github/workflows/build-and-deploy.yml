@@ -38,17 +38,15 @@ jobs:
           rm -rf docker/dist
           cp -r site/dist docker/dist
 
-      - name: Compute short ticket image tag (fits cleanly in Kargo UI)
+      - name: Compute clean version tag (fits untruncated in Kargo UI)
         id: meta
         run: |
           MSG=$(git log -1 --pretty=%s)
-          # Extract ticket ID like AB-1234 / AB#1234 if present, else first word
           TICKET=$(echo "$MSG" | grep -oiE 'ab[-#]?[0-9]+' | head -n1 | tr '[:upper:]' '[:lower:]' | tr '#' '-')
           if [ -n "$TICKET" ]; then
-            TAG="${TICKET}-${GITHUB_SHA::4}"
+            TAG="${TICKET}-${GITHUB_RUN_NUMBER}"
           else
-            WORD=$(echo "$MSG" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-8 | sed 's/-$//')
-            TAG="${WORD:-rel}-${GITHUB_SHA::4}"
+            TAG="v1.0.${GITHUB_RUN_NUMBER}"
           fi
           echo "Computed tag: $TAG"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
