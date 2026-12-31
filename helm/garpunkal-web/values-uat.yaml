@@ -3,8 +3,8 @@ envColor: "#3b82f6"
 replicaCount: 2
 
 image:
-  repository: localhost:5001/garpunkal-web
-  tag: v5
+  repository: ghcr.io/garpunkal/garpunkal-web
+  tag: sha-ce34019
 
 vault:
   secretKeyPath: "garpunkal/uat"
