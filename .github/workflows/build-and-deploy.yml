@@ -1,0 +1,61 @@
+name: Build & Deploy to QA (GHCR -> Argo CD)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docker/**"
+      - ".github/workflows/build-and-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Compute image tag
+        id: meta
+        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./docker
+          push: true
+          tags: |
+            ghcr.io/garpunkal/garpunkal-web:${{ steps.meta.outputs.tag }}
+            ghcr.io/garpunkal/garpunkal-web:latest
+
+      - name: Bump QA image tag for Argo CD (runs ONLY after image push succeeds)
+        run: |
+          IMAGE_TAG="${{ steps.meta.outputs.tag }}"
+          cat <<EOF > helm/garpunkal-web/values-qa.yaml
+          envName: qa
+          envColor: "#f59e0b"
+          replicaCount: 1
+
+          image:
+            repository: ghcr.io/garpunkal/garpunkal-web
+            tag: ${IMAGE_TAG}
+
+          vault:
+            secretKeyPath: "garpunkal/qa"
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add helm/garpunkal-web/values-qa.yaml
+          git commit -m "chore(qa): deploy ghcr.io/garpunkal/garpunkal-web:${IMAGE_TAG} [skip ci]"
+          git push
