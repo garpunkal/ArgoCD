@@ -111,3 +111,14 @@ In real AKS teams, **you still use Azure DevOps (or GitHub Actions) for CI**, an
 | **When to use** | Fine for 1 small cluster, 1–2 apps, tiny team | Pays off with multiple envs (`qa`/`uat`/`prod`), multiple apps/clusters, and audit/compliance needs |
 
 > **Rule of thumb:** Keep **Azure DevOps** to build & push images to **ACR**, and let **Argo CD + Kargo** handle deploying, drift-healing, and promoting across AKS.
+
+---
+
+## Adding Approvals to Kargo Promotions
+
+Kargo supports 4 approval patterns (which can be combined):
+
+1. **Manual Promote gate (default):** Nothing promotes until a human clicks **Promote** in Kargo. Typical pattern: set `autoPromotionEnabled: true` on `qa` only, and keep `uat` and `prod` manual.
+2. **RBAC per Stage (who can approve `prod`):** With SSO/OIDC (e.g. **Microsoft Entra ID**), developers can promote `qa`/`uat`, while only tech leads / release managers get RBAC permission to promote `prod`.
+3. **PR-based approvals (audit trail):** Use `git-open-pr` → `git-wait-for-pr` in Kargo's `promotionTemplate` instead of pushing directly to `main`. Promoting `prod` opens a **GitHub Pull Request**, waits for Required Reviewers to approve & merge, and Argo CD rolls it out.
+4. **Verification gates (automated checks):** Attach **Argo Rollouts `AnalysisTemplate`s** (smoke tests, HTTP health checks, or **Prometheus** error-rate queries) so Freight can't be promoted to `prod` until the previous stage passes verification.
