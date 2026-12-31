@@ -3,7 +3,8 @@ envColor: "#f59e0b"
 replicaCount: 1
 
 image:
-  tag: v5
+  repository: ghcr.io/garpunkal/garpunkal-web
+  tag: sha-3f2fb84
 
 vault:
   secretKeyPath: "garpunkal/qa"
