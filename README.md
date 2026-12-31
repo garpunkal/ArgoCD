@@ -33,6 +33,16 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** with:
 
 ---
 
+## Screenshots
+
+### Argo CD (`garpunkal-prod` Resource Tree)
+![Argo CD prod tree view](docs/screenshots/argocd-prod.png)
+
+### Kargo (`garpunkal-web` Promotion Pipeline)
+![Kargo pipeline view](docs/screenshots/kargo-pipeline.png)
+
+---
+
 ## 5-Minute Live Demo Script
 
 ### 1. Show the Apps (via Traefik)
