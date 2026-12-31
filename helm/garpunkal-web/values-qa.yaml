@@ -1,6 +1,6 @@
 envName: qa
 envColor: "#f59e0b"
-replicaCount: 1
+replicaCount: 2
 
 image:
   repository: ghcr.io/garpunkal/garpunkal-web
