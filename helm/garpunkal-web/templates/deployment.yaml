@@ -42,6 +42,11 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.externalSecret.targetSecretName }}
                   key: APP_SECRET
+            - name: SHARED_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.externalSecret.targetSecretName }}
+                  key: SHARED_KEY
           ports:
             - name: http
               containerPort: 80

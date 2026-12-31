@@ -3,7 +3,7 @@ envColor: "#10b981"
 replicaCount: 4
 
 image:
-  tag: v3
+  tag: v4
 
 vault:
   secretKeyPath: "garpunkal/prod"

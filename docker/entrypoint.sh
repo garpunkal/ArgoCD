@@ -3,8 +3,9 @@ set -e
 
 ENV_NAME="${ENV_NAME:-local}"
 ENV_COLOR="${ENV_COLOR:-#38bdf8}"
-APP_VERSION="${APP_VERSION:-v2}"
+APP_VERSION="${APP_VERSION:-v4}"
 APP_SECRET="${APP_SECRET:-not-set}"
+SHARED_KEY="${SHARED_KEY:-not-set}"
 POD_NAME="$(hostname)"
 STARTED_AT="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
 
@@ -13,7 +14,7 @@ cat <<EOF > /usr/share/nginx/html/env-badge.js
 (function () {
   var badge = document.createElement("div");
   badge.id = "argocd-env-badge";
-  badge.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:99999;background:#0f172a;color:#f8fafc;border:2px solid ${ENV_COLOR};border-radius:10px;padding:12px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.55);max-width:360px;";
+  badge.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:99999;background:#0f172a;color:#f8fafc;border:2px solid ${ENV_COLOR};border-radius:10px;padding:12px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.55);min-width:300px;max-width:390px;";
   badge.innerHTML =
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
       '<span style="background:${ENV_COLOR};color:#0f172a;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;">${ENV_NAME}</span>' +
@@ -22,14 +23,42 @@ cat <<EOF > /usr/share/nginx/html/env-badge.js
     '</div>' +
     '<div><span style="color:#94a3b8;">Pod:</span> <span style="color:#e2e8f0;">${POD_NAME}</span></div>' +
     '<div><span style="color:#94a3b8;">Started:</span> <span style="color:#e2e8f0;">${STARTED_AT}</span></div>' +
-    '<div><span style="color:#94a3b8;">Secret:</span> <span style="color:${ENV_COLOR};font-weight:700;">${APP_SECRET}</span></div>';
+    '<div><span style="color:#94a3b8;">Env Secret:</span> <span style="color:${ENV_COLOR};font-weight:700;">${APP_SECRET}</span></div>' +
+    '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #334155;">' +
+      '<div><span style="color:#94a3b8;">Shared Key (web):</span> <span style="color:#e879f9;font-weight:700;">${SHARED_KEY}</span></div>' +
+      '<div><span style="color:#94a3b8;">Shared Key (api):</span> <span id="shared-api-val" style="color:#94a3b8;">loading...</span></div>' +
+      '<div id="shared-api-pod" style="color:#64748b;font-size:11px;"></div>' +
+    '</div>';
   document.body.appendChild(badge);
+
+  function loadSharedApi() {
+    fetch("http://api.localhost:8000/", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var el = document.getElementById("shared-api-val");
+        var pod = document.getElementById("shared-api-pod");
+        if (el) {
+          var match = data.sharedKey === "${SHARED_KEY}";
+          el.textContent = data.sharedKey + (match ? " (MATCH)" : " (SYNCING)");
+          el.style.color = match ? "#4ade80" : "#fbbf24";
+          el.style.fontWeight = "700";
+        }
+        if (pod) {
+          pod.textContent = "api pod: " + data.pod + " (" + data.startedAt + ")";
+        }
+      })
+      .catch(function () {
+        var el = document.getElementById("shared-api-val");
+        if (el) { el.textContent = "api unreachable"; el.style.color = "#f87171"; }
+      });
+  }
+  loadSharedApi();
+  setInterval(loadSharedApi, 3000);
 })();
 EOF
 
 INDEX="/usr/share/nginx/html/index.html"
 if [ -f "$INDEX" ]; then
-  # Only append once if container restarts
   if ! grep -q "env-badge.js" "$INDEX"; then
     printf '\n<script src="/env-badge.js?t=%s"></script>\n' "$(date +%s)" >> "$INDEX"
   fi
