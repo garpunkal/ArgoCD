@@ -3,6 +3,7 @@ set -e
 
 ENV_NAME="${ENV_NAME:-local}"
 ENV_COLOR="${ENV_COLOR:-#38bdf8}"
+APP_VERSION="${APP_VERSION:-v2}"
 APP_SECRET="${APP_SECRET:-not-set}"
 POD_NAME="$(hostname)"
 STARTED_AT="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
@@ -16,7 +17,8 @@ cat <<EOF > /usr/share/nginx/html/env-badge.js
   badge.innerHTML =
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
       '<span style="background:${ENV_COLOR};color:#0f172a;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;">${ENV_NAME}</span>' +
-      '<span style="color:#94a3b8;">Argo CD + Helm + Vault</span>' +
+      '<span style="color:#e2e8f0;font-weight:700;">${APP_VERSION}</span>' +
+      '<span style="color:#94a3b8;">Argo CD + Helm</span>' +
     '</div>' +
     '<div><span style="color:#94a3b8;">Pod:</span> <span style="color:#e2e8f0;">${POD_NAME}</span></div>' +
     '<div><span style="color:#94a3b8;">Started:</span> <span style="color:#e2e8f0;">${STARTED_AT}</span></div>' +

@@ -35,6 +35,8 @@ spec:
               value: {{ .Values.envName | quote }}
             - name: ENV_COLOR
               value: {{ .Values.envColor | quote }}
+            - name: APP_VERSION
+              value: {{ .Values.image.tag | quote }}
             - name: APP_SECRET
               valueFrom:
                 secretKeyRef:
