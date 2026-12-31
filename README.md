@@ -20,6 +20,7 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** with:
 | **PROD (via Traefik)** | http://prod.localhost:8000 | 4 replicas |
 | **Shared Key API (JSON)** | http://api.localhost:8000 | Reads the same `secret/shared/api` key |
 | **Argo CD UI** | https://localhost:8080 | `admin` / initial secret password |
+| **Kargo UI** | http://localhost:8088 | `admin` / `admin` *(visual `qa → uat → prod` promotions)* |
 | **Grafana** | http://localhost:3000 | `admin` / `admin` |
 | **Prometheus** | http://localhost:9090 | Status → Targets (`traefik`, nodes, pods) |
 | **Traefik Dashboard** | http://localhost:9000/dashboard/ | HTTP Routers & Services |
@@ -94,3 +95,19 @@ powershell -ExecutionPolicy Bypass -File .\scripts\rotate-secret.ps1 -Env qa -Va
 | Traefik Ingress | Traefik / NGINX / App Gateway for Containers |
 | Prometheus + Grafana | Azure Monitor / Managed Prometheus & Grafana |
 | Argo CD `ApplicationSet` | Argo CD `ApplicationSet` *(same!)* |
+
+---
+
+## Why Argo CD & Kargo Over Azure DevOps Pipelines?
+
+In real AKS teams, **you still use Azure DevOps (or GitHub Actions) for CI**, and **Argo CD + Kargo replace the CD / Release half**:
+
+| Area | Azure DevOps Pipelines (Push) | Argo CD + Kargo (Pull / GitOps) |
+|------|-------------------------------|----------------------------------|
+| **Drift Detection** | Runs `helm upgrade` *once*; silent drift if someone edits the cluster manually | Watches Git continuously, flags **`OutOfSync`**, and **self-heals** automatically |
+| **Cluster Security** | CI runner needs deploy/`cluster-admin` creds into every AKS cluster | Argo CD runs *inside* AKS and pulls from Git **read-only** |
+| **Live Visibility** | Pass/fail text log at deploy time | Live tree of Pods, ReplicaSets, Secrets, Ingress, diffs, and health |
+| **Promotions** | State lives inside ADO's release database | **Kargo** models `qa → uat → prod` visually and writes every promotion as a **Git commit** |
+| **When to use** | Fine for 1 small cluster, 1–2 apps, tiny team | Pays off with multiple envs (`qa`/`uat`/`prod`), multiple apps/clusters, and audit/compliance needs |
+
+> **Rule of thumb:** Keep **Azure DevOps** to build & push images to **ACR**, and let **Argo CD + Kargo** handle deploying, drift-healing, and promoting across AKS.
