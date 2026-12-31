@@ -3,6 +3,7 @@ envColor: "#10b981"
 replicaCount: 4
 
 image:
+  repository: localhost:5001/garpunkal-web
   tag: v5
 
 vault:
