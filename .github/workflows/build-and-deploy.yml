@@ -38,13 +38,18 @@ jobs:
           rm -rf docker/dist
           cp -r site/dist docker/dist
 
-      - name: Compute image tag (ticket/commit description + short SHA)
+      - name: Compute short ticket image tag (fits cleanly in Kargo UI)
         id: meta
         run: |
           MSG=$(git log -1 --pretty=%s)
-          # Slugify commit message: lowercase, alphanumeric + hyphens, max 40 chars
-          SLUG=$(echo "$MSG" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40 | sed 's/-$//')
-          TAG="${SLUG}-${GITHUB_SHA::7}"
+          # Extract ticket ID like AB-1234 / AB#1234 if present, else first word
+          TICKET=$(echo "$MSG" | grep -oiE 'ab[-#]?[0-9]+' | head -n1 | tr '[:upper:]' '[:lower:]' | tr '#' '-')
+          if [ -n "$TICKET" ]; then
+            TAG="${TICKET}-${GITHUB_SHA::4}"
+          else
+            WORD=$(echo "$MSG" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-8 | sed 's/-$//')
+            TAG="${WORD:-rel}-${GITHUB_SHA::4}"
+          fi
           echo "Computed tag: $TAG"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
