@@ -38,9 +38,15 @@ jobs:
           rm -rf docker/dist
           cp -r site/dist docker/dist
 
-      - name: Compute image tag
+      - name: Compute image tag (ticket/commit description + short SHA)
         id: meta
-        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+        run: |
+          MSG=$(git log -1 --pretty=%s)
+          # Slugify commit message: lowercase, alphanumeric + hyphens, max 40 chars
+          SLUG=$(echo "$MSG" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40 | sed 's/-$//')
+          TAG="${SLUG}-${GITHUB_SHA::7}"
+          echo "Computed tag: $TAG"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU (multi-arch builds)
         uses: docker/setup-qemu-action@v3
