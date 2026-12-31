@@ -1,0 +1,52 @@
+name: Promote Environment (QA -> UAT -> PROD)
+
+on:
+  workflow_dispatch:
+    inputs:
+      promotion:
+        description: "Which promotion to perform"
+        required: true
+        type: choice
+        options:
+          - qa-to-uat
+          - uat-to-prod
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Copy image repository and tag
+        run: |
+          if [ "${{ inputs.promotion }}" = "qa-to-uat" ]; then
+            SRC="helm/garpunkal-web/values-qa.yaml"
+            DST="helm/garpunkal-web/values-uat.yaml"
+            TARGET_ENV="uat"
+          else
+            SRC="helm/garpunkal-web/values-uat.yaml"
+            DST="helm/garpunkal-web/values-prod.yaml"
+            TARGET_ENV="prod"
+          fi
+
+          REPO=$(awk '/repository:/ {print $2}' "$SRC")
+          TAG=$(awk '/tag:/ {print $2}' "$SRC")
+          echo "Promoting ${REPO}:${TAG} from ${SRC} -> ${DST}"
+
+          # Update repository and tag in target values file while preserving replicas/color/vault
+          if grep -q "repository:" "$DST"; then
+            sed -i "s|repository:.*|repository: ${REPO}|" "$DST"
+          else
+            sed -i "/image:/a \  repository: ${REPO}" "$DST"
+          fi
+          sed -i "s|tag:.*|tag: ${TAG}|" "$DST"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DST"
+          git commit -m "chore(${TARGET_ENV}): promote ${REPO}:${TAG} [skip ci]"
+          git push
