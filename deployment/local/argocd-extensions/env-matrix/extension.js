@@ -296,11 +296,12 @@
         align-items: center;
         justify-content: center;
         gap: 4px;
-        margin: auto 10px 14px;
-        padding: 3px;
+        margin: 14px 14px 18px;
+        padding: 4px;
         background: var(--gp-elevated);
         border: 1px solid var(--gp-border);
         border-radius: 8px;
+        order: -2 !important;
       }
       .dp-sb-theme-btn {
         flex: 1;
@@ -363,7 +364,12 @@
       btn.addEventListener("click", () => applyGlobalTheme(m.key));
       wrap.appendChild(btn);
     }
-    sidebar.appendChild(wrap);
+    const firstNav = sidebar.querySelector(".sidebar__nav-item");
+    if (firstNav && firstNav.parentElement) {
+      firstNav.parentElement.insertBefore(wrap, firstNav);
+    } else {
+      sidebar.appendChild(wrap);
+    }
     updateSidebarSwitcherActive(getSavedTheme());
   }
 
