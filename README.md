@@ -5,7 +5,7 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** across three envir
 
 > **Mental model in one line:** **CI builds → Kargo promotes → Argo CD deploys.**
 > - **GitHub Actions (CI):** Builds the Astro site (`site/`) + multi-arch Docker image and pushes to **GHCR** — zero cluster credentials, zero Git commits.
-> - **Kargo (Promotion / Release):** Watches **GHCR** for new images (Freight). Auto-promotes **`qa`**, keeps **`uat`** and **`prod`** manual — promoting updates `values-<env>.yaml` in Git and pokes Argo CD.
+> - **Kargo (Promotion / Release):** Watches **GHCR** for new images (GitHub webhook + `1m` polling fallback). Auto-promotes **`qa`**, keeps **`uat`** and **`prod`** manual — promoting updates `values-<env>.yaml` in Git and pokes Argo CD.
 > - **Argo CD (Sync / Deployment):** Watches **Git** (GitHub webhook + `30s` polling fallback) and keeps Kubernetes matching the Helm chart + `values-<env>.yaml` continuously — rolling out pods, detecting drift, self-healing, and keeping rollback history (`revisionHistoryLimit: 3`).
 > - **ESO + Stakater Reloader (Secrets):** Syncs keys from Vault (or **Azure Key Vault** on AKS) and automatically triggers zero-downtime rolling restarts when a key rotates.
 
@@ -15,9 +15,9 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** across three envir
 
 | Service | URL | Login / Notes |
 |---------|-----|---------------|
-| **QA (via Traefik)** | http://qa.localhost:8000 | Auto-promoted by Kargo |
+| **QA (via Traefik)** | http://qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
 | **UAT (via Traefik)** | http://uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
-| **PROD (via Traefik)** | http://prod.localhost:8000 | 4 replicas (manual promote in Kargo) |
+| **PROD (via Traefik)** | http://prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **Shared Key API (JSON)** | http://api.localhost:8000 | Reads the shared `secret/shared/api` key |
 | **Argo CD UI** | https://localhost:8080 | `admin` / initial secret password |
 | **Kargo UI** | http://localhost:8088 | `admin` / `admin` (`qa → uat → prod` pipeline) |
@@ -59,9 +59,9 @@ KubernetesSandbox/
 │   ├── helm/garpunkal-web/
 │   │   ├── Chart.yaml
 │   │   ├── values.yaml            # Shared defaults (revisionHistoryLimit: 3, ESO 10s demo interval)
-│   │   ├── values-qa.yaml         # QA overrides (amber, 1 replica, secret/garpunkal/qa)
+│   │   ├── values-qa.yaml         # QA overrides (amber, 2 replicas, secret/garpunkal/qa)
 │   │   ├── values-uat.yaml        # UAT overrides (blue, 2 replicas, secret/garpunkal/uat)
-│   │   ├── values-prod.yaml       # PROD overrides (green, 4 replicas, secret/garpunkal/prod)
+│   │   ├── values-prod.yaml       # PROD overrides (green, 2 replicas, secret/garpunkal/prod)
 │   │   └── templates/             # Deployment, Service, SecretStore, ExternalSecret, Vault token
 │   ├── infra/
 │   │   ├── main.bicep             # Azure Bicep: AKS (Workload Identity), ACR, 4 Key Vaults, RBAC
@@ -86,7 +86,7 @@ KubernetesSandbox/
 │   ├── start-uis.ps1              # Starts UI port-forwards, ngrok tunnel, and updates GitHub webhook URLs
 │   ├── rotate-secret.ps1          # Rotate qa, uat, prod, or all env secrets in local Vault
 │   └── rotate-shared-key.ps1      # Rotate the single shared key across all 4 apps
-├── docs/screenshots/              # Argo CD & Kargo UI screenshots
+├── docs/screenshots/              # Argo CD & Kargo UI screenshots (*-v2.png)
 └── site/                          # Astro source for garpunkal.dev
 ```
 
@@ -113,14 +113,14 @@ Point out the floating **info badge** (bottom-right):
 
 ### 3. Show GitOps & Drift Healing (Argo CD)
 Open **https://localhost:8080** to show the resource tree, **`Synced` / `Healthy`** status, and ReplicaSet rollback history (`revisionHistoryLimit: 3`).
-- *Drift demo:* run `kubectl scale deployment garpunkal-prod -n garpunkal-prod --replicas=6` and watch Argo CD automatically revert it back to `4`.
+- *Drift demo:* run `kubectl scale deployment garpunkal-prod -n garpunkal-prod --replicas=6` and watch Argo CD automatically revert it back to `2`.
 
 ### 4. Demo Zero-Downtime Secret Rotation (All 4 Apps)
 Keep a browser tab open and run:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1 -Value "demo-live-999"
 ```
-Within ~10s, **ESO** updates the Kubernetes `Secret` in all 4 namespaces and **Stakater Reloader** triggers rolling restarts (`maxUnavailable: 0`) across `shared-api`, `garpunkal-qa`, `garpunkal-uat`, and `garpunkal-prod`. The badge flips **`(SYNCING)` → `(MATCH)`** with zero dropped requests through Traefik.
+Within ~10s, **ESO** updates the Kubernetes `Secret` in all 4 namespaces and **Stakater Reloader** triggers rolling restarts (`maxUnavailable: 0`, `preStop: sleep 5`) across `shared-api`, `garpunkal-qa`, `garpunkal-uat`, and `garpunkal-prod`. The badge flips **`(SYNCING)` → `(MATCH)`** with zero dropped requests through Traefik.
 
 To rotate a single environment's secret instead:
 ```powershell
