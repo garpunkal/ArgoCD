@@ -1,4 +1,6 @@
-# KubernetesSandbox — `garpunkal.dev` (`qa` / `uat` / `prod`)
+# KubernetesSandbox
+
+`garpunkal.dev` (`qa` / `uat` / `prod`)
 
 Local AKS-style GitOps platform deploying **`garpunkal.dev`** across three environments (`qa`, `uat`, `prod`) with pure CI/CD, progressive promotion, Traefik Ingress, and automated zero-downtime secret rotation.
 
