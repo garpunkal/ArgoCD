@@ -35,7 +35,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1        # Port-forwa
 
 ## Custom Argo CD Pipelines Dashboard
 
-A zero-build-step React extension ([extension.js](deployment/local/argocd-extensions/env-matrix/extension.js) — submoduled from [garpunkal/argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension)) mounted directly into Argo CD with **zero extra pods or tokens**, pinned at the top of the left sidebar as **`Pipelines`** (`/env-matrix`):
+A zero-build-step React extension ([extension.js](deployment/local/argocd-extensions/env-matrix/extension.js) — submoduled from [garpunkal/argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension) @ [`v1.0.0`](https://github.com/garpunkal/argocd-pipelines-extension/releases/tag/v1.0.0)) mounted directly into Argo CD with **zero extra pods or tokens**, pinned at the top of the left sidebar as **`Pipelines`** (`/env-matrix`):
 
 - **Kargo-style stage pods (uniform `290px`, full-width left-aligned):**
   - Color-coded headers: `qa` green *(auto-promoted SVG bolt)*, `test` blue, `uat` purple, `prod` rose.
