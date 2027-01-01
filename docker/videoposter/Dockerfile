@@ -10,6 +10,7 @@ COPY sites/videoposter/src/ ./
 RUN npx vite build --base=/
 
 FROM nginx:alpine
+RUN apk upgrade --no-cache
 COPY --from=builder /app/dist/ /usr/share/nginx/html/
 COPY docker/videoposter/entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh

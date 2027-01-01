@@ -1,4 +1,5 @@
 FROM nginx:alpine
+RUN apk upgrade --no-cache
 COPY dist/ /usr/share/nginx/html/
 COPY message.txt /message.txt
 COPY entrypoint.sh /entrypoint.sh
