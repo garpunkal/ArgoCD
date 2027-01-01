@@ -141,8 +141,16 @@
         color: var(--gp-gold) !important;
       }
 
-      /* Top bar & breadcrumbs */
-      html[data-dp-theme] .top-bar {
+      /* Make white Argo CD logo text readable in Light mode */
+      html[data-dp-theme="light"] .sidebar__logo {
+        filter: invert(1) hue-rotate(180deg) brightness(0.85) !important;
+      }
+      /* Ensure black top spacer/bar matches active theme */
+      html[data-dp-theme] .top-bar,
+      html[data-dp-theme] .page__top-bar,
+      html[data-dp-theme] .application-details__top-bar,
+      html[data-dp-theme] .applications-list__top-bar,
+      html[data-dp-theme] .argo-header {
         background: var(--gp-surface) !important;
         border-bottom: 1px solid var(--gp-border) !important;
         color: var(--gp-text) !important;
@@ -281,25 +289,31 @@
         color: var(--gp-heading) !important;
       }
 
-      /* Compact sidebar theme switcher */
+      /* Compact horizontal sidebar theme switcher */
       #dp-sidebar-theme {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
         gap: 4px;
-        padding: 10px 6px;
-        margin-top: auto;
-        border-top: 1px solid var(--gp-border);
+        margin: auto 10px 14px;
+        padding: 3px;
+        background: var(--gp-elevated);
+        border: 1px solid var(--gp-border);
+        border-radius: 8px;
       }
       .dp-sb-theme-btn {
+        flex: 1;
         background: transparent;
         border: 1px solid transparent;
         border-radius: 6px;
         color: var(--gp-muted);
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 700;
-        padding: 6px 4px;
+        padding: 5px 0;
         cursor: pointer;
         text-align: center;
+        line-height: 1;
         transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
       }
       .dp-sb-theme-btn:hover {
@@ -307,9 +321,10 @@
         color: var(--gp-heading);
       }
       .dp-sb-theme-btn--active {
-        background: var(--gp-elevated);
+        background: var(--gp-surface);
         color: var(--gp-accent);
         border-color: var(--gp-border);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
       }
       html[data-dp-theme="dark"] .dp-sb-theme-btn--active,
       html[data-dp-theme="black"] .dp-sb-theme-btn--active {
