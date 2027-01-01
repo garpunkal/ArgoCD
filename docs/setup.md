@@ -1,0 +1,39 @@
+# Setup
+
+How the local `kind` sandbox is structured and how to deploy the equivalent stack to **Azure / AKS**.
+
+## Local Prerequisites
+
+- [Docker Desktop](https://docs.docker.com/) (running)
+- [`kind`](https://kind.sigs.k8s.io/)
+- [`helm`](https://helm.sh/docs/)
+- `kubectl` (bundled with Docker Desktop)
+- [GitHub CLI (`gh`)](https://cli.github.com/) *(optional, used to populate `github-creds` for Kargo)*
+
+## Local Manifests (`local/` & `kargo/`)
+
+| File | Purpose |
+|------|---------|
+| `local/kind-config.yaml` | 3-node `kind` cluster (1 control-plane + 2 workers) |
+| `local/argocd-values.yaml` | Local Argo CD Helm values (`timeout.reconciliation: "30s"`) |
+| `local/vault.yaml` | Local dev HashiCorp Vault (in-memory stand-in for Azure Key Vault) |
+| `local/ingress-routes.yaml` | Traefik `Ingress` routes for `qa`/`uat`/`prod.localhost` |
+| `local/shared-api.yaml` | Companion API sharing `secret/shared/api` (`api.localhost`) |
+| `kargo/kargo-pipeline.yaml` | Kargo `Project`, `ProjectConfig` (`qa` auto-promote), `Warehouse`, and `qa → uat → prod` `Stage`s |
+| `argocd/applicationset.yaml` | Generates `garpunkal-qa`, `garpunkal-uat`, and `garpunkal-prod` |
+
+## High-Level Setup Order
+
+1. Create the 3-node `kind` cluster using `local/kind-config.yaml`.
+2. Install platform controllers via Helm (once per cluster):
+   - **cert-manager** (prerequisite for Kargo)
+   - **Argo CD** (with `local/argocd-values.yaml`)
+   - **Kargo**
+   - **External Secrets Operator (ESO)**
+   - **Stakater Reloader**
+   - **Traefik**
+3. Deploy local dev Vault (`local/vault.yaml`), seed the 4 keys (`secret/garpunkal/{qa,uat,prod}` and `secret/shared/api`), and deploy `local/shared-api.yaml` + `local/ingress-routes.yaml`.
+4. Create the local-only `github-creds` Secret in namespace `garpunkal-web` labeled `kargo.akuity.io/cred-type=git` (never commit tokens to Git).
+5. Apply `argocd/applicationset.yaml` and `kargo/kargo-pipeline.yaml`.
+
+> **Tip:** To deploy this stack to **real Azure / AKS** with Bicep, see [infra/README.md](../infra/README.md).
