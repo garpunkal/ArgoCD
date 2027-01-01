@@ -93,3 +93,14 @@ In real AKS teams, **you still use Azure DevOps (or GitHub Actions) for CI**, an
 | Stakater Reloader | Stakater Reloader *(same — optional for apps using Key Vault SDK directly)* |
 | Traefik Ingress | Traefik / NGINX / App Gateway for Containers |
 | Argo CD `ApplicationSet` + Kargo | Argo CD `ApplicationSet` + Kargo *(Entra ID SSO + group RBAC)* |
+
+---
+
+## Kargo Freight Retention & Garbage Collection
+
+Freight cards in Kargo are **tiny metadata objects** — the actual Docker images live in **GHCR / ACR**, not inside Kargo.
+
+Three controls manage retention:
+1. **Kargo `garbage-collector` `CronJob`:** Runs hourly in the `kargo` namespace and automatically removes old unused Freight (default **`maxRetainedFreight: 20`** per Warehouse) and old Promotions. Anything currently running in `qa`, `uat`, or `prod` is never deleted.
+2. **`Warehouse` `discoveryLimit`:** In `kargo/kargo-pipeline.yaml`, defaults to the **`20`** newest tags from GHCR/ACR (can be lowered to e.g. `5` or `10` for a shorter UI carousel).
+3. **Container Registry Retention:** Actual image storage cleanup is configured in **GHCR / ACR** (e.g. an ACR retention policy or purge task deleting untagged or >30-day-old images).
