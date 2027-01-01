@@ -63,6 +63,12 @@ ArgoCD/
 │   ├── values-uat.yaml            # UAT overrides (blue, 2 replicas, secret/garpunkal/uat)
 │   ├── values-prod.yaml           # PROD overrides (green, 4 replicas, secret/garpunkal/prod)
 │   └── templates/                 # Deployment, Service, SecretStore, ExternalSecret, Vault token
+├── infra/
+│   ├── main.bicep                 # Azure Bicep: AKS (Workload Identity), ACR, 4 Key Vaults, RBAC
+│   ├── main.bicepparam            # Default parameters (uksouth, 2 worker nodes)
+│   ├── bootstrap-cluster.ps1      # Installs cert-manager, Argo CD, Kargo, ESO, Reloader, Traefik
+│   ├── azurekv-secretstores.yaml  # Drop-in Azure Key Vault ClusterSecretStores (Workload Identity)
+│   └── README.md                  # Azure deployment walkthrough
 ├── scripts/
 │   ├── start-uis.ps1              # Starts all local UI & Traefik port-forwards in one command
 │   ├── rotate-secret.ps1          # Rotate qa, uat, prod, or all env secrets in local Vault
