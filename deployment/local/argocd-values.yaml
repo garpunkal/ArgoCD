@@ -8,16 +8,8 @@ configs:
     timeout.reconciliation: "30s"
   params:
     server.insecure: false
-  # Theme Argo CD with the garpunkal.dev/colours palette
+  # Base layout/status rules (Light / Dark / Black palette is injected dynamically by extension.js)
   styles: |
-    body, .page__content-wrapper, .applications-list, .settings-overview {
-      background: #0a1017 !important;
-      color: #e5e7eb !important;
-    }
-    .sidebar {
-      background: #131f2b !important;
-      border-right: 1px solid #263e54 !important;
-    }
     .sidebar__nav-container,
     .sidebar > div:has(.sidebar__nav-item) {
       display: flex !important;
@@ -27,28 +19,9 @@ configs:
     .sidebar a[href*="env-matrix"] {
       order: -1 !important;
     }
-    .sidebar__nav-item--active, .sidebar__nav-item:hover {
-      background: #1b2b3b !important;
-      color: #e3b440 !important;
-    }
-    .top-bar {
-      background: #131f2b !important;
-      border-bottom: 1px solid #263e54 !important;
-    }
     .applications-list__entry {
-      background: #131f2b !important;
-      border-top: 1px solid #263e54 !important;
-      border-right: 1px solid #263e54 !important;
-      border-bottom: 1px solid #263e54 !important;
       border-left: 5px solid #475569 !important;
       border-radius: 10px !important;
-      color: #e5e7eb !important;
-    }
-    .applications-list__entry:hover {
-      background: #172736 !important;
-      border-top-color: #077da0 !important;
-      border-right-color: #077da0 !important;
-      border-bottom-color: #077da0 !important;
     }
     /* Status-colored left border (priority: Degraded > OutOfSync > Progressing > Healthy) */
     .applications-list__entry--health-Healthy,
@@ -72,19 +45,6 @@ configs:
     .applications-list__entry:has([title*="Missing"]),
     .applications-list__entry:has(.fa-heart-broken) {
       border-left-color: #ef4444 !important;
-    }
-    .argo-button--base {
-      background: #077da0 !important;
-      border-color: #077da0 !important;
-      color: #ffffff !important;
-    }
-    .argo-button--base:hover {
-      background: #0990b8 !important;
-    }
-    .white-box {
-      background: #131f2b !important;
-      border: 1px solid #263e54 !important;
-      color: #e5e7eb !important;
     }
 
 server:

@@ -30,6 +30,214 @@
   const GHCR_PKG_BASE = "https://github.com/users/garpunkal/packages/container/package";
   const KARGO_UI_BASE = "http://localhost:8088";
 
+  const THEME_STORAGE_KEY = "dp-theme";
+
+  function getSavedTheme() {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      return saved === "light" || saved === "black" ? saved : "dark";
+    } catch {
+      return "dark";
+    }
+  }
+
+  function applyGlobalTheme(next) {
+    const mode = next === "light" || next === "black" ? next : "dark";
+    document.documentElement.setAttribute("data-dp-theme", mode);
+    try { window.localStorage.setItem(THEME_STORAGE_KEY, mode); } catch {}
+    window.dispatchEvent(new CustomEvent("dp-theme-change", { detail: mode }));
+    updateSidebarSwitcherActive(mode);
+  }
+
+  function ensureGlobalThemeStyle() {
+    if (document.getElementById("dp-global-theme")) return;
+    const style = document.createElement("style");
+    style.id = "dp-global-theme";
+    style.textContent = `
+      html[data-dp-theme="dark"] {
+        --gp-bg: #0a1017;
+        --gp-surface: #131f2b;
+        --gp-elevated: #172736;
+        --gp-hover: #1f3245;
+        --gp-border: #263e54;
+        --gp-text: #e5e7eb;
+        --gp-heading: #ffffff;
+        --gp-muted: #9ca3af;
+        --gp-accent: #077da0;
+        --gp-gold: #e3b440;
+      }
+      html[data-dp-theme="black"] {
+        --gp-bg: #000000;
+        --gp-surface: #0b0d10;
+        --gp-elevated: #12161c;
+        --gp-hover: #1b222c;
+        --gp-border: #222933;
+        --gp-text: #e5e7eb;
+        --gp-heading: #ffffff;
+        --gp-muted: #9ca3af;
+        --gp-accent: #077da0;
+        --gp-gold: #e3b440;
+      }
+      html[data-dp-theme="light"] {
+        --gp-bg: #f3f6f9;
+        --gp-surface: #ffffff;
+        --gp-elevated: #eef2f6;
+        --gp-hover: #e2e8f0;
+        --gp-border: #cbd5e1;
+        --gp-text: #1f2937;
+        --gp-heading: #111827;
+        --gp-muted: #4b5563;
+        --gp-accent: #077da0;
+        --gp-gold: #92400e;
+      }
+
+      html[data-dp-theme] body,
+      html[data-dp-theme] .page__content-wrapper,
+      html[data-dp-theme] .applications-list,
+      html[data-dp-theme] .settings-overview,
+      html[data-dp-theme] .application-resource-tree,
+      html[data-dp-theme] .application-details__tree {
+        background: var(--gp-bg) !important;
+        color: var(--gp-text) !important;
+      }
+      html[data-dp-theme] .sidebar {
+        background: var(--gp-surface) !important;
+        border-right: 1px solid var(--gp-border) !important;
+      }
+      html[data-dp-theme] .sidebar__nav-item {
+        color: var(--gp-muted) !important;
+      }
+      html[data-dp-theme] .sidebar__nav-item--active,
+      html[data-dp-theme] .sidebar__nav-item:hover {
+        background: var(--gp-hover) !important;
+        color: var(--gp-gold) !important;
+      }
+      html[data-dp-theme] .top-bar {
+        background: var(--gp-surface) !important;
+        border-bottom: 1px solid var(--gp-border) !important;
+        color: var(--gp-text) !important;
+      }
+      html[data-dp-theme] .top-bar__title,
+      html[data-dp-theme] .top-bar a,
+      html[data-dp-theme] .top-bar__breadcrumbs-last-item {
+        color: var(--gp-heading) !important;
+      }
+      html[data-dp-theme] .applications-list__entry {
+        background: var(--gp-surface) !important;
+        border-top: 1px solid var(--gp-border) !important;
+        border-right: 1px solid var(--gp-border) !important;
+        border-bottom: 1px solid var(--gp-border) !important;
+        color: var(--gp-text) !important;
+      }
+      html[data-dp-theme] .applications-list__entry:hover {
+        background: var(--gp-elevated) !important;
+        border-top-color: var(--gp-accent) !important;
+        border-right-color: var(--gp-accent) !important;
+        border-bottom-color: var(--gp-accent) !important;
+      }
+      html[data-dp-theme] .applications-list__title,
+      html[data-dp-theme] .white-box__details-row .small-9,
+      html[data-dp-theme] .application-details__status-panel h6 {
+        color: var(--gp-heading) !important;
+      }
+      html[data-dp-theme] .white-box,
+      html[data-dp-theme] .argo-table-list__row,
+      html[data-dp-theme] .application-status-panel__item,
+      html[data-dp-theme] .sliding-panel__body,
+      html[data-dp-theme] .sliding-panel__header,
+      html[data-dp-theme] .application-resource-tree__node,
+      html[data-dp-theme] .application-details__node {
+        background: var(--gp-surface) !important;
+        border-color: var(--gp-border) !important;
+        color: var(--gp-text) !important;
+      }
+      html[data-dp-theme] .argo-table-list__head {
+        color: var(--gp-muted) !important;
+      }
+      html[data-dp-theme] .argo-button--base {
+        background: var(--gp-accent) !important;
+        border-color: var(--gp-accent) !important;
+        color: #ffffff !important;
+      }
+      html[data-dp-theme] .argo-button--base:hover {
+        filter: brightness(1.1);
+      }
+      html[data-dp-theme] .tabs__nav-wrapper {
+        background: var(--gp-surface) !important;
+        border-bottom: 1px solid var(--gp-border) !important;
+      }
+      html[data-dp-theme] .tabs__indicator {
+        background: var(--gp-accent) !important;
+      }
+
+      /* Compact sidebar theme switcher */
+      #dp-sidebar-theme {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 6px;
+        margin-top: auto;
+        border-top: 1px solid var(--gp-border);
+      }
+      .dp-sb-theme-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        color: var(--gp-muted);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 4px;
+        cursor: pointer;
+        text-align: center;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      .dp-sb-theme-btn:hover {
+        background: var(--gp-hover);
+        color: var(--gp-heading);
+      }
+      .dp-sb-theme-btn--active {
+        background: var(--gp-elevated);
+        color: var(--gp-gold);
+        border-color: var(--gp-border);
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function updateSidebarSwitcherActive(mode) {
+    const wrap = document.getElementById("dp-sidebar-theme");
+    if (!wrap) return;
+    wrap.querySelectorAll("button[data-mode]").forEach((btn) => {
+      btn.classList.toggle("dp-sb-theme-btn--active", btn.getAttribute("data-mode") === mode);
+    });
+  }
+
+  function ensureSidebarThemeSwitcher() {
+    const sidebar = document.querySelector(".sidebar");
+    if (!sidebar || document.getElementById("dp-sidebar-theme")) return;
+    const wrap = document.createElement("div");
+    wrap.id = "dp-sidebar-theme";
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", "Argo CD theme mode");
+    const modes = [
+      { key: "light", label: "☀", title: "Light mode" },
+      { key: "dark", label: "◐", title: "Dark mode" },
+      { key: "black", label: "●", title: "Black mode" },
+    ];
+    for (const m of modes) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dp-sb-theme-btn";
+      btn.setAttribute("data-mode", m.key);
+      btn.title = m.title;
+      btn.textContent = m.label;
+      btn.addEventListener("click", () => applyGlobalTheme(m.key));
+      wrap.appendChild(btn);
+    }
+    sidebar.appendChild(wrap);
+    updateSidebarSwitcherActive(getSavedTheme());
+  }
+
   function kargoProjectUrl(site) {
     return `${KARGO_UI_BASE}/project/${encodeURIComponent(site)}`;
   }
@@ -125,18 +333,18 @@
     const [search, setSearch] = React.useState("");
     const [filter, setFilter] = React.useState("all"); // all | issues
     const [syncing, setSyncing] = React.useState({});
-    const [mode, setMode] = React.useState(() => {
-      try {
-        const saved = window.localStorage.getItem("dp-theme");
-        return saved === "light" || saved === "black" ? saved : "dark";
-      } catch {
-        return "dark";
-      }
-    });
+    const [mode, setMode] = React.useState(getSavedTheme);
+
+    React.useEffect(() => {
+      const onThemeChange = (e) => {
+        if (e?.detail) setMode(e.detail);
+      };
+      window.addEventListener("dp-theme-change", onThemeChange);
+      return () => window.removeEventListener("dp-theme-change", onThemeChange);
+    }, []);
 
     const chooseMode = React.useCallback((next) => {
-      setMode(next);
-      try { window.localStorage.setItem("dp-theme", next); } catch {}
+      applyGlobalTheme(next);
     }, []);
 
     const load = React.useCallback(async () => {
@@ -1073,10 +1281,17 @@
       parent.insertBefore(envItem, appsItem);
     }
   }
-  const navObserver = new MutationObserver(pinEnvironmentsFirst);
+  function enhanceShell() {
+    ensureGlobalThemeStyle();
+    pinEnvironmentsFirst();
+    ensureSidebarThemeSwitcher();
+  }
+  ensureGlobalThemeStyle();
+  applyGlobalTheme(getSavedTheme());
+  const navObserver = new MutationObserver(enhanceShell);
   if (document.body) {
     navObserver.observe(document.body, { childList: true, subtree: true });
   }
-  setInterval(pinEnvironmentsFirst, 500);
-  pinEnvironmentsFirst();
+  setInterval(enhanceShell, 500);
+  enhanceShell();
 })(window);
