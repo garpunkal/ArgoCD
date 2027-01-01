@@ -46,9 +46,6 @@ spec:
                     export VAULT_TOKEN="$VAULT_DEV_ROOT_TOKEN_ID"
                     for i in $(seq 1 30); do
                       if vault status >/dev/null 2>&1; then
-                        vault kv put secret/garpunkal/qa app_secret=qa-secret-v1 >/dev/null 2>&1
-                        vault kv put secret/garpunkal/uat app_secret=uat-secret-v1 >/dev/null 2>&1
-                        vault kv put secret/garpunkal/prod app_secret=prod-secret-v1 >/dev/null 2>&1
                         vault kv put secret/shared/api shared_key=shared-key-v1 >/dev/null 2>&1
                         vault kv put secret/wall-astro/qa wallhaven_api_key="" pixabay_api_key="" >/dev/null 2>&1
                         vault kv put secret/wall-astro/uat wallhaven_api_key="" pixabay_api_key="" >/dev/null 2>&1

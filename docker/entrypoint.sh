@@ -56,7 +56,6 @@ cat <<EOF > /usr/share/nginx/html/env-badge.js
     '<div><span style="color:#94a3b8;">Node:</span> <span style="color:#e2e8f0;">${NODE_NAME}</span></div>' +
     '<div><span style="color:#94a3b8;">Pod:</span> <span style="color:#e2e8f0;">${POD_NAME}</span> <span style="color:#64748b;">(${POD_IP})</span></div>' +
     '<div><span style="color:#94a3b8;">Started:</span> <span style="color:#e2e8f0;">${STARTED_AT}</span></div>' +
-    '<div><span style="color:#94a3b8;">Env Secret:</span> <span style="color:${ENV_COLOR};font-weight:700;">${APP_SECRET}</span></div>' +
     '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #334155;">' +
       '<div><span style="color:#94a3b8;">Shared Key (garpunkal):</span> <span style="color:#e879f9;font-weight:700;">' + myKey + '</span></div>' +
       '<div><span style="color:#94a3b8;">Shared Key (wall):</span> <span id="shared-wall-val" style="color:#94a3b8;">loading...</span></div>' +

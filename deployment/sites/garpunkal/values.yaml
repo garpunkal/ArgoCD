@@ -24,8 +24,6 @@ resources:
 externalSecret:
   targetSecretName: garpunkal-secret
   data:
-    - secretKey: APP_SECRET
-      property: app_secret
     - secretKey: SHARED_KEY
       key: shared/api
       property: shared_key
