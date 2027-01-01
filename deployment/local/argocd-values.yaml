@@ -8,34 +8,3 @@ configs:
     timeout.reconciliation: "30s"
   params:
     server.insecure: false
-  styles: |
-    /* Color-code application cards by environment (matches site env badges) */
-    .applications-list__entry {
-      border-radius: 10px !important;
-      border-left: 5px solid #475569 !important;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .applications-list__entry:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25) !important;
-    }
-    .applications-list__entry:has([href$="-qa"]),
-    .applications-list__entry:has([href*="-qa?"]) {
-      border-left-color: #f59e0b !important;
-    }
-    .applications-list__entry:has([href$="-uat"]),
-    .applications-list__entry:has([href*="-uat?"]) {
-      border-left-color: #38bdf8 !important;
-    }
-    .applications-list__entry:has([href$="-prod"]),
-    .applications-list__entry:has([href*="-prod?"]) {
-      border-left-color: #10b981 !important;
-    }
-    /* Subtle env pill next to card titles via :after on the title link */
-    .applications-list__entry .qe-applications-list__name,
-    .applications-list__title {
-      font-weight: 700 !important;
-    }
-    .sidebar {
-      background: #0f172a !important;
-    }
