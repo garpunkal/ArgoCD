@@ -6,7 +6,7 @@ rollout:
 
 image:
   repository: ghcr.io/garpunkal/wall-astro
-  tag: latest
+  tag: wall-v1.0.1
 
 ingress:
   host: wall-prod.localhost
