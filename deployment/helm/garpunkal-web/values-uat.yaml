@@ -10,4 +10,4 @@ vault:
   secretKeyPath: "garpunkal/uat"
 
 ingress:
-  host: uat.localhost
+  host: garpunkal-uat.localhost

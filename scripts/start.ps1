@@ -75,9 +75,9 @@ Write-Host "Starting port-forwards..." -ForegroundColor Cyan
 Write-Host "  Argo CD           : https://localhost:8080  (admin / admin)" -ForegroundColor Green
 Write-Host "  Kargo             : http://localhost:8088  (admin / admin)" -ForegroundColor Green
 Write-Host "  Traefik Dashboard : http://localhost:9000/dashboard/" -ForegroundColor Green
-Write-Host "  QA                : http://qa.localhost:8000" -ForegroundColor Yellow
-Write-Host "  UAT               : http://uat.localhost:8000" -ForegroundColor Yellow
-Write-Host "  PROD              : http://prod.localhost:8000" -ForegroundColor Yellow
+Write-Host "  garpunkal QA      : http://garpunkal-qa.localhost:8000" -ForegroundColor Yellow
+Write-Host "  garpunkal UAT     : http://garpunkal-uat.localhost:8000" -ForegroundColor Yellow
+Write-Host "  garpunkal PROD    : http://garpunkal-prod.localhost:8000" -ForegroundColor Yellow
 Write-Host "  Shared API        : http://api.localhost:8000" -ForegroundColor Yellow
 Write-Host "  wall-astro QA     : http://wall-qa.localhost:8000" -ForegroundColor Yellow
 Write-Host "  wall-astro UAT    : http://wall-uat.localhost:8000" -ForegroundColor Yellow

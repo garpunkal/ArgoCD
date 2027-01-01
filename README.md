@@ -45,7 +45,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ```
 
 Key URLs:
-- **`garpunkal.dev` (QA / UAT / PROD):** http://qa.localhost:8000 · http://uat.localhost:8000 · http://prod.localhost:8000
+- **`garpunkal.dev` (QA / UAT / PROD):** http://garpunkal-qa.localhost:8000 · http://garpunkal-uat.localhost:8000 · http://garpunkal-prod.localhost:8000
 - **`wall-astro` (QA / UAT / PROD):** http://wall-qa.localhost:8000 · http://wall-uat.localhost:8000 · http://wall-prod.localhost:8000
 - **Argo CD:** https://localhost:8080 (`admin` / `admin`) · **Kargo:** http://localhost:8088 (`admin` / `admin`) · **Traefik:** http://localhost:9000/dashboard/
 

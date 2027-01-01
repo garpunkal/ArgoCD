@@ -13,4 +13,4 @@ vault:
   secretKeyPath: "garpunkal/prod"
 
 ingress:
-  host: prod.localhost
+  host: garpunkal-prod.localhost

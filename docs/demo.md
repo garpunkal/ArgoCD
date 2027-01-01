@@ -13,7 +13,7 @@
 ## Walkthrough
 
 ### 1. Show the Running Apps (via Traefik)
-Open **QA** (`http://qa.localhost:8000`), **UAT** (`http://uat.localhost:8000`), **PROD** (`http://prod.localhost:8000`), and **Shared API** (`http://api.localhost:8000`).
+Open **QA** (`http://garpunkal-qa.localhost:8000`), **UAT** (`http://garpunkal-uat.localhost:8000`), **PROD** (`http://garpunkal-prod.localhost:8000`), and **Shared API** (`http://api.localhost:8000`).
 
 Point out the floating **info badge** (bottom-right):
 - Environment pill, image tag, and namespace

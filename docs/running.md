@@ -12,9 +12,9 @@ Checks that Docker/Kubernetes is reachable, applies the local dev Vault auto-see
 
 | Service | URL | Login / Notes |
 |---------|-----|---------------|
-| **QA (via Traefik)** | http://qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
-| **UAT (via Traefik)** | http://uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
-| **PROD (via Traefik)** | http://prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
+| **garpunkal QA** | http://garpunkal-qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
+| **garpunkal UAT** | http://garpunkal-uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
+| **garpunkal PROD** | http://garpunkal-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **Shared Key API (JSON)** | http://api.localhost:8000 | 2 replicas (reads the shared `secret/shared/api` key) |
 | **wall-astro QA** | http://wall-qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
 | **wall-astro UAT** | http://wall-uat.localhost:8000 | 2 replicas (manual promote in Kargo) |

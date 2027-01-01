@@ -10,4 +10,4 @@ vault:
   secretKeyPath: "garpunkal/qa"
 
 ingress:
-  host: qa.localhost
+  host: garpunkal-qa.localhost

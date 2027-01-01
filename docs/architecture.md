@@ -42,9 +42,9 @@ sequenceDiagram
 ```mermaid
 flowchart TB
     Browser["Browser"] --> Traefik["Traefik Ingress\n(localhost:8000)"]
-    Traefik -->|"qa.localhost"| QA["Service: garpunkal-qa"]
-    Traefik -->|"uat.localhost"| UAT["Service: garpunkal-uat"]
-    Traefik -->|"prod.localhost"| PROD["Service: garpunkal-prod"]
+    Traefik -->|"garpunkal-qa.localhost"| QA["Service: garpunkal-qa"]
+    Traefik -->|"garpunkal-uat.localhost"| UAT["Service: garpunkal-uat"]
+    Traefik -->|"garpunkal-prod.localhost"| PROD["Service: garpunkal-prod"]
     Traefik -->|"api.localhost"| API["Service: shared-api"]
     QA --> QAPods["1 Pod (garpunkal.dev)"]
     UAT --> UATPods["2 Pods (garpunkal.dev)"]
