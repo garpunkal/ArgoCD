@@ -854,157 +854,83 @@
           gap: 10px;
         }
         .dp-stage {
-          flex: 1 1 auto !important;
-          width: 100% !important;
-        }
-        .dp-conn { display: none !important; }
-      }
-      .dp-conn {
-        flex: 0 0 48px;
-        width: 48px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0 2px;
-      }
-      .dp-conn-line {
-        position: relative;
-        width: 100%;
-        height: 0;
-        border-top: 2px solid var(--dp-ok);
-      }
-      .dp-conn-line--pending {
-        border-top: 2px dashed var(--dp-gold);
-      }
-      .dp-conn-arrow {
-        position: absolute;
-        right: -2px;
-        top: -6px;
-        width: 0;
-        height: 0;
-        border-top: 5px solid transparent;
-        border-bottom: 5px solid transparent;
-        border-left: 7px solid var(--dp-ok);
-      }
-      .dp-conn-line--pending .dp-conn-arrow {
-        border-left-color: var(--dp-gold);
-      }
-      .dp-stage {
         flex: 0 0 290px;
         width: 290px;
-        background: var(--dp-surface);
+        background: var(--dp-stage);
         border: 1px solid var(--dp-border);
-        border-radius: 14px;
-        padding: 16px;
+        border-left: 4px solid var(--dp-ok);
+        border-radius: 10px;
+        padding: 14px 16px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 14px;
-        min-height: 164px;
+        gap: 12px;
+        min-height: 112px;
         box-shadow: var(--dp-shadow);
       }
-      .dp-page[data-theme="dark"] .dp-stage,
-      .dp-page[data-theme="black"] .dp-stage {
-        background: var(--dp-stage);
-      }
-      .dp-stage-head {
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-      }
-      .dp-status-bar {
-        width: 5px;
-        height: 34px;
-        border-radius: 999px;
-        flex-shrink: 0;
-        margin-top: 1px;
-      }
-      .dp-stage-title-col {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-      }
-      .dp-stage-name {
-        font-size: 15px;
-        font-weight: 800;
-        color: var(--dp-heading);
-        letter-spacing: 0.01em;
-        line-height: 1.2;
-      }
-      .dp-stage-status {
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--dp-muted);
-        white-space: nowrap;
-      }
-      .dp-version-box {
-        background: var(--dp-stage);
-        border: 1px solid var(--dp-border);
-        border-radius: 10px;
-        padding: 10px 12px;
+      .dp-stage-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
       }
-      .dp-page[data-theme="dark"] .dp-version-box,
-      .dp-page[data-theme="black"] .dp-version-box {
-        background: rgba(255, 255, 255, 0.03);
-      }
-      .dp-version-label {
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
+      .dp-stage-name {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--dp-heading);
         letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .dp-step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 19px;
+        height: 19px;
+        border-radius: 999px;
+        background: var(--dp-elevated);
+        border: 1px solid var(--dp-border);
         color: var(--dp-muted);
+        font-size: 10px;
+        font-weight: 800;
+      }
+      .dp-stage-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .dp-version-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
       }
       .dp-version {
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 13px;
+        font-size: 15px;
         font-weight: 700;
         color: var(--dp-heading);
         letter-spacing: -0.01em;
       }
-      .dp-stage-btns {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .dp-soft-btn {
-        display: inline-flex;
+      .dp-stage-foot {
+        display: flex;
         align-items: center;
-        justify-content: center;
-        gap: 5px;
-        padding: 7px 10px;
-        border-radius: 8px;
-        background: var(--dp-elevated);
-        color: var(--dp-heading);
-        border: 1px solid transparent;
-        font-size: 12px;
-        font-weight: 700;
-        text-decoration: none;
-        transition: background 0.15s ease, border-color 0.15s ease;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 9px;
+        border-top: 1px solid var(--dp-divider);
       }
-      .dp-soft-btn:hover {
-        background: var(--dp-hover);
-        border-color: var(--dp-accent);
-        color: var(--dp-heading);
+      .dp-stage-links {
+        display: flex;
+        align-items: center;
+        gap: 14px;
       }
-      .dp-sync-full {
-        width: 100%;
-        padding: 7px 12px;
-        border-radius: 8px;
-        background: var(--dp-accent);
-        color: #ffffff;
-        border: none;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: filter 0.15s ease;
-      }
-      .dp-sync-full:hover { filter: brightness(1.1); }
-      .dp-sync-full:disabled { opacity: 0.55; cursor: wait; }
       .dp-link {
         font-size: 12px;
         font-weight: 600;
@@ -1214,48 +1140,59 @@
                   stageNodes.push(
                     h(
                       "div",
-                      { key: `${site}-${env}`, className: "dp-stage" },
+                      { key: `${site}-${env}`, className: "dp-stage", style: { borderLeftColor: borderCol } },
                       h(
                         "div",
-                        { className: "dp-stage-head" },
-                        h("span", { className: "dp-status-bar", style: { background: borderCol } }),
+                        null,
                         h(
                           "div",
-                          { className: "dp-stage-title-col" },
-                          h("div", { className: "dp-stage-name" }, ENV_META[env].label),
+                          { className: "dp-stage-top" },
                           h(
                             "div",
-                            { className: "dp-stage-status" },
-                            health === "Healthy" && sync === "Synced" ? "Healthy · Synced" : `${health} · ${sync}`
+                            { className: "dp-stage-name" },
+                            h("span", { className: "dp-step-num" }, String(idx + 1)),
+                            ENV_META[env].label
+                          ),
+                          h(
+                            "div",
+                            { className: "dp-stage-status", style: { color: borderCol } },
+                            h("span", { style: { width: "7px", height: "7px", borderRadius: "999px", background: borderCol, display: "inline-block" } }),
+                            health === "Healthy" && sync === "Synced" ? "Healthy" : `${health} · ${sync}`
                           )
+                        ),
+                        h(
+                          "div",
+                          { className: "dp-version-row", style: { marginTop: "10px" } },
+                          h("span", { className: "dp-version" }, tag)
                         )
                       ),
                       h(
                         "div",
-                        { className: "dp-version-box" },
-                        h("span", { className: "dp-version-label" }, "Version"),
-                        h("span", { className: "dp-version" }, tag)
-                      ),
-                      h(
-                        "div",
-                        { style: { display: "flex", flexDirection: "column", gap: "8px" } },
+                        { className: "dp-stage-foot" },
                         h(
                           "div",
-                          { className: "dp-stage-btns" },
-                          openUrl
-                            ? h("a", { href: openUrl, target: "_blank", rel: "noreferrer", className: "dp-soft-btn", title: `Open ${openUrl}` }, "Website ↗")
-                            : h("span", { className: "dp-soft-btn", style: { opacity: 0.45 } }, "Website"),
-                          h("a", { href: `/applications/argocd/${appName}`, className: "dp-soft-btn", title: `Inspect ${appName}` }, "Inspect →")
+                          { className: "dp-stage-links" },
+                          h(
+                            "a",
+                            { href: `/applications/argocd/${appName}`, className: "dp-link dp-link--muted", title: `Inspect ${appName}` },
+                            "Inspect"
+                          ),
+                          openUrl &&
+                            h(
+                              "a",
+                              { href: openUrl, target: "_blank", rel: "noreferrer", className: "dp-link", title: `Open ${openUrl}` },
+                              "Open ↗"
+                            )
                         ),
                         h(
                           "button",
                           {
                             onClick: () => triggerSync(appName, env),
                             disabled: !!syncing[appName],
-                            className: "dp-sync-full",
+                            className: "dp-sync-btn",
                             title: env === "prod" ? "Manual sync (asks for confirmation)" : `Sync ${appName}`,
                           },
-                          syncing[appName] ? "Syncing…" : `Sync ${ENV_META[env].label}`
+                          syncing[appName] ? "Syncing…" : "Sync"
                         )
                       )
                     )
