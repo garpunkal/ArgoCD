@@ -130,6 +130,20 @@
         border-radius: 8px !important;
         transition: background 0.15s ease, color 0.15s ease !important;
       }
+      html[data-dp-theme] .sidebar__nav-item i,
+      html[data-dp-theme] .sidebar__nav-item svg,
+      html[data-dp-theme] .sidebar__nav-item .sidebar__nav-item-icon {
+        opacity: 0.72 !important;
+        color: var(--gp-muted) !important;
+        visibility: visible !important;
+      }
+      html[data-dp-theme] .sidebar__nav-item--active i,
+      html[data-dp-theme] .sidebar__nav-item--active svg,
+      html[data-dp-theme] .sidebar__nav-item:hover i,
+      html[data-dp-theme] .sidebar__nav-item:hover svg {
+        opacity: 1 !important;
+        color: inherit !important;
+      }
       html[data-dp-theme] .sidebar__nav-item--active,
       html[data-dp-theme] .sidebar__nav-item:hover {
         background: var(--gp-elevated) !important;
