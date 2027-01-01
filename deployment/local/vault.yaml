@@ -50,6 +50,9 @@ spec:
                         vault kv put secret/garpunkal/uat app_secret=uat-secret-v1 >/dev/null 2>&1
                         vault kv put secret/garpunkal/prod app_secret=prod-secret-v1 >/dev/null 2>&1
                         vault kv put secret/shared/api shared_key=shared-key-v1 >/dev/null 2>&1
+                        vault kv put secret/wall-astro/qa wallhaven_api_key="" pixabay_api_key="" >/dev/null 2>&1
+                        vault kv put secret/wall-astro/uat wallhaven_api_key="" pixabay_api_key="" >/dev/null 2>&1
+                        vault kv put secret/wall-astro/prod wallhaven_api_key="" pixabay_api_key="" >/dev/null 2>&1
                         exit 0
                       fi
                       sleep 1

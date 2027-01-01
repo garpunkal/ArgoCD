@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: wall-astro
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - env: qa
+          - env: uat
+          - env: prod
+  template:
+    metadata:
+      name: 'wall-astro-{{.env}}'
+      labels:
+        app: wall-astro
+        env: '{{.env}}'
+      annotations:
+        kargo.akuity.io/authorized-stage: 'wall-astro:{{.env}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/garpunkal/KubernetesSandbox.git
+        targetRevision: main
+        path: deployment/helm/wall-astro
+        helm:
+          releaseName: 'wall-astro-{{.env}}'
+          valueFiles:
+            - values.yaml
+            - 'values-{{.env}}.yaml'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'wall-astro-{{.env}}'
+      # Avoid Argo CD fighting the annotation that Stakater Reloader patches during secret rotation
+      ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          jqPathExpressions:
+            - .spec.template.metadata.annotations
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

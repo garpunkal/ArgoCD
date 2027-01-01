@@ -1,0 +1,12 @@
+envName: qa
+replicaCount: 1
+
+image:
+  repository: ghcr.io/garpunkal/wall-astro
+  tag: latest
+
+ingress:
+  host: wall-qa.localhost
+
+vault:
+  secretKeyPath: "wall-astro/qa"

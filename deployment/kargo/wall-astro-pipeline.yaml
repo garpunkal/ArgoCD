@@ -1,0 +1,198 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: wall-astro
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: ProjectConfig
+metadata:
+  name: wall-astro
+  namespace: wall-astro
+spec:
+  promotionPolicies:
+    - stageSelector:
+        name: qa
+      autoPromotionEnabled: true
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: wall-astro
+  namespace: wall-astro
+spec:
+  interval: 1m0s
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/garpunkal/wall-astro
+        imageSelectionStrategy: NewestBuild
+        allowTagsRegexes:
+          - '^wall-[a-z0-9][a-z0-9.-]{2,60}$'
+        ignoreTagsRegexes:
+          - '^latest$'
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: qa
+  namespace: wall-astro
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: wall-astro
+      sources:
+        direct: true
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitRepo
+          value: https://github.com/garpunkal/KubernetesSandbox.git
+        - name: imageRepo
+          value: ghcr.io/garpunkal/wall-astro
+        - name: env
+          value: qa
+      steps:
+        - uses: git-clone
+          config:
+            repoURL: ${{ vars.gitRepo }}
+            checkout:
+              - branch: main
+                path: ./src
+        - uses: yaml-update
+          as: update-values
+          config:
+            path: ./src/deployment/helm/wall-astro/values-${{ vars.env }}.yaml
+            updates:
+              - key: image.repository
+                value: ${{ vars.imageRepo }}
+              - key: image.tag
+                value: ${{ imageFrom(vars.imageRepo).Tag }}
+        - uses: git-commit
+          as: commit
+          config:
+            path: ./src
+            message: 'chore(wall-astro-${{ vars.env }}): kargo promote ${{ vars.imageRepo }}:${{ imageFrom(vars.imageRepo).Tag }} [skip ci]'
+        - uses: git-push
+          config:
+            path: ./src
+        - uses: argocd-update
+          config:
+            apps:
+              - name: wall-astro-${{ vars.env }}
+                namespace: argocd
+  verification:
+    analysisTemplates:
+      - name: http-smoke-test
+    args:
+      - name: url
+        value: http://wall-astro-qa.wall-astro-qa.svc.cluster.local/api/sources
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: uat
+  namespace: wall-astro
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: wall-astro
+      sources:
+        stages:
+          - qa
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitRepo
+          value: https://github.com/garpunkal/KubernetesSandbox.git
+        - name: imageRepo
+          value: ghcr.io/garpunkal/wall-astro
+        - name: env
+          value: uat
+      steps:
+        - uses: git-clone
+          config:
+            repoURL: ${{ vars.gitRepo }}
+            checkout:
+              - branch: main
+                path: ./src
+        - uses: yaml-update
+          as: update-values
+          config:
+            path: ./src/deployment/helm/wall-astro/values-${{ vars.env }}.yaml
+            updates:
+              - key: image.repository
+                value: ${{ vars.imageRepo }}
+              - key: image.tag
+                value: ${{ imageFrom(vars.imageRepo).Tag }}
+        - uses: git-commit
+          as: commit
+          config:
+            path: ./src
+            message: 'chore(wall-astro-${{ vars.env }}): kargo promote ${{ vars.imageRepo }}:${{ imageFrom(vars.imageRepo).Tag }} [skip ci]'
+        - uses: git-push
+          config:
+            path: ./src
+        - uses: argocd-update
+          config:
+            apps:
+              - name: wall-astro-${{ vars.env }}
+                namespace: argocd
+  verification:
+    analysisTemplates:
+      - name: http-smoke-test
+    args:
+      - name: url
+        value: http://wall-astro-uat.wall-astro-uat.svc.cluster.local/api/sources
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod
+  namespace: wall-astro
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: wall-astro
+      sources:
+        stages:
+          - uat
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitRepo
+          value: https://github.com/garpunkal/KubernetesSandbox.git
+        - name: imageRepo
+          value: ghcr.io/garpunkal/wall-astro
+        - name: env
+          value: prod
+      steps:
+        - uses: git-clone
+          config:
+            repoURL: ${{ vars.gitRepo }}
+            checkout:
+              - branch: main
+                path: ./src
+        - uses: yaml-update
+          as: update-values
+          config:
+            path: ./src/deployment/helm/wall-astro/values-${{ vars.env }}.yaml
+            updates:
+              - key: image.repository
+                value: ${{ vars.imageRepo }}
+              - key: image.tag
+                value: ${{ imageFrom(vars.imageRepo).Tag }}
+        - uses: git-commit
+          as: commit
+          config:
+            path: ./src
+            message: 'chore(wall-astro-${{ vars.env }}): kargo promote ${{ vars.imageRepo }}:${{ imageFrom(vars.imageRepo).Tag }} [skip ci]'
+        - uses: git-push
+          config:
+            path: ./src
+        - uses: argocd-update
+          config:
+            apps:
+              - name: wall-astro-${{ vars.env }}
+                namespace: argocd

@@ -1,0 +1,12 @@
+envName: uat
+replicaCount: 2
+
+image:
+  repository: ghcr.io/garpunkal/wall-astro
+  tag: latest
+
+ingress:
+  host: wall-uat.localhost
+
+vault:
+  secretKeyPath: "wall-astro/uat"

@@ -2,3 +2,6 @@
 	path = site
 	url = https://github.com/garpunkal/garpunkal.dev.git
 	branch = main
+[submodule "wall-astro"]
+	path = wall-astro
+	url = https://github.com/garpunkal/wall-astro.git

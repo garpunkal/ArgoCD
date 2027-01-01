@@ -1,0 +1,6 @@
+apiVersion: v2
+name: wall-astro
+description: Helm chart for wall-astro (Astro 7 SSR wallpaper browser)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

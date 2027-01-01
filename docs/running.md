@@ -6,7 +6,7 @@
 powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ```
 
-Prints all URLs + your Argo CD initial admin password, forwards **Argo CD**, **Kargo**, and **Traefik**, and stops all port-forwards cleanly on `Ctrl+C`.
+Checks that Docker/Kubernetes is reachable, applies the local dev Vault auto-seeder, prints all URLs, forwards **Argo CD**, **Kargo**, and **Traefik**, starts **ngrok** hidden in the background (so it won't clear your terminal, and reuses an existing tunnel if one is already running on port `8000`), updates the GitHub webhooks, and stops the processes it started cleanly on `Ctrl+C`.
 
 ## Master URL List
 
@@ -16,6 +16,9 @@ Prints all URLs + your Argo CD initial admin password, forwards **Argo CD**, **K
 | **UAT (via Traefik)** | http://uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **PROD (via Traefik)** | http://prod.localhost:8000 | 4 replicas (manual promote in Kargo) |
 | **Shared Key API (JSON)** | http://api.localhost:8000 | Reads the shared `secret/shared/api` key |
+| **wall-astro QA** | http://wall-qa.localhost:8000 | Astro SSR wallpaper browser (auto-promoted by Kargo) |
+| **wall-astro UAT** | http://wall-uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
+| **wall-astro PROD** | http://wall-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **Argo CD UI** | https://localhost:8080 | `admin` / `admin` *(local sandbox only)* |
 | **Kargo UI** | http://localhost:8088 | `admin` / `admin` (`qa → uat → prod` pipeline) |
 | **Traefik Dashboard** | http://localhost:9000/dashboard/ | HTTP Routers & Services |
