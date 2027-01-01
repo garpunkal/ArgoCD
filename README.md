@@ -62,7 +62,7 @@ KubernetesSandbox/
 │   ├── infra/                        # Azure Bicep templates & AKS bootstrap
 │   └── local/                        # kind, Argo CD values & UI extensions, cert-manager, webhook routes
 ├── docker/                           # Per-site Dockerfiles & runtime env-badge wrappers
-├── scripts/                          # setup-local.ps1, start.ps1, rotate-shared-key.ps1
+├── scripts/                          # setup-local.ps1, start.ps1, status.ps1, rotate-shared-key.ps1
 ├── docs/                             # Modular guides and UI screenshots
 └── sites/                            # Read-only Git submodules (zero upstream changes)
 ```

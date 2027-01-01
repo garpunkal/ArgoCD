@@ -8,7 +8,9 @@ This branch adds a **zero-build-step React extension bundle**, the official **Ar
 Auto-discovers all sites × **`QA` / `UAT` / `PROD`** directly from Argo CD's authenticated `/api/v1/applications` API (auto-refreshes every `10s`):
 - **Summary cards:** Total Apps, Healthy, Synced, Issues, and global **`Shared Key`** (`MATCH` / `DRIFT`).
 - **Search & Filter bar:** filter by site name, **`All`**, or **`Issues Only`**.
-- **Per-cell status & actions:** `Healthy` / `Synced` / `Key OK` pills, running image tag, **Inspect →**, **Open ↗** (`http://<host>:8000/`), and one-click **Sync** button (with confirmation prompt on `PROD`).
+- **Site column links:** clicking a site name opens its filtered Argo CD Applications view (`/applications?search=<site>`); the **`Kargo ↗`** link right below deep-links directly to that site's Kargo project pipeline (`http://localhost:8088/project/<site>`).
+- **Behind QA indicator:** a subtle amber dot marks any `UAT` or `PROD` cell running a different image tag than `QA`.
+- **Per-cell status & actions:** `Healthy` / `Synced` pills, running image tag, **Inspect →**, **Open ↗** (`http://<host>:8000/`), and one-click **Sync** button (with confirmation prompt on `PROD`).
 - **Neutral env headers:** `QA` / `UAT` / `PROD` stay neutral so **status colors** stand out.
 
 ### 2. `Secrets Status` Tab (on every `ExternalSecret`)

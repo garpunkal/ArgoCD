@@ -28,6 +28,11 @@
 
   const REPO_URL = "https://github.com/garpunkal/KubernetesSandbox";
   const GHCR_PKG_BASE = "https://github.com/users/garpunkal/packages/container/package";
+  const KARGO_UI_BASE = "http://localhost:8088";
+
+  function kargoProjectUrl(site) {
+    return `${KARGO_UI_BASE}/project/${encodeURIComponent(site)}`;
+  }
 
   function statusColor(status) {
     if (status === "Healthy" || status === "Synced") return THEME.ok;
@@ -372,13 +377,60 @@
                       h("td", { colSpan: 4, style: { padding: "24px", textAlign: "center", color: THEME.muted } }, "No matching sites.")
                     )
                   : visibleSites.map((site) => {
+                      const qaTag = sitesMap[site].qa ? extractTag(sitesMap[site].qa) : "—";
+                      const isBehindQa = (env) => {
+                        if (env === "qa" || !qaTag || qaTag === "—") return false;
+                        const envApp = sitesMap[site][env];
+                        if (!envApp) return false;
+                        const envTag = extractTag(envApp);
+                        return envTag && envTag !== "—" && envTag !== qaTag;
+                      };
+                      const anyBehind = isBehindQa("uat") || isBehindQa("prod");
+
                       return h(
                         "tr",
                         { key: site, style: { borderTop: `1px solid ${THEME.border}` } },
                         h(
                           "td",
-                          { style: { padding: "16px 18px", fontWeight: 700, fontSize: "15px", color: "#ffffff", whiteSpace: "nowrap" } },
-                          site
+                          { style: { padding: "16px 18px", fontWeight: 700, fontSize: "15px", color: "#ffffff", whiteSpace: "nowrap", verticalAlign: "top" } },
+                          h(
+                            "div",
+                            { style: { display: "flex", flexDirection: "column", gap: "6px" } },
+                            h(
+                              "a",
+                              {
+                                href: `/applications?search=${encodeURIComponent(site)}`,
+                                title: `View ${site} applications in Argo CD`,
+                                style: { color: "#ffffff", textDecoration: "none", fontWeight: 700 },
+                              },
+                              site
+                            ),
+                            h(
+                              "div",
+                              { style: { display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", fontWeight: 600 } },
+                              h(
+                                "a",
+                                {
+                                  href: kargoProjectUrl(site),
+                                  target: "_blank",
+                                  rel: "noreferrer",
+                                  title: `Open ${site} pipeline in Kargo`,
+                                  style: { color: THEME.gold, textDecoration: "none" },
+                                },
+                                "Kargo ↗"
+                              ),
+                              anyBehind &&
+                                h(
+                                  "span",
+                                  {
+                                    title: "UAT or PROD is running a different tag than QA",
+                                    style: { display: "inline-flex", alignItems: "center", gap: "4px", color: THEME.gold, fontSize: "11px" },
+                                  },
+                                  h("span", { style: { width: "7px", height: "7px", borderRadius: "999px", background: THEME.gold, display: "inline-block" } }),
+                                  "Behind QA"
+                                )
+                            )
+                          )
                         ),
                         ...ENVS.map((env) => {
                           const app = sitesMap[site][env];
@@ -390,6 +442,7 @@
                           const sync = app?.status?.sync?.status || "Unknown";
                           const tag = extractTag(app);
                           const openUrl = extractUrl(app);
+                          const behind = isBehindQa(env);
 
                           return h(
                             "td",
@@ -412,7 +465,12 @@
                               ),
                               h(
                                 "div",
-                                { style: { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "12px", color: THEME.text } },
+                                { style: { display: "flex", alignItems: "center", gap: "6px", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "12px", color: THEME.text } },
+                                behind &&
+                                  h("span", {
+                                    title: `Differs from QA (${qaTag})`,
+                                    style: { width: "7px", height: "7px", borderRadius: "999px", background: THEME.gold, display: "inline-block", flexShrink: 0 },
+                                  }),
                                 tag
                               ),
                               h(
@@ -532,6 +590,7 @@
   function ReleaseSecurityTab(props) {
     const app = props.application || props.resource || {};
     const name = app?.metadata?.name || "—";
+    const site = app?.metadata?.labels?.app || name.replace(/-(qa|uat|prod)$/, "");
     const image = extractImage(app) || "—";
     const tag = extractTag(app);
     const pkg = extractPkgName(app);
@@ -568,7 +627,7 @@
         ghcrUrl && linkBtn("GHCR Package ↗", ghcrUrl, THEME.teal),
         linkBtn("Git Tag ↗", tagUrl, THEME.gold),
         linkBtn("CI / Trivy Scans ↗", actionsUrl, THEME.text),
-        linkBtn("Kargo UI ↗", "http://localhost:8088", THEME.gold)
+        linkBtn("Kargo Pipeline ↗", kargoProjectUrl(site), THEME.gold)
       )
     );
   }

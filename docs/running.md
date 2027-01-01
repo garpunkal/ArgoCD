@@ -32,6 +32,14 @@ Checks that Docker/Kubernetes is reachable, applies the local dev Vault auto-see
 | **GitHub Tags** | https://github.com/garpunkal/KubernetesSandbox/tags | 1-to-1 Git tag matching every image version |
 | **GHCR Package** | https://github.com/users/garpunkal/packages/container/package/garpunkal-web | `ghcr.io/garpunkal/garpunkal-web` |
 
+## Check Promotion Status (CLI)
+
+Compare deployed image tags across `QA`, `UAT`, and `PROD` for all sites at a glance:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\status.ps1
+```
+
 ## Rotating Secrets (Infisical Cloud)
 
 Secrets are stored persistently in **Infisical Cloud** (single `dev` environment shared across `qa`, `uat`, and `prod` for the sandbox) and synced into all 6 namespaces every `10s` by **External Secrets Operator**.
