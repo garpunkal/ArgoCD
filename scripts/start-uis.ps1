@@ -3,7 +3,7 @@
 $ErrorActionPreference = "Continue"
 
 Write-Host "Starting port-forwards..." -ForegroundColor Cyan
-Write-Host "  Argo CD           : https://localhost:8080" -ForegroundColor Green
+Write-Host "  Argo CD           : https://localhost:8080  (admin / admin)" -ForegroundColor Green
 Write-Host "  Kargo             : http://localhost:8088  (admin / admin)" -ForegroundColor Green
 Write-Host "  Traefik Dashboard : http://localhost:9000/dashboard/" -ForegroundColor Green
 Write-Host "  QA                : http://qa.localhost:8000" -ForegroundColor Yellow

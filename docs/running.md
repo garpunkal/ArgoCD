@@ -16,7 +16,7 @@ Prints all URLs + your Argo CD initial admin password, forwards **Argo CD**, **K
 | **UAT (via Traefik)** | http://uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **PROD (via Traefik)** | http://prod.localhost:8000 | 4 replicas (manual promote in Kargo) |
 | **Shared Key API (JSON)** | http://api.localhost:8000 | Reads the shared `secret/shared/api` key |
-| **Argo CD UI** | https://localhost:8080 | `admin` / initial secret password |
+| **Argo CD UI** | https://localhost:8080 | `admin` / `admin` *(local sandbox only)* |
 | **Kargo UI** | http://localhost:8088 | `admin` / `admin` (`qa → uat → prod` pipeline) |
 | **Traefik Dashboard** | http://localhost:9000/dashboard/ | HTTP Routers & Services |
 | **GitHub Repo** | https://github.com/garpunkal/KubernetesSandbox | Site + Helm chart + `ApplicationSet` + CI |
