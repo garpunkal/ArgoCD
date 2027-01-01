@@ -24,23 +24,43 @@ if (Test-Path $envLocal) {
     kubectl rollout status deployment/vault -n vault --timeout=60s | Out-Null
     $vaultPod = kubectl get pods -n vault -l app=vault -o jsonpath="{.items[0].metadata.name}" 2>$null
     if ($vaultPod) {
-        $kvArgs = @()
+        $vars = @{}
         Get-Content $envLocal | ForEach-Object {
             $line = $_.Trim()
             if ($line -and -not $line.StartsWith("#") -and $line.Contains("=")) {
                 $parts = $line.Split("=", 2)
                 $k = $parts[0].Trim()
                 $v = $parts[1].Trim()
-                if ($k -eq "WALLHAVEN_API_KEY" -and $v) { $kvArgs += "wallhaven_api_key=`"$v`"" }
-                if ($k -eq "PIXABAY_API_KEY" -and $v)   { $kvArgs += "pixabay_api_key=`"$v`"" }
+                if ($v) { $vars[$k] = $v }
             }
         }
-        if ($kvArgs.Count -gt 0) {
-            $joined = $kvArgs -join " "
-            Write-Host "Applying local API keys from .env.local into Vault (values hidden)..." -ForegroundColor Cyan
+
+        $wallArgs = @()
+        if ($vars.ContainsKey("WALLHAVEN_API_KEY")) { $wallArgs += "wallhaven_api_key=`"$($vars['WALLHAVEN_API_KEY'])`"" }
+        if ($vars.ContainsKey("PIXABAY_API_KEY"))   { $wallArgs += "pixabay_api_key=`"$($vars['PIXABAY_API_KEY'])`"" }
+
+        $hasOverrides = ($wallArgs.Count -gt 0) -or $vars.ContainsKey("QA_APP_SECRET") -or $vars.ContainsKey("UAT_APP_SECRET") -or $vars.ContainsKey("PROD_APP_SECRET") -or $vars.ContainsKey("SHARED_API_KEY")
+        if ($hasOverrides) {
+            Write-Host "Applying local secrets from .env.local into Vault (values hidden)..." -ForegroundColor Cyan
+        }
+
+        if ($wallArgs.Count -gt 0) {
+            $joined = $wallArgs -join " "
             foreach ($envName in @("qa", "uat", "prod")) {
                 kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/wall-astro/$envName $joined >/dev/null" 2>$null
             }
+        }
+        if ($vars.ContainsKey("QA_APP_SECRET")) {
+            kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/garpunkal/qa app_secret=`"$($vars['QA_APP_SECRET'])`" >/dev/null" 2>$null
+        }
+        if ($vars.ContainsKey("UAT_APP_SECRET")) {
+            kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/garpunkal/uat app_secret=`"$($vars['UAT_APP_SECRET'])`" >/dev/null" 2>$null
+        }
+        if ($vars.ContainsKey("PROD_APP_SECRET")) {
+            kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/garpunkal/prod app_secret=`"$($vars['PROD_APP_SECRET'])`" >/dev/null" 2>$null
+        }
+        if ($vars.ContainsKey("SHARED_API_KEY")) {
+            kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/shared/api shared_key=`"$($vars['SHARED_API_KEY'])`" >/dev/null" 2>$null
         }
     }
 }

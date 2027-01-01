@@ -50,7 +50,7 @@ Local dev HashiCorp Vault includes a `postStart` auto-seeder in [local/vault.yam
 
 ### Persisting Real API Keys Locally (`.env.local`)
 
-Copy [.env.local.example](../.env.local.example) to `.env.local` (gitignored) and add your `WALLHAVEN_API_KEY` / `PIXABAY_API_KEY`. Every time you run `scripts/start.ps1`, it automatically patches those keys into live Vault (`secret/wall-astro/{qa,uat,prod}`) without ever committing them to Git.
+Copy [.env.local.example](../.env.local.example) to `.env.local` (gitignored) and add any `wall-astro` or `garpunkal.dev` keys (`WALLHAVEN_API_KEY`, `PIXABAY_API_KEY`, `QA_APP_SECRET`, `UAT_APP_SECRET`, `PROD_APP_SECRET`, `SHARED_API_KEY`). Every time you run `scripts/start.ps1`, it automatically patches any non-empty values into live Vault without ever committing them to Git.
 
 ## Fetching the Initial Argo CD Password
 
