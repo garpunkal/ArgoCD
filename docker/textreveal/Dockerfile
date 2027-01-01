@@ -1,0 +1,18 @@
+# Multi-stage build for TextReveal (static Vite demo) served via nginx:alpine.
+# Uses --base=/ so assets resolve from root (zero changes to garpunkal/TextReveal).
+FROM node:22-slim AS builder
+WORKDIR /app
+
+COPY sites/textreveal/src/package.json sites/textreveal/src/package-lock.json ./
+RUN npm ci
+
+COPY sites/textreveal/src/ ./
+RUN npx vite build --base=/
+
+FROM nginx:alpine
+RUN apk upgrade --no-cache
+COPY --from=builder /app/dist/ /usr/share/nginx/html/
+COPY docker/textreveal/entrypoint.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
+EXPOSE 80
+ENTRYPOINT ["/entrypoint.sh"]

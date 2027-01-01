@@ -1,0 +1,134 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: textreveal
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: ProjectConfig
+metadata:
+  name: textreveal
+  namespace: textreveal
+spec:
+  promotionPolicies:
+    - stageSelector:
+        name: qa
+      autoPromotionEnabled: true
+  webhookReceivers:
+    - name: github-ghcr
+      github:
+        secretRef:
+          name: kargo-github-webhook-secret
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: textreveal
+  namespace: textreveal
+spec:
+  interval: 1m0s
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/garpunkal/textreveal
+        imageSelectionStrategy: NewestBuild
+        allowTagsRegexes:
+          - '^tr-[a-z0-9][a-z0-9.-]{2,60}$'
+        ignoreTagsRegexes:
+          - '^latest$'
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: qa
+  namespace: textreveal
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: textreveal
+      sources:
+        direct: true
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            kind: ClusterPromotionTask
+            name: promote-site
+          vars:
+            - name: siteDir
+              value: textreveal
+            - name: imageRepo
+              value: ghcr.io/garpunkal/textreveal
+            - name: env
+              value: qa
+            - name: argoApp
+              value: textreveal-qa
+  verification:
+    analysisTemplates:
+      - name: http-smoke-test
+    args:
+      - name: url
+        value: http://textreveal-qa.textreveal-qa.svc.cluster.local/
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: uat
+  namespace: textreveal
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: textreveal
+      sources:
+        stages:
+          - qa
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            kind: ClusterPromotionTask
+            name: promote-site
+          vars:
+            - name: siteDir
+              value: textreveal
+            - name: imageRepo
+              value: ghcr.io/garpunkal/textreveal
+            - name: env
+              value: uat
+            - name: argoApp
+              value: textreveal-uat
+  verification:
+    analysisTemplates:
+      - name: http-smoke-test
+    args:
+      - name: url
+        value: http://textreveal-uat.textreveal-uat.svc.cluster.local/
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod
+  namespace: textreveal
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: textreveal
+      sources:
+        stages:
+          - uat
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            kind: ClusterPromotionTask
+            name: promote-site
+          vars:
+            - name: siteDir
+              value: textreveal
+            - name: imageRepo
+              value: ghcr.io/garpunkal/textreveal
+            - name: env
+              value: prod
+            - name: argoApp
+              value: textreveal-prod

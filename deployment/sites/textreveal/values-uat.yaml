@@ -1,0 +1,10 @@
+envName: uat
+envColor: "#38bdf8"
+replicaCount: 2
+
+image:
+  repository: ghcr.io/garpunkal/textreveal
+  tag: latest
+
+ingress:
+  host: textreveal-uat.localhost

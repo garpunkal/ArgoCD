@@ -1,0 +1,40 @@
+# textreveal site-specific defaults (layered on top of deployment/common/helm/web-app)
+container:
+  name: web
+  port: 80
+
+service:
+  port: 80
+  targetPort: 80
+
+probes:
+  path: /
+  readinessInitialDelaySeconds: 1
+  readinessPeriodSeconds: 3
+  livenessEnabled: false
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+secretStore:
+  projectSlug: kubernetes-sandbox-gk8-e
+  environmentSlug: dev
+
+externalSecret:
+  targetSecretName: textreveal-secret
+  data:
+    - secretKey: SHARED_KEY
+      key: shared/api
+      property: shared_key
+
+rollout:
+  enabled: false
+  steps:
+    - setWeight: 50
+    - pause:
+        duration: 15s

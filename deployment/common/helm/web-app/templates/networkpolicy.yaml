@@ -35,6 +35,9 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: videoposter
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: textreveal
         - podSelector: {}
       ports:
         - protocol: TCP

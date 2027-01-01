@@ -1,0 +1,12 @@
+.git
+sites/textreveal/.git
+sites/textreveal/src/node_modules
+sites/textreveal/src/dist
+sites/garpunkal
+sites/wall-astro
+sites/videoposter
+deployment
+docs
+scripts
+.github
+*.md

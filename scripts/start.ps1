@@ -27,7 +27,7 @@ if (Test-Path $envLocal) {
 
     if ($vars.ContainsKey("INFISICAL_CLIENT_ID") -and $vars.ContainsKey("INFISICAL_CLIENT_SECRET")) {
         Write-Host "Ensuring Infisical Cloud auth Secrets are applied in all 6 namespaces..." -ForegroundColor Cyan
-        foreach ($ns in @("garpunkal-qa", "garpunkal-uat", "garpunkal-prod", "wall-astro-qa", "wall-astro-uat", "wall-astro-prod", "videoposter-qa", "videoposter-uat", "videoposter-prod")) {
+        foreach ($ns in @("garpunkal-qa", "garpunkal-uat", "garpunkal-prod", "wall-astro-qa", "wall-astro-uat", "wall-astro-prod", "videoposter-qa", "videoposter-uat", "videoposter-prod", "textreveal-qa", "textreveal-uat", "textreveal-prod")) {
             kubectl -n $ns create secret generic infisical-auth `
                 --from-literal="clientId=$($vars['INFISICAL_CLIENT_ID'])" `
                 --from-literal="clientSecret=$($vars['INFISICAL_CLIENT_SECRET'])" `
@@ -55,6 +55,9 @@ Write-Host "  wall-astro PROD   : http://wall-prod.localhost:8000" -ForegroundCo
 Write-Host "  videoposter QA    : http://videoposter-qa.localhost:8000" -ForegroundColor Yellow
 Write-Host "  videoposter UAT   : http://videoposter-uat.localhost:8000" -ForegroundColor Yellow
 Write-Host "  videoposter PROD  : http://videoposter-prod.localhost:8000" -ForegroundColor Yellow
+Write-Host "  textreveal QA     : http://textreveal-qa.localhost:8000" -ForegroundColor Yellow
+Write-Host "  textreveal UAT    : http://textreveal-uat.localhost:8000" -ForegroundColor Yellow
+Write-Host "  textreveal PROD   : http://textreveal-prod.localhost:8000" -ForegroundColor Yellow
 Write-Host ""
 
 function Test-PortInUse($port) {
@@ -128,6 +131,13 @@ if (Get-Command ngrok -ErrorAction SilentlyContinue) {
                 $vpUrl = "$ngrokUrl$vpPath"
                 gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732734966/config -f url="$vpUrl" --silent 2>$null
                 Write-Host "  Kargo (vp)        : $vpUrl (updated)" -ForegroundColor DarkMagenta
+            }
+
+            $trPath = kubectl get projectconfig textreveal -n textreveal -o jsonpath="{.status.webhookReceivers[0].path}" 2>$null
+            if ($trPath) {
+                $trUrl = "$ngrokUrl$trPath"
+                gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732737017/config -f url="$trUrl" --silent 2>$null
+                Write-Host "  Kargo (tr)        : $trUrl (updated)" -ForegroundColor DarkMagenta
             }
         }
         Write-Host ""

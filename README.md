@@ -1,8 +1,8 @@
 # KubernetesSandbox
 
-`garpunkal.dev` · `wall-astro` · `videoposter` (`qa` / `uat` / `prod`)
+`garpunkal.dev` · `wall-astro` · `videoposter` · `textreveal` (`qa` / `uat` / `prod`)
 
-Local AKS-style GitOps platform hosting **three separate websites** from read-only Git submodules — with shared CI/CD templates, webhook-driven Kargo promotions, Traefik Ingress with cert-manager TLS, `NetworkPolicy`, and persistent secrets via **Infisical Cloud + External Secrets Operator**.
+Local AKS-style GitOps platform hosting **four separate websites** from read-only Git submodules — with shared CI/CD templates, webhook-driven Kargo promotions, Traefik Ingress with cert-manager TLS, `NetworkPolicy`, and persistent secrets via **Infisical Cloud + External Secrets Operator**.
 
 > **Mental model in one line:** **CI builds → Kargo promotes → Argo CD deploys.**
 > - **GitHub Actions (CI):** Per-site workflows call one shared template (`_build-and-push-template.yml`) to build multi-arch Docker images (`linux/amd64,linux/arm64`), scan with **Trivy** (`CRITICAL`/`HIGH` CVEs **block** CI), push to **GHCR**, and tag the Git commit.
@@ -35,6 +35,7 @@ flowchart LR
 | **`garpunkal.dev`** | http://garpunkal-qa.localhost:8000 | http://garpunkal-uat.localhost:8000 | http://garpunkal-prod.localhost:8000 | Static Astro (`nginx:alpine`), 2 replicas/env |
 | **`wall-astro`** | http://wall-qa.localhost:8000 | http://wall-uat.localhost:8000 | http://wall-prod.localhost:8000 | Astro 7 SSR (`node:22-slim`), 2 replicas/env |
 | **`videoposter`** | http://videoposter-qa.localhost:8000 | http://videoposter-uat.localhost:8000 | http://videoposter-prod.localhost:8000 | Static Vite (`nginx:alpine`), 2 replicas/env |
+| **`textreveal`** | http://textreveal-qa.localhost:8000 | http://textreveal-uat.localhost:8000 | http://textreveal-prod.localhost:8000 | Static Vite (`nginx:alpine`), 2 replicas/env |
 | **Argo CD UI** | https://localhost:8080 | — | — | `admin` / `admin` *(local sandbox only)* |
 | **Kargo UI** | http://localhost:8088 | — | — | `admin` / `admin` *(local sandbox only)* |
 | **Traefik Dashboard** | http://localhost:9000/dashboard/ | — | — | HTTP/HTTPS routers (`:8000` / `:8443`) |

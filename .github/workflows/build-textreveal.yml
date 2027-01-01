@@ -1,0 +1,25 @@
+name: textreveal (CI -> GHCR -> Kargo)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sites/textreveal/**"
+      - "docker/textreveal/**"
+      - ".github/workflows/build-textreveal.yml"
+      - ".github/workflows/_build-and-push-template.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-and-push:
+    uses: ./.github/workflows/_build-and-push-template.yml
+    with:
+      image_name: textreveal
+      context: .
+      dockerfile: ./docker/textreveal/Dockerfile
+      tag_prefix: tr-
+      trivy_exit_code: "1"

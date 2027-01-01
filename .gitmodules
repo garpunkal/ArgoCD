@@ -8,3 +8,6 @@
 [submodule "sites/videoposter"]
 	path = sites/videoposter
 	url = https://github.com/garpunkal/VideoPoster.git
+[submodule "sites/textreveal"]
+	path = sites/textreveal
+	url = https://github.com/garpunkal/TextReveal.git
