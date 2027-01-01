@@ -7,9 +7,15 @@ metadata:
   labels:
     app: {{ $selectorApp }}
     env: {{ .Values.envName }}
-  {{- if .Values.reloader.enabled }}
+  {{- $hasFreight := and .Values.kargo .Values.kargo.freight }}
+  {{- if or .Values.reloader.enabled $hasFreight }}
   annotations:
+    {{- if .Values.reloader.enabled }}
     reloader.stakater.com/auto: "true"
+    {{- end }}
+    {{- if $hasFreight }}
+    kargo.akuity.io/freight: {{ .Values.kargo.freight | quote }}
+    {{- end }}
   {{- end }}
 spec:
   replicas: {{ .Values.replicaCount }}

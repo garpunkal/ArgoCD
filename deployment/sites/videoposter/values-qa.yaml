@@ -8,3 +8,6 @@ image:
 
 ingress:
   host: videoposter-qa.localhost
+
+kargo:
+  freight: db707b47847b75f7b5c162648e7b9ebb56368c9f

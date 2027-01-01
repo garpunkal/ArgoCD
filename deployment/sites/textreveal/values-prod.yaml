@@ -8,3 +8,6 @@ image:
 
 ingress:
   host: textreveal-prod.localhost
+
+kargo:
+  freight: 1534ede1e513774a96bf967146f54d732026adb5

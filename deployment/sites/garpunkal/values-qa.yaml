@@ -11,3 +11,6 @@ vault:
 
 ingress:
   host: garpunkal-qa.localhost
+
+kargo:
+  freight: 962e178bb232397efa716df9493c6b8551bbbc8c

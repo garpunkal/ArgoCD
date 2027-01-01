@@ -11,3 +11,6 @@ ingress:
 
 vault:
   secretKeyPath: "wall-astro/test"
+
+kargo:
+  freight: 78babfca832d06eb7f0662daa5fe3d5a602e7a22

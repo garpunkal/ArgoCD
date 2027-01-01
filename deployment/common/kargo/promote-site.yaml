@@ -28,6 +28,8 @@ spec:
             value: ${{ vars.imageRepo }}
           - key: image.tag
             value: ${{ imageFrom(vars.imageRepo).Tag }}
+          - key: kargo.freight
+            value: ${{ ctx.targetFreight.name }}
     - uses: git-commit
       as: commit
       config:

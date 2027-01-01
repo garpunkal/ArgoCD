@@ -405,7 +405,10 @@
     return `${KARGO_UI_BASE}/project/${encodeURIComponent(site)}`;
   }
 
-  function kargoStageUrl(site, env) {
+  function kargoStageUrl(site, env, freight) {
+    if (freight) {
+      return `${KARGO_UI_BASE}/project/${encodeURIComponent(site)}/promote/freight/${encodeURIComponent(freight)}/stage/${encodeURIComponent(env)}`;
+    }
     return `${KARGO_UI_BASE}/project/${encodeURIComponent(site)}/stage/${encodeURIComponent(env)}`;
   }
 
@@ -500,6 +503,7 @@
 
   function EnvMatrixPage() {
     const [apps, setApps] = React.useState([]);
+    const [freightMap, setFreightMap] = React.useState({});
     const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState(null);
     const [updatedAt, setUpdatedAt] = React.useState(null);
@@ -524,9 +528,38 @@
         const res = await fetch("/api/v1/applications", { credentials: "include" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        setApps(data.items || []);
+        const items = data.items || [];
+        setApps(items);
         setError(null);
         setUpdatedAt(new Date().toLocaleTimeString());
+
+        // Fetch kargo.akuity.io/freight annotation from each app's Deployment (best-effort)
+        Promise.all(
+          items.map(async (app) => {
+            const name = app?.metadata?.name;
+            const ns = app?.spec?.destination?.namespace || name;
+            if (!name || !ns) return null;
+            try {
+              const r = await fetch(
+                `/api/v1/applications/${encodeURIComponent(name)}/resource?group=apps&version=v1&kind=Deployment&resourceName=${encodeURIComponent(name)}&namespace=${encodeURIComponent(ns)}`,
+                { credentials: "include" }
+              );
+              if (!r.ok) return null;
+              const j = await r.json();
+              const manifest = j?.manifest ? JSON.parse(j.manifest) : null;
+              const freight = manifest?.metadata?.annotations?.["kargo.akuity.io/freight"] || "";
+              return freight ? [name, freight] : null;
+            } catch {
+              return null;
+            }
+          })
+        ).then((pairs) => {
+          const next = {};
+          for (const pair of pairs) {
+            if (pair) next[pair[0]] = pair[1];
+          }
+          setFreightMap(next);
+        });
       } catch (err) {
         setError(String(err));
       } finally {
@@ -1273,12 +1306,12 @@
                           h(
                             "a",
                             {
-                              href: kargoStageUrl(site, env),
+                              href: kargoStageUrl(site, env, prevApp ? freightMap[prevApp.metadata.name] : ""),
                               target: "_blank",
                               rel: "noreferrer",
                               className: "dp-kargo-link",
                               style: { padding: "3px 9px", fontSize: "11px" },
-                              title: `Open ${ENV_META[env].label} stage in Kargo to promote ${prevTag}`,
+                              title: `Open Kargo promote drawer for ${prevTag} → ${ENV_META[env].label}`,
                             },
                             "Promote ↗"
                           )

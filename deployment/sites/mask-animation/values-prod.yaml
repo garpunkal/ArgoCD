@@ -8,3 +8,6 @@ image:
 
 ingress:
   host: mask-animation-prod.localhost
+
+kargo:
+  freight: 9175267e6803491f5c7e8dade54baf50a1ba6946
