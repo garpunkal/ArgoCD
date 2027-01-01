@@ -22,19 +22,21 @@ spec:
         kargo.akuity.io/authorized-stage: 'wall-astro:{{.env}}'
     spec:
       project: default
-      source:
-        repoURL: https://github.com/garpunkal/KubernetesSandbox.git
-        targetRevision: main
-        path: deployment/helm/wall-astro
-        helm:
-          releaseName: 'wall-astro-{{.env}}'
-          valueFiles:
-            - values.yaml
-            - 'values-{{.env}}.yaml'
+      sources:
+        - repoURL: https://github.com/garpunkal/KubernetesSandbox.git
+          targetRevision: main
+          ref: values
+        - repoURL: https://github.com/garpunkal/KubernetesSandbox.git
+          targetRevision: main
+          path: deployment/common/helm/web-app
+          helm:
+            releaseName: 'wall-astro-{{.env}}'
+            valueFiles:
+              - '$values/deployment/sites/wall-astro/values.yaml'
+              - '$values/deployment/sites/wall-astro/values-{{.env}}.yaml'
       destination:
         server: https://kubernetes.default.svc
         namespace: 'wall-astro-{{.env}}'
-      # Avoid Argo CD fighting the annotation that Stakater Reloader patches during secret rotation
       ignoreDifferences:
         - group: apps
           kind: Deployment

@@ -1,14 +1,14 @@
 {{- if not .Values.rollout.enabled }}
+{{- $selectorApp := default .Release.Name .Values.selectorApp -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Release.Name }}
   labels:
-    app: {{ .Release.Name }}
+    app: {{ $selectorApp }}
     env: {{ .Values.envName }}
   {{- if .Values.reloader.enabled }}
   annotations:
-    # Triggers automatic rolling restart when ESO updates {{ .Values.externalSecret.targetSecretName }}
     reloader.stakater.com/auto: "true"
   {{- end }}
 spec:
@@ -22,15 +22,18 @@ spec:
       maxSurge: 1
   selector:
     matchLabels:
-      app: {{ .Release.Name }}
+      app: {{ $selectorApp }}
+      {{- if .Values.selectorIncludeEnv }}
+      env: {{ .Values.envName }}
+      {{- end }}
   template:
     metadata:
       labels:
-        app: {{ .Release.Name }}
+        app: {{ $selectorApp }}
         env: {{ .Values.envName }}
     spec:
       containers:
-        - name: web
+        - name: {{ .Values.container.name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
@@ -54,39 +57,36 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
-            - name: APP_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.externalSecret.targetSecretName }}
-                  key: APP_SECRET
-            - name: SHARED_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.externalSecret.targetSecretName }}
-                  key: SHARED_KEY
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.externalSecret.targetSecretName }}
+                optional: true
           ports:
             - name: http
-              containerPort: 80
-          lifecycle:
-            preStop:
-              exec:
-                command: ["/bin/sh", "-c", "sleep 5"]
+              containerPort: {{ .Values.container.port }}
           readinessProbe:
             httpGet:
-              path: /
-              port: 80
-            initialDelaySeconds: 1
-            periodSeconds: 3
-          # Gives Traefik/kube-proxy time to remove the pod from endpoints before nginx exits
+              path: {{ .Values.probes.path }}
+              port: {{ .Values.container.port }}
+            initialDelaySeconds: {{ .Values.probes.readinessInitialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.readinessPeriodSeconds }}
+          {{- if .Values.probes.livenessEnabled }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.path }}
+              port: {{ .Values.container.port }}
+            initialDelaySeconds: {{ .Values.probes.livenessInitialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.livenessPeriodSeconds }}
+          {{- end }}
           lifecycle:
             preStop:
               exec:
                 command: ["/bin/sh", "-c", "sleep 3"]
+          {{- with .Values.resources }}
           resources:
-            requests:
-              cpu: 25m
-              memory: 32Mi
-            limits:
-              cpu: 100m
-              memory: 64Mi
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
 {{- end }}

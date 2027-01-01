@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: https://github.com/garpunkal/KubernetesSandbox.git
     targetRevision: main
-    path: deployment/helm/shared-api
+    path: deployment/common/helm/shared-api
   destination:
     server: https://kubernetes.default.svc
     namespace: shared-api

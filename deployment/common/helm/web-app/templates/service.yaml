@@ -1,15 +1,18 @@
+{{- $selectorApp := default .Release.Name .Values.selectorApp -}}
 apiVersion: v1
 kind: Service
 metadata:
   name: {{ .Release.Name }}
   labels:
-    app: wall-astro
+    app: {{ $selectorApp }}
     env: {{ .Values.envName }}
 spec:
   type: {{ .Values.service.type }}
   selector:
-    app: wall-astro
+    app: {{ $selectorApp }}
+    {{- if .Values.selectorIncludeEnv }}
     env: {{ .Values.envName }}
+    {{- end }}
   ports:
     - name: http
       port: {{ .Values.service.port }}

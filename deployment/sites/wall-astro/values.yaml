@@ -1,0 +1,43 @@
+# wall-astro site-specific defaults (layered on top of deployment/common/helm/web-app)
+selectorApp: wall-astro
+selectorIncludeEnv: true
+
+container:
+  name: wall-astro
+  port: 4321
+
+service:
+  port: 80
+  targetPort: 4321
+
+probes:
+  path: /api/sources
+  readinessInitialDelaySeconds: 5
+  readinessPeriodSeconds: 10
+  livenessEnabled: true
+  livenessInitialDelaySeconds: 15
+  livenessPeriodSeconds: 20
+
+extraEnv:
+  - name: HOST
+    value: "0.0.0.0"
+  - name: PORT
+    value: "4321"
+
+externalSecret:
+  targetSecretName: wall-astro-secret
+  data:
+    - secretKey: WALLHAVEN_API_KEY
+      property: wallhaven_api_key
+    - secretKey: PIXABAY_API_KEY
+      property: pixabay_api_key
+    - secretKey: SHARED_KEY
+      key: shared/api
+      property: shared_key
+
+rollout:
+  enabled: false
+  steps:
+    - setWeight: 50
+    - pause:
+        duration: 15s

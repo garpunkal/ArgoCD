@@ -62,21 +62,16 @@ KubernetesSandbox/
 │   ├── build-and-deploy.yml          # garpunkal.dev -> calls reusable template (v1.0.x tag)
 │   └── build-wall-astro.yml          # wall-astro -> calls reusable template (wall-v1.0.x tag)
 ├── deployment/
-│   ├── argocd/
-│   │   ├── applicationset.yaml       # Generates garpunkal-qa, garpunkal-uat, garpunkal-prod
-│   │   ├── wall-astro-applicationset.yaml # Generates wall-astro-qa, wall-astro-uat, wall-astro-prod
-│   │   └── shared-api-app.yaml       # Manages shared-api via Argo CD
-│   ├── helm/
-│   │   ├── garpunkal-web/            # Shared Helm chart + values-{qa,uat,prod}.yaml (preStop + minReadySeconds)
-│   │   ├── wall-astro/               # Separate Helm chart for wall-astro SSR + Traefik Ingress
-│   │   └── shared-api/               # Companion API Helm chart (shared key JSON)
-│   ├── kargo/
-│   │   ├── kargo-pipeline.yaml       # garpunkal-web Project, Warehouse, Stages + verification
-│   │   ├── analysis-template.yaml    # HTTP smoke-test AnalysisTemplate (Argo Rollouts)
-│   │   ├── wall-astro-pipeline.yaml  # Separate wall-astro Project, Warehouse, Stages + verification
-│   │   └── wall-astro-analysis-template.yaml # /api/sources smoke-test AnalysisTemplate
+│   ├── common/                       # Shared templates used by all sites
+│   │   ├── helm/
+│   │   │   ├── web-app/              # Single shared Helm chart (Deployment, Rollout, Service, Ingress, Vault, ESO)
+│   │   │   └── shared-api/           # Companion API Helm chart (shared key JSON)
+│   │   └── shared-api-app.yaml       # Argo CD Application for shared-api
+│   ├── sites/                        # Site-specific values, Argo CD ApplicationSet, and Kargo pipeline
+│   │   ├── garpunkal/                # values{,-qa,-uat,-prod}.yaml, argocd-applicationset.yaml, kargo-pipeline.yaml
+│   │   └── wall-astro/               # values{,-qa,-uat,-prod}.yaml, argocd-applicationset.yaml, kargo-pipeline.yaml
 │   ├── infra/                        # Azure Bicep templates, AKS bootstrap script, Key Vault SecretStores
-│   └── local/                        # Local kind config, Argo CD values, Vault auto-seeder, Traefik routes, setup.ps1
+│   └── local/                        # Local kind config, Argo CD values, Vault auto-seeder, webhook routes, setup.ps1
 ├── docker/
 │   ├── Dockerfile                    # nginx:alpine Dockerfile for garpunkal.dev
 │   └── wall-astro/                   # Multi-stage node:22-slim Dockerfile for wall-astro SSR

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: web-app
+description: Shared Helm chart for all sites in KubernetesSandbox (garpunkal.dev, wall-astro)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
