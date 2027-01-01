@@ -1383,11 +1383,6 @@
                         h(
                           "div",
                           { className: "dp-stage-links" },
-                          h(
-                            "a",
-                            { href: `/applications/argocd/${appName}`, className: "dp-link dp-link--muted", title: `Inspect ${appName}` },
-                            "Inspect"
-                          ),
                           openUrl &&
                             h(
                               "a",
