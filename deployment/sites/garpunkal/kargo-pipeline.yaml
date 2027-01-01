@@ -31,7 +31,7 @@ spec:
         repoURL: ghcr.io/garpunkal/garpunkal-web
         imageSelectionStrategy: NewestBuild
         allowTagsRegexes:
-          - '^v?[a-z0-9][a-z0-9.-]{2,60}$'
+          - '^(gp-)?v?[a-z0-9][a-z0-9.-]{2,60}$'
         ignoreTagsRegexes:
           - '^latest$'
 ---
