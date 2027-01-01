@@ -70,14 +70,14 @@ KubernetesSandbox/
 │   │   ├── garpunkal/                # values{,-qa,-uat,-prod}.yaml, argocd-applicationset.yaml, kargo-pipeline.yaml
 │   │   └── wall-astro/               # values{,-qa,-uat,-prod}.yaml, argocd-applicationset.yaml, kargo-pipeline.yaml
 │   ├── infra/                        # Azure Bicep templates, AKS bootstrap script, Key Vault SecretStores
-│   └── local/                        # Local kind config, Argo CD values, Vault auto-seeder, webhook routes, setup.ps1
+│   └── local/                        # Local kind config, Argo CD values, Vault auto-seeder, webhook routes
 ├── docker/
 │   ├── Dockerfile                    # nginx:alpine Dockerfile for garpunkal.dev
 │   └── wall-astro/                   # Multi-stage node:22-slim Dockerfile for wall-astro SSR
 ├── scripts/
+│   ├── setup-local.ps1               # One-command full local kind bootstrap
 │   ├── start.ps1                     # Starts all local UI & Traefik port-forwards + hidden ngrok tunnel
-│   ├── rotate-secret.ps1             # Rotate qa, uat, prod, or all env secrets in local Vault
-│   └── rotate-shared-key.ps1         # Rotate the single shared key across all 4 apps
+│   └── rotate-shared-key.ps1         # Rotate the single shared key across both sites
 ├── docs/                             # Modular guides and UI screenshots
 └── sites/                            # Read-only Git submodules
     ├── garpunkal/                    # -> github.com/garpunkal/garpunkal.dev

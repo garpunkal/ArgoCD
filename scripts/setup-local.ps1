@@ -1,30 +1,42 @@
-﻿# Bootstraps the full local GitOps sandbox on kind from scratch:
-# kind (3 nodes) -> cert-manager, Argo CD, Kargo, ESO, Reloader, Traefik,
-# local Vault (seeded), shared-api, Ingress routes, ApplicationSet, and Kargo pipeline.
-param(
-    [string]$ClusterName = "argocd-sandbox",
-    [string]$KargoAdminPasswordHash = '$2a$10$wX5k2M2b4n7u8r3y0t1v2e4r5t6y7u8i9o0p1a2s3d4f5g6h7j8k9'
-)
+﻿# One-command full bootstrap for the local KubernetesSandbox cluster from a fresh clone.
+# Creates the 3-node kind cluster, installs all platform controllers via Helm,
+# configures Vault auto-seeding, webhook routes, and deploys both sites
+# (garpunkal.dev + wall-astro) with Argo CD + Kargo.
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$deployRoot = Join-Path $repoRoot "deployment"
+$clusterName = "argocd-sandbox"
 
-foreach ($tool in @("docker", "kind", "kubectl", "helm")) {
+Write-Host "Checking Docker daemon..." -ForegroundColor Cyan
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Docker Desktop is not running. Start Docker Desktop and re-run."
+    exit 1
+}
+
+foreach ($tool in @("kind", "helm", "kubectl")) {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
-        throw "Required tool '$tool' is not installed or not in PATH."
+        Write-Error "$tool CLI is not installed (or not in PATH)."
+        exit 1
     }
 }
 
-Write-Host "1/9 Ensuring kind cluster '$ClusterName'..." -ForegroundColor Cyan
-$existingClusters = kind get clusters 2>$null
-if ($existingClusters -notcontains $ClusterName) {
-    kind create cluster --name $ClusterName --config (Join-Path $repoRoot "deployment\local\kind-config.yaml")
-} else {
-    Write-Host "  Cluster '$ClusterName' already exists — skipping creation." -ForegroundColor DarkGray
-}
-kubectl cluster-info --context "kind-$ClusterName" | Out-Null
+# 1. Create kind cluster (idempotent)
+$prevEAP = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+$existing = (kind get clusters 2>&1) | Where-Object { $_ -is [string] -and $_ -notmatch "No kind clusters found" }
+$ErrorActionPreference = $prevEAP
 
-Write-Host "2/9 Adding Helm repositories..." -ForegroundColor Cyan
+if ($existing -contains $clusterName) {
+    Write-Host "kind cluster '$clusterName' already exists. Reusing it." -ForegroundColor Yellow
+} else {
+    Write-Host "Creating 3-node kind cluster '$clusterName'..." -ForegroundColor Cyan
+    kind create cluster --config (Join-Path $deployRoot "local\kind-config.yaml")
+}
+
+# 2. Add Helm repos
+Write-Host "Adding Helm repositories..." -ForegroundColor Cyan
 helm repo add jetstack https://charts.jetstack.io --force-update
 helm repo add argo https://argoproj.github.io/argo-helm --force-update
 helm repo add external-secrets https://charts.external-secrets.io --force-update
@@ -32,61 +44,94 @@ helm repo add stakater https://stakater.github.io/stakater-charts --force-update
 helm repo add traefik https://traefik.github.io/charts --force-update
 helm repo update
 
-Write-Host "3/9 Installing cert-manager..." -ForegroundColor Cyan
+# 3. Install platform controllers
+Write-Host "1/7 Installing cert-manager..." -ForegroundColor Cyan
 helm upgrade --install cert-manager jetstack/cert-manager `
     --namespace cert-manager --create-namespace `
     --set crds.enabled=true --wait --timeout 5m
 
-Write-Host "4/9 Installing Argo CD..." -ForegroundColor Cyan
+Write-Host "2/7 Installing Argo CD..." -ForegroundColor Cyan
 helm upgrade --install argocd argo/argo-cd `
     --namespace argocd --create-namespace `
-    -f (Join-Path $repoRoot "deployment\local\argocd-values.yaml") `
+    -f (Join-Path $deployRoot "local\argocd-values.yaml") `
     --wait --timeout 5m
 
-Write-Host "5/9 Installing Kargo..." -ForegroundColor Cyan
-$tokenKey = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 32 | ForEach-Object { [char]$_ })
+Write-Host "3/7 Installing Argo Rollouts (for Kargo AnalysisTemplate verification)..." -ForegroundColor Cyan
+helm upgrade --install argo-rollouts argo/argo-rollouts `
+    --namespace argo-rollouts --create-namespace `
+    --wait --timeout 4m
+
+Write-Host "4/7 Installing Kargo (local admin/admin)..." -ForegroundColor Cyan
+$line = docker run --rm httpd:alpine htpasswd -bnBC 10 u admin
+$hash = ($line -split ':')[1].Trim() -replace '^\$2y\$', '$2a$'
+$signingKey = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 32 | ForEach-Object { [char]$_ })
+$kargoVals = "$env:TEMP\kargo-local-values.yaml"
+@"
+api:
+  adminAccount:
+    enabled: true
+    passwordHash: '$hash'
+    tokenSigningKey: '$signingKey'
+  tls:
+    enabled: false
+"@ | Set-Content $kargoVals
 helm upgrade --install kargo oci://ghcr.io/akuity/kargo-charts/kargo `
     --namespace kargo --create-namespace `
-    --set "api.adminAccount.enabled=true" `
-    --set "api.adminAccount.passwordHash=$KargoAdminPasswordHash" `
-    --set "api.adminAccount.tokenSigningKey=$tokenKey" `
-    --wait --timeout 5m
+    -f $kargoVals --wait --timeout 5m
+Remove-Item $kargoVals -Force -ErrorAction SilentlyContinue
 
-Write-Host "6/9 Installing External Secrets Operator..." -ForegroundColor Cyan
+Write-Host "5/7 Installing External Secrets Operator..." -ForegroundColor Cyan
 helm upgrade --install external-secrets external-secrets/external-secrets `
     --namespace external-secrets --create-namespace `
-    --wait --timeout 5m
+    --wait --timeout 4m
 
-Write-Host "7/9 Installing Stakater Reloader & Traefik..." -ForegroundColor Cyan
+Write-Host "6/7 Installing Stakater Reloader..." -ForegroundColor Cyan
 helm upgrade --install reloader stakater/reloader `
     --namespace reloader --create-namespace `
-    --wait --timeout 5m
+    --wait --timeout 3m
+
+Write-Host "7/7 Installing Traefik Ingress..." -ForegroundColor Cyan
 helm upgrade --install traefik traefik/traefik `
     --namespace traefik --create-namespace `
-    --wait --timeout 5m
+    --set "api.dashboard=true" `
+    --set "api.insecure=true" `
+    --set "ports.traefik.expose.default=true" `
+    --set "service.spec.type=ClusterIP" `
+    --wait --timeout 4m
 
-Write-Host "8/9 Deploying & seeding local Vault..." -ForegroundColor Cyan
-kubectl apply -f (Join-Path $repoRoot "deployment\local\vault.yaml")
-kubectl rollout status deploy/vault -n vault --timeout=120s
-& (Join-Path $repoRoot "scripts\rotate-secret.ps1") -Env all
-& (Join-Path $repoRoot "scripts\rotate-shared-key.ps1")
+# 4. Deploy local dev Vault (with postStart auto-seeder) & Traefik webhook routes
+Write-Host "Deploying local dev Vault & webhook routes..." -ForegroundColor Cyan
+kubectl apply -f (Join-Path $deployRoot "local\vault.yaml")
+kubectl rollout status deployment/vault -n vault --timeout=90s
+kubectl apply -f (Join-Path $deployRoot "local\webhook-routes.yaml")
 
-Write-Host "9/9 Applying app manifests, Ingress, ApplicationSet, and Kargo pipeline..." -ForegroundColor Cyan
-kubectl apply -f (Join-Path $repoRoot "deployment\local\shared-api.yaml")
-kubectl apply -f (Join-Path $repoRoot "deployment\local\ingress-routes.yaml")
-kubectl apply -f (Join-Path $repoRoot "deployment\argocd\applicationset.yaml")
-kubectl apply -f (Join-Path $repoRoot "deployment\kargo\kargo-pipeline.yaml")
+# 5. Apply Argo CD ApplicationSets & Kargo pipelines for both sites
+foreach ($site in @("garpunkal", "wall-astro")) {
+    Write-Host "Applying Argo CD + Kargo manifests for $site..." -ForegroundColor Cyan
+    kubectl apply -f (Join-Path $deployRoot "sites\$site\argocd-applicationset.yaml")
+    kubectl apply -f (Join-Path $deployRoot "sites\$site\kargo-pipeline.yaml")
+    kubectl apply -f (Join-Path $deployRoot "sites\$site\analysis-template.yaml")
+}
 
-# Ensure webhook secret exists so Kargo ProjectConfig stays Ready (replace with real secret if enabling webhooks)
-$existingWebhookSecret = kubectl get secret kargo-github-webhook-secret -n garpunkal-web --ignore-not-found -o name
-if (-not $existingWebhookSecret) {
-    $randSecret = -join ((48..57) + (97..102) | Get-Random -Count 32 | ForEach-Object { [char]$_ })
-    kubectl create secret generic kargo-github-webhook-secret -n garpunkal-web --from-literal=secret="$randSecret" | Out-Null
+# 6. Create local-only github-creds Secrets for Kargo if gh CLI is logged in
+if (Get-Command gh -ErrorAction SilentlyContinue) {
+    $token = (gh auth token 2>$null)
+    if ($token) {
+        foreach ($ns in @("garpunkal-web", "wall-astro")) {
+            Write-Host "Configuring Kargo github-creds in '$ns' from gh CLI..." -ForegroundColor Cyan
+            kubectl create secret generic github-creds -n $ns `
+                --from-literal="repoURL=https://github.com/garpunkal/KubernetesSandbox.git" `
+                --from-literal="username=garpunkal" `
+                --from-literal="password=$token" `
+                --dry-run=client -o yaml |
+                kubectl label --local -f - "kargo.akuity.io/cred-type=git" -o yaml |
+                kubectl apply -f -
+        }
+    }
 }
 
 Write-Host ""
-Write-Host "Local GitOps sandbox is ready!" -ForegroundColor Green
-Write-Host "Next:" -ForegroundColor Yellow
-Write-Host "  1. Start UIs & tunnel:  powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1"
-Write-Host "  2. (Forks) Add Kargo Git push credentials in namespace 'garpunkal-web' so Kargo can commit promotions."
-Write-Host "  3. (Optional webhooks) Apply deployment\local\webhook-routes.yaml and set matching GitHub webhook secret."
+Write-Host "=========================================================" -ForegroundColor Green
+Write-Host " KubernetesSandbox is bootstrapped!" -ForegroundColor Green
+Write-Host " Next: .\scripts\start.ps1" -ForegroundColor Cyan
+Write-Host "=========================================================" -ForegroundColor Green
