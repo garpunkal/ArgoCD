@@ -10,6 +10,15 @@ configs:
     server.insecure: false
 
 server:
+  # #6: Official Argo Rollouts UI extension (canary visualization when rollout.enabled=true)
+  extensions:
+    enabled: true
+    extensionList:
+      - name: rollout-extension
+        env:
+          - name: EXTENSION_URL
+            value: https://github.com/argoproj-labs/rollout-extension/releases/download/v0.4.5/extension.tar
+  # Custom Environments Matrix + Secrets Status UI extension (zero-build React)
   volumes:
     - name: env-matrix-extension
       configMap:

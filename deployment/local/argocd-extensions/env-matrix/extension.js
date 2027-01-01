@@ -320,4 +320,58 @@
     "/env-matrix",
     "fa-th-large"
   );
+
+  // #4: Resource-level "Secrets Status" tab on every ExternalSecret (never shows secret values)
+  function SecretsStatusTab(props) {
+    const res = props.resource || {};
+    const spec = res.spec || {};
+    const status = res.status || {};
+    const cond = (status.conditions || []).find((c) => c.type === "Ready") || {};
+    const isSynced = cond.reason === "SecretSynced" && cond.status === "True";
+    const color = isSynced ? "#10b981" : "#ef4444";
+    const data = spec.data || [];
+    const lastSync = status.refreshTime ? new Date(status.refreshTime).toLocaleString() : "—";
+
+    const row = (label, value, valColor) =>
+      h(
+        "div",
+        { style: { display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #1e293b", gap: "16px" } },
+        h("span", { style: { color: "#94a3b8", fontSize: "13px" } }, label),
+        h("span", { style: { color: valColor || "#f8fafc", fontWeight: 600, fontSize: "13px", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" } }, String(value))
+      );
+
+    return h(
+      "div",
+      { style: { padding: "24px", background: "#0f172a", borderRadius: "12px", border: `1px solid ${color}`, color: "#f8fafc", maxWidth: "720px" } },
+      h(
+        "div",
+        { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" } },
+        h("h2", { style: { margin: 0, fontSize: "18px", fontWeight: 800 } }, "Infisical Cloud Secrets Status"),
+        pill(cond.reason || "Unknown", color)
+      ),
+      row("SecretStore", `${spec.secretStoreRef?.name || "—"} (${spec.secretStoreRef?.kind || "SecretStore"})`),
+      row("Target K8s Secret", spec.target?.name || "—"),
+      row("Refresh Interval", spec.refreshInterval || "—"),
+      row("Last Synced", lastSync),
+      row("Status Message", cond.message || "—", color),
+      h(
+        "div",
+        { style: { marginTop: "18px" } },
+        h("div", { style: { fontSize: "12px", color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "8px" } }, `Synced Keys (${data.length}) — values hidden`),
+        h(
+          "div",
+          { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
+          ...data.map((d) => pill(d.secretKey || "—", "#38bdf8"))
+        )
+      )
+    );
+  }
+
+  window.extensionsAPI.registerResourceExtension(
+    SecretsStatusTab,
+    "external-secrets.io",
+    "ExternalSecret",
+    "Secrets Status",
+    { icon: "fa-key" }
+  );
 })(window);
