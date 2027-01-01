@@ -472,19 +472,31 @@
         border-color: var(--dp-gold);
         color: var(--dp-kargo-hover-text);
       }
+      .dp-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
       .dp-track {
-        display: grid;
+        display: flex;
         align-items: stretch;
-        gap: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 2px;
       }
       @media (max-width: 980px) {
         .dp-track {
-          grid-template-columns: 1fr !important;
+          flex-direction: column;
           gap: 10px;
+        }
+        .dp-stage {
+          flex: 1 1 auto !important;
+          width: 100% !important;
         }
         .dp-conn { display: none !important; }
       }
       .dp-conn {
+        flex: 0 0 48px;
+        width: 48px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -513,15 +525,17 @@
         border-left-color: var(--dp-gold);
       }
       .dp-stage {
+        flex: 0 0 290px;
+        width: 290px;
         background: var(--dp-stage);
         border: 1px solid var(--dp-border);
         border-left: 4px solid var(--dp-ok);
         border-radius: 10px;
-        padding: 13px 15px;
+        padding: 14px 16px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 10px;
+        gap: 12px;
         min-height: 112px;
       }
       .dp-stage-top {
@@ -668,6 +682,9 @@
       "div",
       { className: "dp-page", "data-theme": mode },
       h("style", null, CSS),
+      h(
+        "div",
+        { className: "dp-inner" },
       // Header
       h(
         "div",
@@ -746,7 +763,6 @@
               { className: "dp-list" },
               visibleSites.map((site) => {
                 const presentEnvs = ENVS.filter((e) => !!sitesMap[site][e]);
-                const trackTemplate = presentEnvs.map(() => "minmax(0, 1fr)").join(" 44px ");
                 const stageNodes = [];
                 presentEnvs.forEach((env, idx) => {
                   const app = sitesMap[site][env];
@@ -873,10 +889,11 @@
                       "Open Kargo Pipeline ↗"
                     )
                   ),
-                  h("div", { className: "dp-track", style: { gridTemplateColumns: trackTemplate } }, ...stageNodes)
+                  h("div", { className: "dp-track" }, ...stageNodes)
                 );
               })
             )
+      )
     );
   }
 
