@@ -53,7 +53,10 @@
 		"humanize-duration": "3.35.0"
 	},
 	"overrides": {
-		"sharp": "^0.35.3"
+		"sharp": "^0.35.3",
+		"domutils": "^4.1.0",
+		"css-what": "^8.1.0",
+		"semver": "^7.8.6"
 	},
 	"allowScripts": {
 		"@tailwindcss/oxide@4.3.3": true,
