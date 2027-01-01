@@ -231,8 +231,16 @@
       }
       html[data-dp-theme] .argo-table-list__head,
       html[data-dp-theme] .white-box__details-row .small-3,
-      html[data-dp-theme] .settings-overview__redirect-panel p {
+      html[data-dp-theme] .settings-overview__redirect-panel p,
+      html[data-dp-theme] .settings-overview__redirect-panel__content,
+      html[data-dp-theme] .settings-overview__redirect-panel__description,
+      html[data-dp-theme] .settings-overview__redirect-panel div {
         color: var(--gp-muted) !important;
+      }
+      html[data-dp-theme] .settings-overview__redirect-panel__title,
+      html[data-dp-theme] .settings-overview__redirect-panel h4,
+      html[data-dp-theme] .settings-overview__redirect-panel a {
+        color: var(--gp-accent) !important;
       }
       html[data-dp-theme] .argo-table-list__row:hover {
         background: var(--gp-elevated) !important;
