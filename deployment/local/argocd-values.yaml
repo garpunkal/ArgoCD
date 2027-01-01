@@ -28,27 +28,40 @@ configs:
     }
     .applications-list__entry {
       background: #131f2b !important;
-      border: 1px solid #263e54 !important;
+      border-top: 1px solid #263e54 !important;
+      border-right: 1px solid #263e54 !important;
+      border-bottom: 1px solid #263e54 !important;
       border-left: 5px solid #475569 !important;
       border-radius: 10px !important;
       color: #e5e7eb !important;
     }
     .applications-list__entry:hover {
       background: #172736 !important;
-      border-color: #077da0 !important;
+      border-top-color: #077da0 !important;
+      border-right-color: #077da0 !important;
+      border-bottom-color: #077da0 !important;
     }
-    /* Status-colored left border (priority order: Degraded > OutOfSync > Progressing > Healthy) */
-    .applications-list__entry:has([title*="Healthy"]) {
+    /* Status-colored left border (priority: Degraded > OutOfSync > Progressing > Healthy) */
+    .applications-list__entry--health-Healthy,
+    .applications-list__entry:has([title*="Healthy"]),
+    .applications-list__entry:has(.fa-heart[style*="24, 190, 148"]) {
       border-left-color: #10b981 !important;
     }
-    .applications-list__entry:has([title*="Progressing"]) {
+    .applications-list__entry--health-Progressing,
+    .applications-list__entry:has([title*="Progressing"]),
+    .applications-list__entry:has(.fa-circle-notch) {
       border-left-color: #077da0 !important;
     }
-    .applications-list__entry:has([title*="OutOfSync"]) {
+    .applications-list__entry--sync-OutOfSync,
+    .applications-list__entry:has([title*="OutOfSync"]),
+    .applications-list__entry:has(.fa-arrow-alt-circle-up) {
       border-left-color: #e3b440 !important;
     }
+    .applications-list__entry--health-Degraded,
+    .applications-list__entry--health-Missing,
     .applications-list__entry:has([title*="Degraded"]),
-    .applications-list__entry:has([title*="Missing"]) {
+    .applications-list__entry:has([title*="Missing"]),
+    .applications-list__entry:has(.fa-heart-broken) {
       border-left-color: #ef4444 !important;
     }
     .argo-button--base {
