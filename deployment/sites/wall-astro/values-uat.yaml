@@ -11,3 +11,6 @@ ingress:
 
 vault:
   secretKeyPath: "wall-astro/uat"
+
+kargo:
+  freight: 9932f4bc16128c30a55b4d091851795ed9a60249

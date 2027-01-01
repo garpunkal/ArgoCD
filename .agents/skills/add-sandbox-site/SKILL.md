@@ -44,7 +44,7 @@ Create `.github/workflows/build-<name>.yml` calling `./.github/workflows/_build-
 ### 4. Create `deployment/sites/<name>/`
 Mirror `deployment/sites/videoposter/` (static) or `deployment/sites/wall-astro/` (SSR):
 - `values.yaml` — `container`, `service`, `probes`, `resources`, `secretStore` (`projectSlug: kubernetes-sandbox-gk8-e`, `environmentSlug: dev`), `externalSecret` (`SHARED_KEY` + any site keys), `rollout.enabled: false`.
-- `values-{qa,uat,prod}.yaml` — `envName`, `envColor` (`#f59e0b` / `#38bdf8` / `#10b981`), `replicaCount: 2`, `image.repository: ghcr.io/garpunkal/<name>`, `ingress.host: <name>-{qa,uat,prod}.localhost`.
+- `values-{qa,uat,prod}.yaml` — `envName`, `envColor` (`#f59e0b` / `#38bdf8` / `#10b981`), `replicaCount: 2`, `image.repository: ghcr.io/garpunkal/<name>`, `ingress.host: <name>-{qa,uat,prod}.localhost`, and `kargo.freight: ""` (auto-updated by `promote-site`).
 - `argocd-applicationset.yaml` — multi-source `sources:` (`$values` ref + `deployment/common/helm/web-app`).
 - `kargo-pipeline.yaml` — `Project`, `ProjectConfig` (`qa` auto-promote + `webhookReceivers` referencing `kargo-github-webhook-secret`), `Warehouse` (`allowTagsRegexes: ['^<short>-[a-z0-9][a-z0-9.-]{2,60}$']`), `qa → uat → prod` Stages referencing `ClusterPromotionTask/promote-site`.
 - `analysis-template.yaml` — `http-smoke-test` with `ttlSecondsAfterFinished: 60`.
