@@ -12,7 +12,7 @@ APP_SECRET="${APP_SECRET:-not-set}"
 SHARED_KEY="${SHARED_KEY:-not-set}"
 POD_NAME="$(hostname)"
 STARTED_AT="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
-DEMO_MSG="$(tr -d '\r\n' < /message.txt 2>/dev/null || echo '')"
+DEMO_MSG="$(tr -d '\r\n' < /message.txt 2>/dev/null | sed "s/'/\\\\'/g" || echo '')"
 
 # Expose read-only shared key JSON (with CORS) so wall-astro badge can cross-check live
 cat <<EOF > /usr/share/nginx/html/shared-key.json
