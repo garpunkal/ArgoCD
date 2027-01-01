@@ -58,8 +58,9 @@ Key URLs:
 ```text
 KubernetesSandbox/
 ├── .github/workflows/
-│   ├── build-and-deploy.yml          # Pure CI: builds site/ + multi-arch image + Trivy -> GHCR + v1.0.x tag
-│   └── build-wall-astro.yml          # Pure CI: builds wall-astro/ + multi-arch image + Trivy -> GHCR + wall-v1.0.x tag
+│   ├── _build-and-push-template.yml  # Reusable CI template (submodule checkout, build, multi-arch GHCR, Trivy, tag)
+│   ├── build-and-deploy.yml          # garpunkal.dev -> calls reusable template (v1.0.x tag)
+│   └── build-wall-astro.yml          # wall-astro -> calls reusable template (wall-v1.0.x tag)
 ├── deployment/
 │   ├── argocd/
 │   │   ├── applicationset.yaml       # Generates garpunkal-qa, garpunkal-uat, garpunkal-prod

@@ -1,0 +1,126 @@
+name: _Reusable Build & Push Template
+
+on:
+  workflow_call:
+    inputs:
+      image_name:
+        description: GHCR package name (e.g. garpunkal-web, wall-astro)
+        required: true
+        type: string
+      context:
+        description: Docker build context path
+        required: true
+        type: string
+      dockerfile:
+        description: Path to Dockerfile
+        required: true
+        type: string
+      tag_prefix:
+        description: Optional prefix for image and Git tags (e.g. wall-)
+        required: false
+        default: ""
+        type: string
+      build_static_dir:
+        description: Optional directory to run `npm ci && npx astro build` and copy dist/ into context/dist
+        required: false
+        default: ""
+        type: string
+      trivy_exit_code:
+        description: Trivy exit code ("0" warn only, "1" fail CI on CRITICAL/HIGH CVEs)
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo (including submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Node.js 22 (static Astro build)
+        if: inputs.build_static_dir != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: ${{ inputs.build_static_dir }}/package-lock.json
+
+      - name: Install dependencies & build static Astro site
+        if: inputs.build_static_dir != ''
+        working-directory: ${{ inputs.build_static_dir }}
+        run: |
+          npm ci
+          npx astro build
+
+      - name: Copy built dist/ into Docker context
+        if: inputs.build_static_dir != ''
+        run: |
+          rm -rf "${{ inputs.context }}/dist"
+          cp -r "${{ inputs.build_static_dir }}/dist" "${{ inputs.context }}/dist"
+
+      - name: Compute clean version tag & metadata
+        id: meta
+        run: |
+          MSG=$(git log -1 --pretty=%s)
+          TICKET=$(echo "$MSG" | grep -oiE 'ab[-#]?[0-9]+' | head -n1 | tr '[:upper:]' '[:lower:]' | tr '#' '-')
+          if [ -n "$TICKET" ]; then
+            TAG="${{ inputs.tag_prefix }}${TICKET}-${GITHUB_RUN_NUMBER}"
+          else
+            TAG="${{ inputs.tag_prefix }}v1.0.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "Computed tag: $TAG"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "msg=${MSG}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU (multi-arch builds)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push multi-arch Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ inputs.context }}
+          file: ${{ inputs.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/${{ inputs.image_name }}:${{ steps.meta.outputs.tag }}
+            ghcr.io/${{ github.repository_owner }}/${{ inputs.image_name }}:latest
+          labels: |
+            org.opencontainers.image.title=${{ steps.meta.outputs.msg }}
+            org.opencontainers.image.description=Commit ${{ github.sha }}: ${{ steps.meta.outputs.msg }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      - name: Scan image for vulnerabilities (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ github.repository_owner }}/${{ inputs.image_name }}:${{ steps.meta.outputs.tag }}
+          format: table
+          exit-code: ${{ inputs.trivy_exit_code }}
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+      - name: Tag commit in Git with image version
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG: ${{ steps.meta.outputs.msg }}"
+          git push origin "$TAG"
