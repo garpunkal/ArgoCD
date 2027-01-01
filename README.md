@@ -40,10 +40,10 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
 ## Screenshots
 
 ### Argo CD (`garpunkal-prod` Resource Tree)
-![Argo CD prod tree view](docs/screenshots/argocd-prod.png)
+![Argo CD prod tree view](docs/screenshots/argocd-prod-v2.png)
 
 ### Kargo (`garpunkal-web` Promotion Pipeline)
-![Kargo pipeline view](docs/screenshots/kargo-pipeline.png)
+![Kargo pipeline view](docs/screenshots/kargo-pipeline-v2.png)
 
 ---
 
