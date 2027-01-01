@@ -1,5 +1,5 @@
 // Runtime proxy wrapper that adds the KubernetesSandbox env badge (/env-badge.js)
-// to wall-astro SSR HTML responses WITHOUT modifying the wall-astro repo.
+// and /shared-key.json to wall-astro SSR responses WITHOUT modifying the wall-astro repo.
 import http from "node:http";
 import os from "node:os";
 import { spawn } from "node:child_process";
@@ -15,6 +15,7 @@ const APP_IMAGE = process.env.APP_IMAGE || "unknown";
 const NODE_NAME = process.env.NODE_NAME || "unknown";
 const POD_IP = process.env.POD_IP || "unknown";
 const POD_NAMESPACE = process.env.POD_NAMESPACE || "unknown";
+const SHARED_KEY = process.env.SHARED_KEY || "not-set";
 const POD_NAME = os.hostname();
 const STARTED_AT = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
 const WALLHAVEN_STATUS = process.env.WALLHAVEN_API_KEY ? "configured" : "public (no key)";
@@ -30,11 +31,13 @@ function escapeJs(str) {
 }
 
 function buildBadgeJs() {
+  const garpunkalUrl = `http://garpunkal-${ENV_NAME}.localhost:8000/shared-key.json`;
   return `(function () {
   if (document.getElementById("argocd-env-badge")) return;
+  var myKey = "${escapeJs(SHARED_KEY)}";
   var badge = document.createElement("div");
   badge.id = "argocd-env-badge";
-  badge.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:99999;background:#0f172a;color:#f8fafc;border:2px solid ${escapeJs(ENV_COLOR)};border-radius:10px;padding:12px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.55);min-width:320px;max-width:420px;";
+  badge.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:99999;background:#0f172a;color:#f8fafc;border:2px solid ${escapeJs(ENV_COLOR)};border-radius:10px;padding:12px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.55);min-width:340px;max-width:440px;";
   badge.innerHTML =
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
       '<div style="display:flex;align-items:center;gap:8px;">' +
@@ -48,13 +51,39 @@ function buildBadgeJs() {
     '<div><span style="color:#94a3b8;">Node:</span> <span style="color:#e2e8f0;">${escapeJs(NODE_NAME)}</span></div>' +
     '<div><span style="color:#94a3b8;">Pod:</span> <span style="color:#e2e8f0;">${escapeJs(POD_NAME)}</span> <span style="color:#64748b;">(${escapeJs(POD_IP)})</span></div>' +
     '<div><span style="color:#94a3b8;">Started:</span> <span style="color:#e2e8f0;">${escapeJs(STARTED_AT)}</span></div>' +
+    '<div><span style="color:#94a3b8;">Wallhaven key:</span> <span style="color:#22d3ee;">${escapeJs(WALLHAVEN_STATUS)}</span></div>' +
+    '<div><span style="color:#94a3b8;">Pixabay key:</span> <span style="color:#34d399;">${escapeJs(PIXABAY_STATUS)}</span></div>' +
     '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #334155;">' +
-      '<div><span style="color:#94a3b8;">Wallhaven key:</span> <span style="color:#22d3ee;">${escapeJs(WALLHAVEN_STATUS)}</span></div>' +
-      '<div><span style="color:#94a3b8;">Pixabay key:</span> <span style="color:#34d399;">${escapeJs(PIXABAY_STATUS)}</span></div>' +
+      '<div><span style="color:#94a3b8;">Shared Key (garpunkal):</span> <span id="shared-garpunkal-val" style="color:#94a3b8;">loading...</span></div>' +
+      '<div><span style="color:#94a3b8;">Shared Key (api):</span> <span id="shared-api-val" style="color:#94a3b8;">loading...</span></div>' +
+      '<div><span style="color:#94a3b8;">Shared Key (wall):</span> <span style="color:#e879f9;font-weight:700;">' + myKey + '</span></div>' +
     '</div>';
   document.body.appendChild(badge);
   var btn = document.getElementById("env-badge-close");
   if (btn) btn.onclick = function () { badge.remove(); };
+
+  function update(id, url) {
+    fetch(url, { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var match = data.sharedKey === myKey;
+        el.textContent = data.sharedKey + (match ? " (MATCH)" : " (SYNCING)");
+        el.style.color = match ? "#4ade80" : "#fbbf24";
+        el.style.fontWeight = "700";
+      })
+      .catch(function () {
+        var el = document.getElementById(id);
+        if (el) { el.textContent = "unreachable"; el.style.color = "#f87171"; }
+      });
+  }
+  function refresh() {
+    update("shared-garpunkal-val", "${escapeJs(garpunkalUrl)}");
+    update("shared-api-val", "http://api.localhost:8000/");
+  }
+  refresh();
+  setInterval(refresh, 3000);
 })();
 `;
 }
@@ -69,6 +98,16 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
 process.on("SIGINT", () => child.kill("SIGINT"));
 
 const server = http.createServer((req, res) => {
+  if (req.url && req.url.startsWith("/shared-key.json")) {
+    res.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": "*",
+    });
+    res.end(JSON.stringify({ sharedKey: SHARED_KEY, pod: POD_NAME, env: ENV_NAME, startedAt: STARTED_AT }));
+    return;
+  }
+
   if (req.url && req.url.startsWith("/env-badge.js")) {
     res.writeHead(200, {
       "Content-Type": "application/javascript; charset=utf-8",
@@ -79,7 +118,6 @@ const server = http.createServer((req, res) => {
   }
 
   const headers = { ...req.headers };
-  // Disable upstream compression so we can safely inject the script tag into HTML
   delete headers["accept-encoding"];
 
   const proxyReq = http.request(
