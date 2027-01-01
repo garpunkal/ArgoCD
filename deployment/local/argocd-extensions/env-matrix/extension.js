@@ -233,10 +233,37 @@
       html[data-dp-theme] select,
       html[data-dp-theme] textarea,
       html[data-dp-theme] .argo-field,
-      html[data-dp-theme] .select__value {
+      html[data-dp-theme] .select__value,
+      html[data-dp-theme] .search-bar,
+      html[data-dp-theme] .applications-list__search,
+      html[data-dp-theme] .applications-list__search input,
+      html[data-dp-theme] .applications-list__search-wrapper {
         background: var(--gp-surface-2) !important;
         border-color: var(--gp-border) !important;
         color: var(--gp-heading) !important;
+      }
+      html[data-dp-theme] input:not(.dp-search)::placeholder,
+      html[data-dp-theme] .applications-list__search input::placeholder {
+        color: var(--gp-muted) !important;
+      }
+      /* Fix invisible text inside sliding panels (Refresh, Sync, App details) */
+      html[data-dp-theme] .sliding-panel__body label,
+      html[data-dp-theme] .sliding-panel__body .argo-form-row__label,
+      html[data-dp-theme] .sliding-panel__body .argo-checkbox,
+      html[data-dp-theme] .sliding-panel__body .select,
+      html[data-dp-theme] .sliding-panel__body h4,
+      html[data-dp-theme] .sliding-panel__body p,
+      html[data-dp-theme] .sliding-panel__body span:not(.fa):not([style*="color"]),
+      html[data-dp-theme] .argo-form-row__label {
+        color: var(--gp-heading) !important;
+      }
+      html[data-dp-theme] .applications-list__entry .qe-label-list span,
+      html[data-dp-theme] .applications-list__entry .applications-list__target-revision,
+      html[data-dp-theme] .applications-list__entry [class*="tag"],
+      html[data-dp-theme] .applications-list__entry [class*="label-list"] > * {
+        background: var(--gp-elevated) !important;
+        color: var(--gp-heading) !important;
+        border-color: var(--gp-border) !important;
       }
       html[data-dp-theme] .select__list,
       html[data-dp-theme] .argo-dropdown__content {
@@ -1076,7 +1103,7 @@
         h(
           "div",
           null,
-          h("h1", { className: "dp-title" }, "Deployment Plan"),
+          h("h1", { className: "dp-title" }, "Environments"),
           h(
             "div",
             { className: "dp-subtitle" },
