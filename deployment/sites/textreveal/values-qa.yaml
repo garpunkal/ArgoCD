@@ -4,7 +4,7 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/garpunkal/textreveal
-  tag: tr-v1.0.2
+  tag: tr-v1.0.5
 
 ingress:
   host: textreveal-qa.localhost
