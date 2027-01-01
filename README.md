@@ -64,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1 -Value 
 
 ## Security Highlights
 
-- **Trivy CVE gating:** `_build-and-push-template.yml` fails CI (`exit-code: "1"`) on fixable `CRITICAL`/`HIGH` vulnerabilities.
+- **Trivy CVE gating:** `_build-and-push-template.yml` fails CI (`exit-code: "1"`) on fixable `CRITICAL`/`HIGH` vulnerabilities (`nginx:alpine` images run `apk upgrade --no-cache` at build time).
 - **TLS everywhere:** `deployment/local/cluster-issuer.yaml` runs a local `cert-manager` CA (`local-ca-issuer`) issuing TLS certs for every Ingress host (swap for Let's Encrypt on AKS).
 - **Kubernetes `NetworkPolicy`:** Default-deny ingress/egress in the shared Helm chart (enforced strictly on AKS with Azure CNI/Calico/Cilium).
 - **GitHub protections:** **Secret Scanning**, **Push Protection**, and weekly **Dependabot** PRs (`github-actions`, `docker/garpunkal`, `docker/wall-astro`) are enabled.
@@ -73,19 +73,29 @@ powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1 -Value 
 
 ---
 
+## Adding Another Site (Agent Skill)
+
+This repo includes the reusable **[`add-sandbox-site`](.agents/skills/add-sandbox-site/SKILL.md)** skill. To onboard another GitHub repo using the exact same shared templates, webhooks, Infisical Cloud secrets, TLS, and `NetworkPolicy`, ask:
+
+```text
+add https://github.com/<owner>/<repo> using add-sandbox-site
+```
+
+Prefer doing it manually? Follow **[docs/adding-a-site.md](docs/adding-a-site.md)**.
+
+---
+
 ## Documentation
 
 | Guide | What's Inside |
 |-------|---------------|
-| **[Adding a New Site](docs/adding-a-site.md)** | Step-by-step guide to onboard another website using the shared templates |
+| **[Adding a New Site](docs/adding-a-site.md)** | Step-by-step manual guide using the shared templates |
 | **[Setup](docs/setup.md)** | Prerequisites, local manifests, and cluster setup order |
 | **[Running Locally](docs/running.md)** | One-command launcher, Master URL List, Infisical secret rotation, and Docker restart tips |
 | **[5-Minute Live Demo](docs/demo.md)** | Step-by-step demo script and UI screenshots |
 | **[Architecture & AKS Comparison](docs/architecture.md)** | Diagrams, ADO comparison, approvals, Freight retention, canary rollouts, and AKS mapping |
 | **[Tools & Links](docs/links.md)** | Official documentation links for every tool used |
 | **[Azure Bicep (`deployment/infra/`)](deployment/infra/README.md)** | Bicep templates for AKS, ACR, Key Vaults, Workload Identity, and Helm bootstrap |
-
-> **Agent skill:** This repo also includes [`.agents/skills/add-sandbox-site/SKILL.md`](.agents/skills/add-sandbox-site/SKILL.md) — ask *"add `<github-url>` using `add-sandbox-site`"* to automate onboarding another repo end-to-end.
 
 ---
 
