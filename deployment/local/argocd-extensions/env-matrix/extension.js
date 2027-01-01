@@ -124,6 +124,8 @@
       html[data-dp-theme] .sidebar {
         background: var(--gp-surface) !important;
         border-right: 1px solid var(--gp-border) !important;
+        scrollbar-color: var(--gp-border) transparent;
+        scrollbar-width: thin;
       }
       html[data-dp-theme] .sidebar__nav-item {
         color: var(--gp-muted) !important;
@@ -238,10 +240,19 @@
         box-shadow: var(--gp-card-shadow) !important;
       }
       html[data-dp-theme] .white-box__details-row .small-9,
+      html[data-dp-theme] .white-box__details-row > *,
+      html[data-dp-theme] .white-box__details-row span,
+      html[data-dp-theme] .white-box__details-row div,
+      html[data-dp-theme] .applications-summary,
+      html[data-dp-theme] .applications-summary *,
       html[data-dp-theme] .settings-overview__redirect-panel h4,
       html[data-dp-theme] .application-details__status-panel h6,
       html[data-dp-theme] .sliding-panel__header h4 {
         color: var(--gp-heading) !important;
+      }
+      html[data-dp-theme] .white-box__details-row .small-3,
+      html[data-dp-theme] .white-box__details-row .small-3 * {
+        color: var(--gp-muted) !important;
       }
       html[data-dp-theme] .argo-table-list__head,
       html[data-dp-theme] .white-box__details-row .small-3,
