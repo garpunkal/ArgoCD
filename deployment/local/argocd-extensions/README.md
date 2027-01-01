@@ -7,7 +7,7 @@ This branch adds a **zero-build-step React extension bundle**, the official **Ar
 ### 1. Deployment Plan Page (Left Sidebar → `Environments`, `/env-matrix`)
 Auto-discovers all sites × **`QA` → `UAT` → `PROD`** directly from Argo CD's authenticated `/api/v1/applications` API (auto-refreshes every `10s`):
 - **Pipeline cards:** each site renders as a horizontal 3-stage deployment plan (`1 QA` → `2 UAT` → `3 PROD`) with green solid connectors when promoted and dashed amber connectors when a downstream stage is behind.
-- **Filter bar & inline metrics:** search pipelines, filter by **`All`** / **`Behind QA`** / **`Issues`**, and view live healthy/synced/pending counts.
+- **Filter bar & inline metrics:** search pipelines, filter by **`All`** / **`Issues`**, and view live healthy/synced counts.
 - **Clear links:** clicking a site title opens its filtered Argo CD Applications view (`/applications?search=<site>`); **`Open Kargo Pipeline ↗`** deep-links to `http://localhost:8088/project/<site>`; each stage card has underlined **`Inspect`** and **`Open ↗`** links plus a **`Sync`** button (with confirmation prompt on `PROD`).
 
 ### 2. `Secrets Status` Tab (on every `ExternalSecret`)

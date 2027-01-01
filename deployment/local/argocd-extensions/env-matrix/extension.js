@@ -123,7 +123,7 @@
     const [error, setError] = React.useState(null);
     const [updatedAt, setUpdatedAt] = React.useState(null);
     const [search, setSearch] = React.useState("");
-    const [filter, setFilter] = React.useState("all"); // all | behind | issues
+    const [filter, setFilter] = React.useState("all"); // all | issues
     const [syncing, setSyncing] = React.useState({});
 
     const load = React.useCallback(async () => {
@@ -192,25 +192,9 @@
 
     const allSiteNames = Object.keys(sitesMap).sort();
 
-    const getSiteBehindEnvs = (site) => {
-      const qaTag = sitesMap[site]?.qa ? extractTag(sitesMap[site].qa) : "—";
-      if (!qaTag || qaTag === "—") return [];
-      const behind = [];
-      for (const env of ["uat", "prod"]) {
-        const a = sitesMap[site]?.[env];
-        if (!a) continue;
-        const t = extractTag(a);
-        if (t && t !== "—" && t !== qaTag) behind.push(env);
-      }
-      return behind;
-    };
-
-    const behindSiteCount = allSiteNames.filter((s) => getSiteBehindEnvs(s).length > 0).length;
-
     const q = search.trim().toLowerCase();
     const visibleSites = allSiteNames.filter((site) => {
       if (q && !site.toLowerCase().includes(q)) return false;
-      if (filter === "behind") return getSiteBehindEnvs(site).length > 0;
       if (filter === "issues") {
         return ENVS.some((env) => {
           const a = sitesMap[site][env];
@@ -644,7 +628,6 @@
             "div",
             { className: "dp-seg" },
             segBtn("all", `All (${allSiteNames.length})`),
-            segBtn("behind", `Behind QA (${behindSiteCount})`),
             segBtn("issues", `Issues (${issueCount})`)
           )
         ),
@@ -652,9 +635,7 @@
           "div",
           { className: "dp-metrics" },
           h("span", { className: "dp-metric" }, h("span", { className: "dp-metric-dot", style: { background: THEME.ok } }), h("strong", null, `${healthyCount}/${apps.length}`), " healthy"),
-          h("span", { className: "dp-metric" }, h("span", { className: "dp-metric-dot", style: { background: THEME.teal } }), h("strong", null, `${syncedCount}/${apps.length}`), " synced"),
-          behindSiteCount > 0 &&
-            h("span", { className: "dp-metric" }, h("span", { className: "dp-metric-dot", style: { background: THEME.gold } }), h("strong", null, String(behindSiteCount)), " pending promotion")
+          h("span", { className: "dp-metric" }, h("span", { className: "dp-metric-dot", style: { background: THEME.teal } }), h("strong", null, `${syncedCount}/${apps.length}`), " synced")
         )
       ),
       error &&
@@ -671,9 +652,6 @@
               "div",
               { className: "dp-list" },
               visibleSites.map((site) => {
-                const behindEnvs = getSiteBehindEnvs(site);
-                const allPromoted = behindEnvs.length === 0;
-
                 const stageNodes = [];
                 ENVS.forEach((env, idx) => {
                   const app = sitesMap[site][env];
@@ -717,7 +695,6 @@
                   const sync = app?.status?.sync?.status || "Unknown";
                   const openUrl = extractUrl(app);
                   const borderCol = health !== "Healthy" ? statusColor(health) : statusColor(sync);
-                  const isBehind = behindEnvs.includes(env);
 
                   stageNodes.push(
                     h(
@@ -745,8 +722,7 @@
                         h(
                           "div",
                           { className: "dp-version-row", style: { marginTop: "10px" } },
-                          h("span", { className: "dp-version" }, tag),
-                          isBehind && h("span", { className: "dp-drift" }, "behind QA")
+                          h("span", { className: "dp-version" }, tag)
                         )
                       ),
                       h(
@@ -799,10 +775,7 @@
                           title: `Filter Argo CD applications to ${site}`,
                         },
                         site
-                      ),
-                      allPromoted
-                        ? h("span", { className: "dp-plan-badge dp-plan-badge--synced" }, "All stages synced")
-                        : h("span", { className: "dp-plan-badge dp-plan-badge--behind" }, `Behind QA · ${behindEnvs.map((e) => e.toUpperCase()).join(", ")}`)
+                      )
                     ),
                     h(
                       "a",
