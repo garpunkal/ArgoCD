@@ -1,6 +1,6 @@
 envName: prod
 envColor: "#10b981"
-replicaCount: 4
+replicaCount: 2
 
 rollout:
   enabled: true
