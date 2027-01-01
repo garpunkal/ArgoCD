@@ -8,3 +8,13 @@ configs:
     timeout.reconciliation: "30s"
   params:
     server.insecure: false
+
+server:
+  volumes:
+    - name: env-matrix-extension
+      configMap:
+        name: argocd-env-matrix-extension
+  volumeMounts:
+    - name: env-matrix-extension
+      mountPath: /tmp/extensions/resources/env-matrix
+      readOnly: true
