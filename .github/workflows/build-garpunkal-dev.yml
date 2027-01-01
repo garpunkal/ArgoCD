@@ -7,7 +7,7 @@ on:
       - "sites/garpunkal/**"
       - "docker/**"
       - "!docker/wall-astro/**"
-      - ".github/workflows/build-and-deploy.yml"
+      - ".github/workflows/build-garpunkal-dev.yml"
       - ".github/workflows/_build-and-push-template.yml"
   workflow_dispatch:
 

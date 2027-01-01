@@ -60,7 +60,7 @@ Key URLs:
 KubernetesSandbox/
 ├── .github/workflows/
 │   ├── _build-and-push-template.yml  # Reusable CI template (submodule checkout, build, multi-arch GHCR, Trivy, tag)
-│   ├── build-and-deploy.yml          # garpunkal.dev -> calls reusable template (v1.0.x tag)
+│   ├── build-garpunkal-dev.yml       # garpunkal.dev -> calls reusable template (v1.0.x tag)
 │   └── build-wall-astro.yml          # wall-astro -> calls reusable template (wall-v1.0.x tag)
 ├── deployment/
 │   ├── common/                       # Shared templates used by all sites
