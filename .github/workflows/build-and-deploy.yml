@@ -78,7 +78,7 @@ jobs:
             org.opencontainers.image.title=${{ steps.meta.outputs.msg }}
             org.opencontainers.image.description=Commit ${{ github.sha }}: ${{ steps.meta.outputs.msg }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.source=https://github.com/garpunkal/ArgoCD
+            org.opencontainers.image.source=https://github.com/garpunkal/KubernetesSandbox
 
       - name: Tag commit in Git with image version
         run: |

@@ -23,7 +23,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: https://github.com/garpunkal/ArgoCD.git
+        repoURL: https://github.com/garpunkal/KubernetesSandbox.git
         targetRevision: main
         path: helm/garpunkal-web
         helm:
