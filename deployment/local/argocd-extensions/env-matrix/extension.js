@@ -1134,6 +1134,8 @@
               { className: "dp-list" },
               visibleSites.map((site) => {
                 const presentEnvs = ENVS.filter((e) => !!sitesMap[site][e]);
+                const firstAppName = presentEnvs.length > 0 ? sitesMap[site][presentEnvs[0]]?.metadata?.name || site : site;
+                const searchPrefix = firstAppName.replace(/-(qa|uat|prod)$/, "");
                 const uniqueTags = Array.from(
                   new Set(presentEnvs.map((e) => extractTag(sitesMap[site][e])).filter((t) => t && t !== "—"))
                 );
@@ -1244,9 +1246,9 @@
                       h(
                         "a",
                         {
-                          href: `/applications?search=${encodeURIComponent(site)}`,
+                          href: `/applications?search=${encodeURIComponent(searchPrefix)}`,
                           className: "dp-plan-title",
-                          title: `Filter Argo CD applications to ${site}`,
+                          title: `Filter Argo CD applications to ${searchPrefix}`,
                         },
                         site
                       ),
