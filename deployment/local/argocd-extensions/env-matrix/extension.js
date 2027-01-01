@@ -1284,7 +1284,19 @@
                         h(
                           "div",
                           { className: "dp-stage-head-left" },
-                          idx === 0 && h("span", { title: "Auto-promoted stage", style: { fontSize: "11px" } }, "⚡"),
+                          idx === 0 &&
+                            h(
+                              "svg",
+                              {
+                                width: 12,
+                                height: 12,
+                                viewBox: "0 0 24 24",
+                                fill: "currentColor",
+                                title: "Auto-promoted stage",
+                                style: { flexShrink: 0, display: "block" },
+                              },
+                              h("path", { d: "M13 2L4 14h6l-1 8 9-12h-6l1-8z" })
+                            ),
                           ENV_META[env].label
                         ),
                         h(
