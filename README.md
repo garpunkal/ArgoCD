@@ -8,6 +8,18 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** across three envir
 > - **Argo CD (Sync / Deployment):** Watches **Git** (`30s` polling locally; webhooks in prod) and keeps Kubernetes matching the Helm chart + `values-<env>.yaml` continuously.
 > - **ESO + Stakater Reloader (Secrets):** Syncs keys from Vault (or **Azure Key Vault** on AKS) and triggers zero-downtime rolling restarts when a key rotates.
 
+```mermaid
+flowchart LR
+    Dev["Developer"] -->|"git push"| Git["GitHub Repo"]
+    Git -->|"site/ or docker/"| CI["GitHub Actions CI"]
+    CI -->|"multi-arch image"| GHCR["GHCR / ACR"]
+    CI -.->|"git tag v1.0.x"| Git
+    GHCR -->|"discover Freight"| Kargo["Kargo"]
+    Kargo -->|"update values-{env}.yaml"| Git
+    Git -->|"pull every 30s"| Argo["Argo CD"]
+    Argo -->|"sync Helm charts"| K8s["K8s (qa / uat / prod)"]
+```
+
 ---
 
 ## Documentation

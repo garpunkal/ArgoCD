@@ -3,10 +3,10 @@
 ## Screenshots
 
 ### Argo CD (`garpunkal-prod` Resource Tree)
-![Argo CD prod tree view](screenshots/argocd-prod.png)
+![Argo CD prod tree view](screenshots/argocd-prod-v2.png)
 
 ### Kargo (`garpunkal-web` Promotion Pipeline)
-![Kargo pipeline view](screenshots/kargo-pipeline.png)
+![Kargo pipeline view](screenshots/kargo-pipeline-v2.png)
 
 ---
 

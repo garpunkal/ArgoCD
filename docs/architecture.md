@@ -1,5 +1,59 @@
 # Architecture & AKS Comparison
 
+## End-to-End CI/CD & GitOps Flow
+
+```mermaid
+flowchart LR
+    Dev["Developer"] -->|"1. git push"| Repo["GitHub Repo\n(KubernetesSandbox)"]
+    Repo -->|"2. triggers CI"| CI["GitHub Actions\n(pure image builder)"]
+    CI -->|"3. push v1.0.x"| Reg["GHCR / ACR"]
+    CI -.->|"4. git tag v1.0.x"| Repo
+    Reg -->|"5. Freight discovery"| Kargo["Kargo\n(qa auto, uat/prod manual)"]
+    Kargo -->|"6. commit values-{env}.yaml"| Repo
+    Kargo -->|"7. poke sync"| Argo["Argo CD\n(ApplicationSet)"]
+    Repo -->|"8. pull Helm + values"| Argo
+    Argo -->|"9. deploy & self-heal"| QA["garpunkal-qa\n(1 replica)"]
+    Argo -->|"9. deploy & self-heal"| UAT["garpunkal-uat\n(2 replicas)"]
+    Argo -->|"9. deploy & self-heal"| PROD["garpunkal-prod\n(4 replicas)"]
+```
+
+## Automated Secret Rotation Flow
+
+```mermaid
+sequenceDiagram
+    participant Vault as "Vault / Azure Key Vault"
+    participant ESO as "External Secrets Operator"
+    participant Sec as "K8s Secret (garpunkal-secret)"
+    participant Rel as "Stakater Reloader"
+    participant Pods as "App Pods (qa / uat / prod / api)"
+
+    Vault->>Vault: Key rotated (single env or shared)
+    loop Every refreshInterval (10s demo / 1m-1h prod)
+        ESO->>Vault: Fetch latest secret value
+    end
+    ESO->>Sec: Update K8s Secret
+    Rel-->>Sec: Detects Secret change
+    Rel->>Pods: Trigger RollingUpdate (maxUnavailable: 0)
+    Pods->>Pods: New pods start with rotated key & pass readiness probe
+```
+
+## Ingress & Cluster Traffic Topology
+
+```mermaid
+flowchart TB
+    Browser["Browser"] --> Traefik["Traefik Ingress\n(localhost:8000)"]
+    Traefik -->|"qa.localhost"| QA["Service: garpunkal-qa"]
+    Traefik -->|"uat.localhost"| UAT["Service: garpunkal-uat"]
+    Traefik -->|"prod.localhost"| PROD["Service: garpunkal-prod"]
+    Traefik -->|"api.localhost"| API["Service: shared-api"]
+    QA --> QAPods["1 Pod (garpunkal.dev)"]
+    UAT --> UATPods["2 Pods (garpunkal.dev)"]
+    PROD --> PRODPods["4 Pods (garpunkal.dev)"]
+    API --> APIPods["2 Pods (shared key JSON)"]
+```
+
+---
+
 ## Why Argo CD & Kargo Over Azure DevOps Pipelines?
 
 In real AKS teams, **you still use Azure DevOps (or GitHub Actions) for CI**, and **Argo CD + Kargo replace the CD / Release half**:
