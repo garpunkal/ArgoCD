@@ -4,7 +4,7 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/garpunkal/garpunkal-web
-  tag: gp-v1.0.9
+  tag: gp-v1.0.10
 
 vault:
   secretKeyPath: "garpunkal/uat"
@@ -13,4 +13,4 @@ ingress:
   host: garpunkal-uat.localhost
 
 kargo:
-  freight: 5cad5e0b9df78411a6352f3f4afd1b88b4d55a66
+  freight: f46246498bd75bc380d2b41ff24d5d9f2e77a012
