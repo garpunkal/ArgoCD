@@ -18,6 +18,15 @@ configs:
       background: #131f2b !important;
       border-right: 1px solid #263e54 !important;
     }
+    .sidebar__nav-container,
+    .sidebar > div:has(.sidebar__nav-item) {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .sidebar__nav-item:has([href*="env-matrix"]),
+    .sidebar a[href*="env-matrix"] {
+      order: -1 !important;
+    }
     .sidebar__nav-item--active, .sidebar__nav-item:hover {
       background: #1b2b3b !important;
       color: #e3b440 !important;
