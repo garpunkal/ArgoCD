@@ -18,7 +18,8 @@ ENV HOST=0.0.0.0
 ENV PORT=4321
 
 COPY sites/wall-astro/package.json sites/wall-astro/package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev && npm cache clean --force \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY --chown=node:node --from=builder /app/dist ./dist
 COPY --chown=node:node docker/wall-astro/badge-proxy.mjs ./badge-proxy.mjs
