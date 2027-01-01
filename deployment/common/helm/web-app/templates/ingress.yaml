@@ -7,8 +7,9 @@ metadata:
   labels:
     app: {{ $selectorApp }}
     env: {{ .Values.envName }}
-  {{- if and .Values.ingress.tls .Values.ingress.tls.enabled }}
   annotations:
+    link.argocd.argoproj.io/external-link: "http://{{ .Values.ingress.host }}:8000/"
+  {{- if and .Values.ingress.tls .Values.ingress.tls.enabled }}
     cert-manager.io/cluster-issuer: {{ .Values.ingress.tls.clusterIssuer | default "local-ca-issuer" | quote }}
   {{- end }}
 spec:
