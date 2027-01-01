@@ -1513,7 +1513,7 @@
     EnvMatrixPage,
     "Pipelines",
     "/env-matrix",
-    "fa-th-large"
+    "fa-project-diagram"
   );
 
   // Resource-level "Secrets Status" tab on every ExternalSecret (never shows secret values)
