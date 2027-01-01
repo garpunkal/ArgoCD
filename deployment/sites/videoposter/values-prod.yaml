@@ -1,0 +1,10 @@
+envName: prod
+envColor: "#10b981"
+replicaCount: 2
+
+image:
+  repository: ghcr.io/garpunkal/videoposter
+  tag: latest
+
+ingress:
+  host: videoposter-prod.localhost

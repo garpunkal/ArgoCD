@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: videoposter
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - env: qa
+          - env: uat
+          - env: prod
+  template:
+    metadata:
+      name: 'videoposter-{{.env}}'
+      labels:
+        app: videoposter
+        env: '{{.env}}'
+      annotations:
+        kargo.akuity.io/authorized-stage: 'videoposter:{{.env}}'
+    spec:
+      project: default
+      sources:
+        - repoURL: https://github.com/garpunkal/KubernetesSandbox.git
+          targetRevision: main
+          ref: values
+        - repoURL: https://github.com/garpunkal/KubernetesSandbox.git
+          targetRevision: main
+          path: deployment/common/helm/web-app
+          helm:
+            releaseName: 'videoposter-{{.env}}'
+            valueFiles:
+              - '$values/deployment/sites/videoposter/values.yaml'
+              - '$values/deployment/sites/videoposter/values-{{.env}}.yaml'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'videoposter-{{.env}}'
+      ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          jqPathExpressions:
+            - .spec.template.metadata.annotations
+        - group: argoproj.io
+          kind: Rollout
+          jqPathExpressions:
+            - .spec.template.metadata.annotations
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

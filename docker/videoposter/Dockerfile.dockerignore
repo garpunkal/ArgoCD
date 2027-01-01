@@ -1,0 +1,11 @@
+.git
+sites/videoposter/.git
+sites/videoposter/src/node_modules
+sites/videoposter/src/dist
+sites/garpunkal
+sites/wall-astro
+deployment
+docs
+scripts
+.github
+*.md

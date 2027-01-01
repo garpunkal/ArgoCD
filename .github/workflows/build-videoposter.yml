@@ -1,0 +1,25 @@
+name: videoposter (CI -> GHCR -> Kargo)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sites/videoposter/**"
+      - "docker/videoposter/**"
+      - ".github/workflows/build-videoposter.yml"
+      - ".github/workflows/_build-and-push-template.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-and-push:
+    uses: ./.github/workflows/_build-and-push-template.yml
+    with:
+      image_name: videoposter
+      context: .
+      dockerfile: ./docker/videoposter/Dockerfile
+      tag_prefix: vp-
+      trivy_exit_code: "1"

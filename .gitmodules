@@ -5,3 +5,6 @@
 [submodule "wall-astro"]
 	path = sites/wall-astro
 	url = https://github.com/garpunkal/wall-astro.git
+[submodule "sites/videoposter"]
+	path = sites/videoposter
+	url = https://github.com/garpunkal/VideoPoster.git

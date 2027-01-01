@@ -1,0 +1,10 @@
+envName: qa
+envColor: "#f59e0b"
+replicaCount: 2
+
+image:
+  repository: ghcr.io/garpunkal/videoposter
+  tag: latest
+
+ingress:
+  host: videoposter-qa.localhost

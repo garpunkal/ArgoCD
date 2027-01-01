@@ -49,6 +49,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 Key URLs:
 - **`garpunkal.dev` (QA / UAT / PROD):** http://garpunkal-qa.localhost:8000 · http://garpunkal-uat.localhost:8000 · http://garpunkal-prod.localhost:8000 *(HTTPS via cert-manager on `:8443`)*
 - **`wall-astro` (QA / UAT / PROD):** http://wall-qa.localhost:8000 · http://wall-uat.localhost:8000 · http://wall-prod.localhost:8000 *(HTTPS via cert-manager on `:8443`)*
+- **`videoposter` (QA / UAT / PROD):** http://videoposter-qa.localhost:8000 · http://videoposter-uat.localhost:8000 · http://videoposter-prod.localhost:8000 *(HTTPS via cert-manager on `:8443`)*
 - **Argo CD:** https://localhost:8080 (`admin` / `admin`) · **Kargo:** http://localhost:8088 (`admin` / `admin`) · **Traefik:** http://localhost:9000/dashboard/
 - **Secrets (Infisical Cloud + ESO):**
   1. `SecretStore/infisical` connects to **Infisical Cloud** using the local-only `infisical-auth` Secret (created from gitignored [.env.local.example](.env.local.example) → `.env.local` by `scripts/start.ps1`).

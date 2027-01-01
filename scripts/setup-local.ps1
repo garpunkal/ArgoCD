@@ -104,8 +104,9 @@ Write-Host "Deploying cert-manager ClusterIssuer & webhook routes..." -Foregroun
 kubectl apply -f (Join-Path $deployRoot "local\cluster-issuer.yaml")
 kubectl apply -f (Join-Path $deployRoot "local\webhook-routes.yaml")
 
-# 5. Apply Argo CD ApplicationSets & Kargo pipelines for both sites
-foreach ($site in @("garpunkal", "wall-astro")) {
+# 5. Apply Argo CD ApplicationSets & Kargo pipelines for all sites
+kubectl apply -f (Join-Path $deployRoot "common\kargo\promote-site.yaml")
+foreach ($site in @("garpunkal", "wall-astro", "videoposter")) {
     Write-Host "Applying Argo CD + Kargo manifests for $site..." -ForegroundColor Cyan
     kubectl apply -f (Join-Path $deployRoot "sites\$site\argocd-applicationset.yaml")
     kubectl apply -f (Join-Path $deployRoot "sites\$site\kargo-pipeline.yaml")
@@ -116,7 +117,7 @@ foreach ($site in @("garpunkal", "wall-astro")) {
 if (Get-Command gh -ErrorAction SilentlyContinue) {
     $token = (gh auth token 2>$null)
     if ($token) {
-        foreach ($ns in @("garpunkal-web", "wall-astro")) {
+        foreach ($ns in @("garpunkal-web", "wall-astro", "videoposter")) {
             Write-Host "Configuring Kargo github-creds in '$ns' from gh CLI..." -ForegroundColor Cyan
             kubectl create secret generic github-creds -n $ns `
                 --from-literal="repoURL=https://github.com/garpunkal/KubernetesSandbox.git" `
