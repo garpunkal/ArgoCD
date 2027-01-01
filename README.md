@@ -50,7 +50,10 @@ Key URLs:
 - **`garpunkal.dev` (QA / UAT / PROD):** http://garpunkal-qa.localhost:8000 · http://garpunkal-uat.localhost:8000 · http://garpunkal-prod.localhost:8000 *(HTTPS via cert-manager on `:8443`)*
 - **`wall-astro` (QA / UAT / PROD):** http://wall-qa.localhost:8000 · http://wall-uat.localhost:8000 · http://wall-prod.localhost:8000 *(HTTPS via cert-manager on `:8443`)*
 - **Argo CD:** https://localhost:8080 (`admin` / `admin`) · **Kargo:** http://localhost:8088 (`admin` / `admin`) · **Traefik:** http://localhost:9000/dashboard/
-- **Secrets:** Managed in **Infisical Cloud** (free tier) — copy [.env.local.example](.env.local.example) to `.env.local` (gitignored) and `scripts/start.ps1` configures `infisical-auth` automatically. Rotate `SHARED_KEY` across all 6 apps with `.\scripts\rotate-shared-key.ps1 -Value "demo-live-999"`.
+- **Secrets (Infisical Cloud + ESO):**
+  1. `SecretStore/infisical` connects to **Infisical Cloud** using the local-only `infisical-auth` Secret (created from gitignored [.env.local.example](.env.local.example) → `.env.local` by `scripts/start.ps1`).
+  2. `ExternalSecret` pulls the keys every `10s` into the pod's Kubernetes `Secret` (`garpunkal-secret` / `wall-astro-secret`) in place.
+  3. **Stakater Reloader** detects changes and triggers a zero-downtime rolling restart. Rotate `SHARED_KEY` across all 6 apps with `.\scripts\rotate-shared-key.ps1 -Value "demo-live-999"`.
 
 *(Local sandbox credentials only — use Microsoft Entra ID SSO on AKS.)*
 
