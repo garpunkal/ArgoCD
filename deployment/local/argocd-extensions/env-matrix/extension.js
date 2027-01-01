@@ -1076,26 +1076,6 @@
           "div",
           { className: "dp-header-actions" },
           h(
-            "div",
-            { className: "dp-seg", role: "group", "aria-label": "Theme mode" },
-            ...[
-              { key: "light", label: "☀ Light" },
-              { key: "dark", label: "◐ Dark" },
-              { key: "black", label: "● Black" },
-            ].map((t) =>
-              h(
-                "button",
-                {
-                  key: t.key,
-                  onClick: () => chooseMode(t.key),
-                  className: "dp-seg-btn" + (mode === t.key ? " dp-seg-btn--active" : ""),
-                  title: `Switch to ${t.key} mode`,
-                },
-                t.label
-              )
-            )
-          ),
-          h(
             "a",
             { href: KARGO_UI_BASE, target: "_blank", rel: "noreferrer", className: "dp-kargo-link" },
             "Kargo UI ↗"
