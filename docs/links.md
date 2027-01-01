@@ -13,7 +13,7 @@
 ### Secrets & Rotation
 - **External Secrets Operator (ESO):** https://external-secrets.io/latest/
 - **Stakater Reloader:** https://github.com/stakater/Reloader
-- **HashiCorp Vault:** https://developer.hashicorp.com/vault/docs
+- **Infisical Cloud:** https://infisical.com/docs
 
 ### CI/CD & App
 - **GitHub Actions:** https://docs.github.com/en/actions

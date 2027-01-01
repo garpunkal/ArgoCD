@@ -27,35 +27,29 @@ git submodule update --remote site
 |------|---------|
 | `deployment/local/kind-config.yaml` | 3-node `kind` cluster (1 control-plane + 2 workers) |
 | `deployment/local/argocd-values.yaml` | Local Argo CD Helm values (`timeout.reconciliation: "30s"`) |
-| `deployment/local/vault.yaml` | Local dev HashiCorp Vault with `postStart` auto-seeder |
-| `deployment/local/ingress-routes.yaml` | Traefik `Ingress` routes for `qa`/`uat`/`prod.localhost` |
-| `deployment/kargo/kargo-pipeline.yaml` | Kargo `Project`, `ProjectConfig` (`qa` auto-promote), `Warehouse`, and `qa → uat → prod` `Stage`s |
-| `deployment/kargo/analysis-template.yaml` | `http-smoke-test` `AnalysisTemplate` (Argo Rollouts) |
-| `deployment/argocd/applicationset.yaml` | Generates `garpunkal-qa`, `garpunkal-uat`, and `garpunkal-prod` |
-| `deployment/argocd/shared-api-app.yaml` | Manages `deployment/helm/shared-api` via Argo CD |
+| `deployment/local/cluster-issuer.yaml` | Local cert-manager `ClusterIssuer` for TLS certs on all Ingress hosts |
+| `deployment/local/webhook-routes.yaml` | Traefik webhook routes for Argo CD and Kargo via ngrok |
+| `deployment/common/helm/web-app/` | Shared Helm chart (`Deployment`, `Rollout`, `Service`, `Ingress+TLS`, `NetworkPolicy`, `ESO`) |
+| `deployment/common/kargo/promote-site.yaml` | Shared Kargo `ClusterPromotionTask` used by all sites |
+| `deployment/sites/<site>/` | Per-site `values*.yaml`, `argocd-applicationset.yaml`, `kargo-pipeline.yaml`, `analysis-template.yaml` |
 
 ## One-Command Bootstrap
 
 From a fresh clone (with Docker Desktop running, plus `kind`, `helm`, and `kubectl`):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\local\setup.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-local.ps1
 ```
 
-This creates the 3-node `kind` cluster, installs all 7 platform controllers (`cert-manager`, `Argo CD`, `Argo Rollouts`, `Kargo`, `ESO`, `Stakater Reloader`, `Traefik`), deploys auto-seeding dev Vault, applies `argocd/applicationset.yaml`, `argocd/shared-api-app.yaml`, `kargo/kargo-pipeline.yaml`, and `kargo/analysis-template.yaml`, and creates the local `github-creds` Secret if `gh` is logged in.
+This creates the 3-node `kind` cluster, installs all 7 platform controllers (`cert-manager`, `Argo CD`, `Argo Rollouts`, `Kargo`, `ESO`, `Stakater Reloader`, `Traefik`), applies `cluster-issuer.yaml` and `webhook-routes.yaml`, deploys both sites (`garpunkal` + `wall-astro`) with Argo CD + Kargo, and creates the local `github-creds` Secrets if `gh` is logged in.
 
 ## High-Level Setup Order
 
-1. Create the 3-node `kind` cluster using `local/kind-config.yaml`.
-2. Install platform controllers via Helm (once per cluster):
-   - **cert-manager** (prerequisite for Kargo)
-   - **Argo CD** (with `local/argocd-values.yaml`)
-   - **Kargo**
-   - **External Secrets Operator (ESO)**
-   - **Stakater Reloader**
-   - **Traefik**
-3. Deploy local dev Vault (`local/vault.yaml`), seed the 4 keys (`secret/garpunkal/{qa,uat,prod}` and `secret/shared/api`), and deploy `local/shared-api.yaml` + `local/ingress-routes.yaml`.
-4. Create the local-only `github-creds` Secret in namespace `garpunkal-web` labeled `kargo.akuity.io/cred-type=git` (never commit tokens to Git).
-5. Apply `argocd/applicationset.yaml` and `kargo/kargo-pipeline.yaml`.
+1. Create the 3-node `kind` cluster using `deployment/local/kind-config.yaml`.
+2. Install platform controllers via Helm (once per cluster): `cert-manager`, `Argo CD`, `Argo Rollouts`, `Kargo`, `External Secrets Operator`, `Stakater Reloader`, and `Traefik`.
+3. Apply `deployment/local/cluster-issuer.yaml` and `deployment/local/webhook-routes.yaml`.
+4. Copy `.env.local.example` to `.env.local` (gitignored) with your **Infisical Cloud** credentials (`scripts/start.ps1` creates `infisical-auth` in all 6 namespaces).
+5. Create local-only `github-creds` Secrets in `garpunkal-web` and `wall-astro` labeled `kargo.akuity.io/cred-type=git` (never commit tokens to Git).
+6. Apply `deployment/common/kargo/promote-site.yaml` and `deployment/sites/{garpunkal,wall-astro}/*.yaml`.
 
-> **Tip:** To deploy this stack to **real Azure / AKS** with Bicep, see [infra/README.md](../infra/README.md).
+> **Tip:** To deploy this stack to **real Azure / AKS** with Bicep, see [deployment/infra/README.md](../deployment/infra/README.md).

@@ -87,8 +87,8 @@ In real AKS teams, **you still use Azure DevOps (or GitHub Actions) for CI**, an
 |---------------|------------------|
 | `kind` (3 nodes) | AKS cluster |
 | `ghcr.io/garpunkal/garpunkal-web` | Azure Container Registry (ACR) |
-| HashiCorp Vault (dev) | Azure Key Vault |
-| `vault-token` Secret | Azure Workload Identity |
+| Infisical Cloud (free tier) | Azure Key Vault |
+| `infisical-auth` Secret | Azure Workload Identity |
 | `ExternalSecret` (`vault`, `10s` demo) | `ExternalSecret` (`azurekv`, typically `1m`–`1h` in prod) |
 | Stakater Reloader | Stakater Reloader *(same — optional for apps using Key Vault SDK directly)* |
 | Traefik Ingress | Traefik / NGINX / App Gateway for Containers |

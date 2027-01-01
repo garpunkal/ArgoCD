@@ -101,7 +101,6 @@ Copy `deployment/sites/wall-astro/` (for SSR) or `deployment/sites/garpunkal/` (
 ## 6. Apply to the Cluster & Update Docs
 
 ```powershell
-kubectl apply -f deployment/local/vault.yaml
 kubectl apply -f deployment/sites/<name>/argocd-applicationset.yaml
 kubectl apply -f deployment/sites/<name>/kargo-pipeline.yaml
 kubectl apply -f deployment/sites/<name>/analysis-template.yaml
