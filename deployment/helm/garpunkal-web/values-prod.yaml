@@ -11,3 +11,6 @@ image:
 
 vault:
   secretKeyPath: "garpunkal/prod"
+
+ingress:
+  host: prod.localhost

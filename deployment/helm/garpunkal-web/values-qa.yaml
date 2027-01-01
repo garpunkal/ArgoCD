@@ -8,3 +8,6 @@ image:
 
 vault:
   secretKeyPath: "garpunkal/qa"
+
+ingress:
+  host: qa.localhost

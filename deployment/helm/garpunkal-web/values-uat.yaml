@@ -8,3 +8,6 @@ image:
 
 vault:
   secretKeyPath: "garpunkal/uat"
+
+ingress:
+  host: uat.localhost
