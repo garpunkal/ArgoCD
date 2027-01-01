@@ -581,22 +581,32 @@
     { icon: "fa-shield-alt" }
   );
 
-  // Move the "Environments" sidebar link to the very top of Argo CD's nav
+  // Move the "Environments" sidebar link right before "Applications"
   function pinEnvironmentsFirst() {
-    const sidebar = document.querySelector(".sidebar");
+    const sidebar = document.querySelector(".sidebar") || document.querySelector("nav");
     if (!sidebar) return;
-    const links = Array.from(sidebar.querySelectorAll("a, .sidebar__nav-item"));
-    const envEl = links.find((el) => (el.getAttribute("href") || "").includes("env-matrix") || (el.textContent || "").trim() === "Environments");
-    if (!envEl) return;
-    const item = envEl.closest(".sidebar__nav-item") || envEl;
-    const parent = item.parentElement;
-    if (parent && parent.firstElementChild !== item) {
-      parent.insertBefore(item, parent.firstElementChild);
+    const links = Array.from(sidebar.querySelectorAll("a, div.sidebar__nav-item"));
+    const envEl = links.find((el) => {
+      const href = el.getAttribute("href") || "";
+      const text = (el.textContent || "").trim().toLowerCase();
+      return href.includes("env-matrix") || text === "environments";
+    });
+    const appsEl = links.find((el) => {
+      const href = el.getAttribute("href") || "";
+      return href === "/applications" || href.endsWith("/applications");
+    });
+    if (!envEl || !appsEl || envEl === appsEl) return;
+    const envItem = envEl.closest(".sidebar__nav-item") || envEl;
+    const appsItem = appsEl.closest(".sidebar__nav-item") || appsEl;
+    const parent = appsItem.parentElement;
+    if (parent && envItem !== appsItem && appsItem.previousElementSibling !== envItem) {
+      parent.insertBefore(envItem, appsItem);
     }
   }
   const navObserver = new MutationObserver(pinEnvironmentsFirst);
   if (document.body) {
     navObserver.observe(document.body, { childList: true, subtree: true });
   }
+  setInterval(pinEnvironmentsFirst, 500);
   pinEnvironmentsFirst();
 })(window);
