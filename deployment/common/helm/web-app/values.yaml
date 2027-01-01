@@ -46,6 +46,12 @@ extraEnv: []
 
 resources: {}
 
+secretStore:
+  provider: vault
+  hostAPI: "https://app.infisical.com/api"
+  projectSlug: ""
+  environmentSlug: ""
+
 vault:
   server: "http://vault.vault.svc.cluster.local:8200"
   path: "secret"

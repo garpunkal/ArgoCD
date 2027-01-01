@@ -24,6 +24,10 @@ extraEnv:
   - name: PORT
     value: "4321"
 
+secretStore:
+  provider: infisical
+  projectSlug: kubernetes-sandbox-gk8-e
+
 externalSecret:
   targetSecretName: wall-astro-secret
   data:

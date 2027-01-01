@@ -9,5 +9,8 @@ image:
 vault:
   secretKeyPath: "garpunkal/qa"
 
+secretStore:
+  environmentSlug: dev
+
 ingress:
   host: garpunkal-qa.localhost

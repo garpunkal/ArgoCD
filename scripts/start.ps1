@@ -11,47 +11,50 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# Ensure local dev Vault has the postStart auto-seeder applied (prevents degraded cluster after Docker restarts)
-$vaultManifest = Join-Path $repoRoot "deployment\local\vault.yaml"
-if (Test-Path $vaultManifest) {
-    Write-Host "Ensuring local dev Vault auto-seeder is applied..." -ForegroundColor Cyan
-    kubectl apply -f $vaultManifest | Out-Null
-}
-
-# Re-seed optional real API keys from gitignored .env.local into live Vault (never committed to Git)
+# Configure Infisical Cloud auth Secrets (preferred) or re-seed local dev Vault from gitignored .env.local
 $envLocal = Join-Path $repoRoot ".env.local"
 if (Test-Path $envLocal) {
-    kubectl rollout status deployment/vault -n vault --timeout=60s | Out-Null
-    $vaultPod = kubectl get pods -n vault -l app=vault -o jsonpath="{.items[0].metadata.name}" 2>$null
-    if ($vaultPod) {
-        $vars = @{}
-        Get-Content $envLocal | ForEach-Object {
-            $line = $_.Trim()
-            if ($line -and -not $line.StartsWith("#") -and $line.Contains("=")) {
-                $parts = $line.Split("=", 2)
-                $k = $parts[0].Trim()
-                $v = $parts[1].Trim()
-                if ($v) { $vars[$k] = $v }
+    $vars = @{}
+    Get-Content $envLocal | ForEach-Object {
+        $line = $_.Trim()
+        if ($line -and -not $line.StartsWith("#") -and $line.Contains("=")) {
+            $parts = $line.Split("=", 2)
+            $k = $parts[0].Trim()
+            $v = $parts[1].Trim()
+            if ($v) { $vars[$k] = $v }
+        }
+    }
+
+    if ($vars.ContainsKey("INFISICAL_CLIENT_ID") -and $vars.ContainsKey("INFISICAL_CLIENT_SECRET")) {
+        Write-Host "Ensuring Infisical Cloud auth Secrets are applied in all 6 namespaces..." -ForegroundColor Cyan
+        foreach ($ns in @("garpunkal-qa", "garpunkal-uat", "garpunkal-prod", "wall-astro-qa", "wall-astro-uat", "wall-astro-prod")) {
+            kubectl -n $ns create secret generic infisical-auth `
+                --from-literal="clientId=$($vars['INFISICAL_CLIENT_ID'])" `
+                --from-literal="clientSecret=$($vars['INFISICAL_CLIENT_SECRET'])" `
+                --dry-run=client -o yaml | kubectl apply -f - | Out-Null
+        }
+    } else {
+        $vaultManifest = Join-Path $repoRoot "deployment\local\vault.yaml"
+        if (Test-Path $vaultManifest) {
+            Write-Host "Ensuring local dev Vault auto-seeder is applied..." -ForegroundColor Cyan
+            kubectl apply -f $vaultManifest | Out-Null
+            kubectl rollout status deployment/vault -n vault --timeout=60s | Out-Null
+        }
+        $vaultPod = kubectl get pods -n vault -l app=vault -o jsonpath="{.items[0].metadata.name}" 2>$null
+        if ($vaultPod) {
+            $wallArgs = @()
+            if ($vars.ContainsKey("WALLHAVEN_API_KEY")) { $wallArgs += "wallhaven_api_key=`"$($vars['WALLHAVEN_API_KEY'])`"" }
+            if ($vars.ContainsKey("PIXABAY_API_KEY"))   { $wallArgs += "pixabay_api_key=`"$($vars['PIXABAY_API_KEY'])`"" }
+            if ($wallArgs.Count -gt 0) {
+                $joined = $wallArgs -join " "
+                Write-Host "Applying local secrets from .env.local into Vault (values hidden)..." -ForegroundColor Cyan
+                foreach ($envName in @("qa", "uat", "prod")) {
+                    kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/wall-astro/$envName $joined >/dev/null" 2>$null
+                }
             }
-        }
-
-        $wallArgs = @()
-        if ($vars.ContainsKey("WALLHAVEN_API_KEY")) { $wallArgs += "wallhaven_api_key=`"$($vars['WALLHAVEN_API_KEY'])`"" }
-        if ($vars.ContainsKey("PIXABAY_API_KEY"))   { $wallArgs += "pixabay_api_key=`"$($vars['PIXABAY_API_KEY'])`"" }
-
-        $hasOverrides = ($wallArgs.Count -gt 0) -or $vars.ContainsKey("SHARED_API_KEY")
-        if ($hasOverrides) {
-            Write-Host "Applying local secrets from .env.local into Vault (values hidden)..." -ForegroundColor Cyan
-        }
-
-        if ($wallArgs.Count -gt 0) {
-            $joined = $wallArgs -join " "
-            foreach ($envName in @("qa", "uat", "prod")) {
-                kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/wall-astro/$envName $joined >/dev/null" 2>$null
+            if ($vars.ContainsKey("SHARED_API_KEY")) {
+                kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/shared/api shared_key=`"$($vars['SHARED_API_KEY'])`" >/dev/null" 2>$null
             }
-        }
-        if ($vars.ContainsKey("SHARED_API_KEY")) {
-            kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/shared/api shared_key=`"$($vars['SHARED_API_KEY'])`" >/dev/null" 2>$null
         }
     }
 }
