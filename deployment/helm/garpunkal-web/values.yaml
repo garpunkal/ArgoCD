@@ -3,6 +3,7 @@ envColor: "#38bdf8"
 
 replicaCount: 1
 revisionHistoryLimit: 3
+minReadySeconds: 5
 
 image:
   repository: localhost:5001/garpunkal-web

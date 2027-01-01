@@ -33,6 +33,16 @@ git submodule update --remote site
 | `kargo/kargo-pipeline.yaml` | Kargo `Project`, `ProjectConfig` (`qa` auto-promote), `Warehouse`, and `qa → uat → prod` `Stage`s |
 | `argocd/applicationset.yaml` | Generates `garpunkal-qa`, `garpunkal-uat`, and `garpunkal-prod` |
 
+## One-Command Bootstrap
+
+From a fresh clone (with Docker Desktop running, plus `kind`, `helm`, and `kubectl`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\local\setup.ps1
+```
+
+This creates the 3-node `kind` cluster, installs all 7 platform controllers (`cert-manager`, `Argo CD`, `Argo Rollouts`, `Kargo`, `ESO`, `Stakater Reloader`, `Traefik`), deploys auto-seeding dev Vault, applies `argocd/applicationset.yaml`, `argocd/shared-api-app.yaml`, `kargo/kargo-pipeline.yaml`, and `kargo/analysis-template.yaml`, and creates the local `github-creds` Secret if `gh` is logged in.
+
 ## High-Level Setup Order
 
 1. Create the 3-node `kind` cluster using `local/kind-config.yaml`.

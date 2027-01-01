@@ -58,18 +58,18 @@ Key URLs:
 KubernetesSandbox/
 ├── .github/workflows/
 │   └── build-and-deploy.yml       # Pure CI: builds site/ + multi-arch image -> GHCR + Git tag
-├── argocd/
-│   └── applicationset.yaml        # Generates garpunkal-qa, garpunkal-uat, garpunkal-prod
-├── kargo/
-│   └── kargo-pipeline.yaml        # Kargo Project, ProjectConfig (qa auto-promote), Warehouse, Stages
-├── local/
-│   ├── kind-config.yaml           # 3-node kind cluster config (1 control-plane + 2 workers)
-│   ├── argocd-values.yaml         # Local Argo CD Helm values (timeout.reconciliation: 30s)
-│   ├── ingress-routes.yaml        # Traefik Ingress routes for qa/uat/prod.localhost
-│   ├── shared-api.yaml            # Companion API sharing secret/shared/api (api.localhost)
-│   └── vault.yaml                 # Local dev HashiCorp Vault (in-memory stand-in for Azure Key Vault)
-├── helm/garpunkal-web/            # Shared Helm chart + values-{qa,uat,prod}.yaml
-├── infra/                         # Azure Bicep templates, AKS bootstrap script, Key Vault SecretStores
+├── deployment/
+│   ├── argocd/
+│   │   ├── applicationset.yaml    # Generates garpunkal-qa, garpunkal-uat, garpunkal-prod
+│   │   └── shared-api-app.yaml    # Manages shared-api via Argo CD
+│   ├── helm/
+│   │   ├── garpunkal-web/         # Shared Helm chart + values-{qa,uat,prod}.yaml (preStop + minReadySeconds)
+│   │   └── shared-api/            # Companion API Helm chart (shared key JSON)
+│   ├── kargo/
+│   │   ├── kargo-pipeline.yaml    # Project, ProjectConfig (qa auto-promote), Warehouse, Stages + verification
+│   │   └── analysis-template.yaml # HTTP smoke-test AnalysisTemplate (Argo Rollouts)
+│   ├── infra/                     # Azure Bicep templates, AKS bootstrap script, Key Vault SecretStores
+│   └── local/                     # Local kind config, Argo CD values, Vault auto-seeder, Traefik routes, setup.ps1
 ├── docker/                        # nginx:alpine Dockerfile, entrypoint.sh, editable message.txt
 ├── scripts/
 │   ├── start.ps1                  # Starts all local UI & Traefik port-forwards

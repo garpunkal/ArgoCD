@@ -85,6 +85,12 @@ spec:
             apps:
               - name: garpunkal-${{ vars.env }}
                 namespace: argocd
+  verification:
+    analysisTemplates:
+      - name: http-smoke-test
+    args:
+      - name: url
+        value: http://garpunkal-qa.garpunkal-qa.svc.cluster.local/
 ---
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage
@@ -137,6 +143,12 @@ spec:
             apps:
               - name: garpunkal-${{ vars.env }}
                 namespace: argocd
+  verification:
+    analysisTemplates:
+      - name: http-smoke-test
+    args:
+      - name: url
+        value: http://garpunkal-uat.garpunkal-uat.svc.cluster.local/
 ---
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage

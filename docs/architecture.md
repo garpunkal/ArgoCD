@@ -104,3 +104,32 @@ Three controls manage retention:
 1. **Kargo `garbage-collector` `CronJob`:** Runs hourly in the `kargo` namespace and automatically removes old unused Freight (default **`maxRetainedFreight: 20`** per Warehouse) and old Promotions. Anything currently running in `qa`, `uat`, or `prod` is never deleted.
 2. **`Warehouse` `discoveryLimit`:** In `kargo/kargo-pipeline.yaml`, defaults to the **`20`** newest tags from GHCR/ACR (can be lowered to e.g. `5` or `10` for a shorter UI carousel).
 3. **Container Registry Retention:** Actual image storage cleanup is configured in **GHCR / ACR** (e.g. an ACR retention policy or purge task deleting untagged or >30-day-old images).
+
+---
+
+## Canary Deployments with Argo Rollouts
+
+Replacing a standard Kubernetes `Deployment` with an **[Argo Rollouts](https://argoproj.github.io/argo-rollouts/) `Rollout`** lets new versions receive a small slice of traffic first, verify health automatically, and roll back if errors spike:
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: garpunkal-prod
+spec:
+  replicas: 4
+  strategy:
+    canary:
+      steps:
+        - setWeight: 25       # Send 25% of traffic to the new version
+        - pause: { duration: 1m }
+        - analysis:           # Run AnalysisTemplate (HTTP / Prometheus check)
+            templates:
+              - templateName: http-smoke-test
+        - setWeight: 50
+        - pause: {}           # Wait for manual promotion to 100%
+```
+
+- **Pairs with Traefik:** Traefik can split traffic smoothly across stable and canary Services.
+- **Pairs with Kargo:** Kargo already uses Argo Rollouts **`AnalysisTemplate`s** (`kargo/analysis-template.yaml`) to run smoke tests on `qa` and `uat` before allowing promotion downstream.
+- **Instant rollback:** If the analysis fails, Argo Rollouts automatically aborts the canary and sends 100% of traffic back to the stable ReplicaSet.

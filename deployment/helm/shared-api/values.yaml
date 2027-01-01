@@ -1,0 +1,9 @@
+replicaCount: 2
+host: api.localhost
+
+vault:
+  server: "http://vault.vault.svc.cluster.local:8200"
+  path: "secret"
+  secretKeyPath: "shared/api"
+  property: "shared_key"
+  devToken: "demo-root-token"

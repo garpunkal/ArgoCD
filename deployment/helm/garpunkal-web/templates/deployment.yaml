@@ -13,6 +13,7 @@ metadata:
 spec:
   replicas: {{ .Values.replicaCount }}
   revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 3 }}
+  minReadySeconds: {{ .Values.minReadySeconds | default 5 }}
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -75,6 +76,11 @@ spec:
               port: 80
             initialDelaySeconds: 1
             periodSeconds: 3
+          # Gives Traefik/kube-proxy time to remove the pod from endpoints before nginx exits
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 3"]
           resources:
             requests:
               cpu: 25m

@@ -1,0 +1,28 @@
+# Manages shared-api via Argo CD so both garpunkal-web and shared-api are 100% GitOps.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shared-api
+  namespace: argocd
+  labels:
+    app: shared-api
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/garpunkal/KubernetesSandbox.git
+    targetRevision: main
+    path: deployment/helm/shared-api
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shared-api
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jqPathExpressions:
+        - .spec.template.metadata.annotations
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

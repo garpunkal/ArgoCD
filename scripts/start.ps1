@@ -4,7 +4,7 @@ $ErrorActionPreference = "Continue"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
 # Ensure local dev Vault has the postStart auto-seeder applied (prevents degraded cluster after Docker restarts)
-$vaultManifest = Join-Path $repoRoot "local\vault.yaml"
+$vaultManifest = Join-Path $repoRoot "deployment\local\vault.yaml"
 if (Test-Path $vaultManifest) {
     Write-Host "Ensuring local dev Vault auto-seeder is applied..." -ForegroundColor Cyan
     kubectl apply -f $vaultManifest | Out-Null
