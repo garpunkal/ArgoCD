@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1        # Port-forwa
 |-------|---------------|
 | **[Hosted Sites & Webhooks](docs/sites.md)** | All 4 sites, URLs, tag prefixes, stacks, and GitHub webhook IDs |
 | **[Security & Secrets](docs/security.md)** | Trivy CVE gating, Infisical Cloud + ESO flow, cert-manager TLS, `NetworkPolicy`, Dependabot |
-| **[Argo CD Custom UI & Theme](deployment/local/argocd-extensions/README.md)** | Environments Matrix (`/env-matrix`), `Secrets Status` & `Release & Security` tabs, Rollouts ext, `garpunkal.dev/colours` theme |
+| **[Argo CD Custom UI & Pipelines](deployment/local/argocd-extensions/README.md)** | Kargo-style Pipelines view (`/env-matrix`), native `Light` / `Dark` switcher, `Secrets Status` & `Release & Security` tabs, Rollouts ext |
 | **[Adding a New Site](docs/adding-a-site.md)** | Manual guide + [`add-sandbox-site`](.agents/skills/add-sandbox-site/SKILL.md) skill |
 | **[Setup](docs/setup.md)** | Prerequisites, local manifests, and cluster setup order |
 | **[Running Locally](docs/running.md)** | Launcher, Master URL List, secret rotation, and Docker restart tips |

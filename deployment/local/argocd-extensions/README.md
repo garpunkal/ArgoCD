@@ -1,6 +1,6 @@
 # Argo CD Custom UI Extensions & Theme (`feat/argocd-env-matrix-extension`)
 
-This branch adds a **zero-build-step React extension bundle**, the official **Argo Rollouts UI extension**, and a cohesive **`garpunkal.dev/colours`** dark theme on top of Argo CD — with zero extra pods or backend services.
+This folder adds a **zero-build-step React extension bundle**, the official **Argo Rollouts UI extension**, and a native **`Light` / `Dark`** sidebar switcher on top of Argo CD — with zero extra pods or backend services.
 
 ## What's Included
 
@@ -26,7 +26,7 @@ Shows the running image, version tag, Trivy blocking status (`CRITICAL`/`HIGH` f
 ### 4. Official Argo Rollouts Extension (`v0.4.5`)
 Installed via `server.extensions.extensionList` in [argocd-values.yaml](../argocd-values.yaml) — adds the visual canary/traffic-split tab whenever `rollout.enabled: true` is turned on.
 
-### 5. `garpunkal.dev/colours` Theme & Status-Colored Card Borders
+### 5. Status-Colored Card Borders & Native `Light` / `Dark` Switcher
 Configured in `configs.styles` inside [argocd-values.yaml](../argocd-values.yaml):
 - Background `#0a1017` · Surfaces `#131f2b` / `#172736` · Borders `#263e54`
 - Primary Teal `#077da0` · Gold `#e3b440` · Healthy Green `#10b981`
