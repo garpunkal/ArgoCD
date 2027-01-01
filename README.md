@@ -33,6 +33,28 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
 ```
 *(Prints all URLs + your Argo CD password, forwards Argo CD, Kargo, and Traefik, starts `ngrok` to tunnel webhooks, auto-updates both GitHub webhook URLs via `gh`, and stops everything cleanly on `Ctrl+C`.)*
 
+---
+
+## Local Setup (From Scratch)
+
+**Prerequisites:** Docker Desktop, `kind`, `kubectl`, `helm` *(optional: `ngrok` + `gh` for live GitHub webhooks)*.
+
+```powershell
+# 1. Clone the repo
+git clone https://github.com/garpunkal/KubernetesSandbox.git
+cd KubernetesSandbox
+
+# 2. Create the 3-node kind cluster, install controllers, seed Vault, and apply all manifests
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-local.ps1
+
+# 3. Start Argo CD, Kargo, Traefik, apps, and optional ngrok webhook tunnel
+powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
+```
+
+> **Forking this repo?** Update the repo/image references (`garpunkal/KubernetesSandbox` and `ghcr.io/garpunkal/garpunkal-web`) in `deployment/argocd/applicationset.yaml`, `deployment/kargo/kargo-pipeline.yaml`, `deployment/helm/garpunkal-web/values-*.yaml`, `.github/workflows/build-and-deploy.yml`, and the webhook IDs in `scripts/start-uis.ps1` (if using webhooks). You'll also need a Kargo Git push credential `Secret` in namespace `garpunkal-web` so Kargo can commit promotions back to your fork.
+>
+> **Note:** Local dev Kargo's password hash in `setup-local.ps1` is a placeholder — pass `-KargoAdminPasswordHash "<bcrypt-hash>"` to set your own login password (generate with `htpasswd -nbBC 10 "" "admin" | cut -d: -f2`).
+
 > **Note after restarting Docker Desktop:** Local dev HashiCorp Vault runs **in memory**, so restarting Docker wipes its seeded keys (`ExternalSecret`s show `SecretSyncedError` until re-seeded). Re-run `.\scripts\rotate-secret.ps1 -Env all` and `.\scripts\rotate-shared-key.ps1` to restore them. *(Real **Azure Key Vault** persists permanently.)*
 
 ---
@@ -83,6 +105,7 @@ KubernetesSandbox/
 │   ├── entrypoint.sh              # Injects runtime info badge (env, tag, image, node, pod, secrets)
 │   └── message.txt                # Optional banner text shown on the info badge
 ├── scripts/
+│   ├── setup-local.ps1            # Bootstraps kind, controllers, Vault (seeded), and all manifests
 │   ├── start-uis.ps1              # Starts UI port-forwards, ngrok tunnel, and updates GitHub webhook URLs
 │   ├── rotate-secret.ps1          # Rotate qa, uat, prod, or all env secrets in local Vault
 │   └── rotate-shared-key.ps1      # Rotate the single shared key across all 4 apps
