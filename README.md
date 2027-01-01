@@ -7,7 +7,7 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** across three envir
 > **Mental model in one line:** **CI builds → Kargo promotes → Argo CD deploys.**
 > - **GitHub Actions (CI):** Builds the `site/` submodule + multi-arch Docker image, scans with **Trivy**, pushes to **GHCR**, and tags the Git commit (`v1.0.<run>` / `ab-1234-<run>`).
 > - **Kargo (Promotion / Release):** Watches **GHCR** for new images. Auto-promotes **`qa`**, runs an **`http-smoke-test` `AnalysisTemplate`**, and keeps **`uat`** / **`prod`** manual — promoting updates `values-<env>.yaml` in Git and pokes Argo CD.
-> - **Argo CD (Sync / Deployment):** Watches **Git** (via webhooks, with `30s` polling fallback locally) and keeps Kubernetes matching `garpunkal-web` (`qa`/`uat`/`prod`) and `shared-api` continuously.
+> - **Argo CD (Sync / Deployment):** Watches **Git** (via webhooks, with `30s` polling fallback locally) and keeps Kubernetes matching `garpunkal-web` (`qa`/`uat`/`prod` — **`prod` uses Argo Rollouts canary!**) and `shared-api` continuously.
 > - **ESO + Stakater Reloader (Secrets):** Syncs keys from auto-seeding dev Vault (or **Azure Key Vault** on AKS) and triggers zero-downtime rolling restarts (`preStop` + `minReadySeconds`).
 
 ```mermaid

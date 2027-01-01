@@ -2,6 +2,9 @@ envName: prod
 envColor: "#10b981"
 replicaCount: 4
 
+rollout:
+  enabled: true
+
 image:
   repository: ghcr.io/garpunkal/garpunkal-web
   tag: v1.0.26

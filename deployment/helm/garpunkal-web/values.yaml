@@ -28,3 +28,6 @@ externalSecret:
 
 reloader:
   enabled: true
+
+rollout:
+  enabled: false

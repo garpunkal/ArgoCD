@@ -40,6 +40,10 @@ spec:
           kind: Deployment
           jqPathExpressions:
             - .spec.template.metadata.annotations
+        - group: argoproj.io
+          kind: Rollout
+          jqPathExpressions:
+            - .spec.template.metadata.annotations
       syncPolicy:
         automated:
           prune: true
