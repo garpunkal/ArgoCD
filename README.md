@@ -44,7 +44,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
 
 Key URLs:
 - **QA / UAT / PROD:** http://qa.localhost:8000 · http://uat.localhost:8000 · http://prod.localhost:8000
-- **Argo CD:** https://localhost:8080 · **Kargo:** http://localhost:8088 · **Traefik:** http://localhost:9000/dashboard/
+- **Argo CD:** https://localhost:8080 (`admin` / `admin`) · **Kargo:** http://localhost:8088 (`admin` / `admin`) · **Traefik:** http://localhost:9000/dashboard/
+
+*(Local sandbox credentials only — use Microsoft Entra ID SSO on AKS.)*
 
 ---
 
