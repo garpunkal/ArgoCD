@@ -809,9 +809,17 @@
       }
       .dp-plan-title-wrap {
         display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+      }
+      .dp-plan-drift {
+        display: inline-flex;
         align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--dp-kargo);
       }
       .dp-plan-title {
         font-size: 17px;
@@ -1126,6 +1134,9 @@
               { className: "dp-list" },
               visibleSites.map((site) => {
                 const presentEnvs = ENVS.filter((e) => !!sitesMap[site][e]);
+                const uniqueTags = Array.from(
+                  new Set(presentEnvs.map((e) => extractTag(sitesMap[site][e])).filter((t) => t && t !== "—"))
+                );
                 const stageNodes = [];
                 presentEnvs.forEach((env, idx) => {
                   const app = sitesMap[site][env];
@@ -1238,7 +1249,14 @@
                           title: `Filter Argo CD applications to ${site}`,
                         },
                         site
-                      )
+                      ),
+                      uniqueTags.length > 1 &&
+                        h(
+                          "div",
+                          { className: "dp-plan-drift" },
+                          h("span", { style: { width: "6px", height: "6px", borderRadius: "999px", background: "var(--dp-gold)", display: "inline-block" } }),
+                          `${uniqueTags.length} different versions in this workstream`
+                        )
                     ),
                     h(
                       "a",
