@@ -1260,15 +1260,15 @@
                         h(
                           "div",
                           { className: "dp-version-row" },
-                          tag && tag !== "—"
+                          tag && tag !== "—" && extractPkgName(app)
                             ? h(
                                 "a",
                                 {
-                                  href: `${REPO_URL}/releases/tag/${encodeURIComponent(tag)}`,
+                                  href: `${GHCR_PKG_BASE}/${encodeURIComponent(extractPkgName(app))}`,
                                   target: "_blank",
                                   rel: "noreferrer",
                                   className: "dp-ver-pill",
-                                  title: `Open Git tag ${tag} on GitHub`,
+                                  title: `Open ${extractPkgName(app)} package in GHCR`,
                                 },
                                 tag
                               )
