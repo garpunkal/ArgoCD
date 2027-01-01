@@ -377,6 +377,10 @@
     return `${KARGO_UI_BASE}/project/${encodeURIComponent(site)}`;
   }
 
+  function kargoStageUrl(site, env) {
+    return `${KARGO_UI_BASE}/project/${encodeURIComponent(site)}/stage/${encodeURIComponent(env)}`;
+  }
+
   function statusColor(status) {
     if (status === "Healthy" || status === "Synced") return THEME.ok;
     if (status === "Progressing") return THEME.teal;
@@ -1236,7 +1240,20 @@
                               { href: openUrl, target: "_blank", rel: "noreferrer", className: "dp-link", title: `Open ${openUrl}` },
                               "Open ↗"
                             )
-                        )
+                        ),
+                        idx > 0 && prevTag !== "—" && tag !== "—" && tag !== prevTag &&
+                          h(
+                            "a",
+                            {
+                              href: kargoStageUrl(site, env),
+                              target: "_blank",
+                              rel: "noreferrer",
+                              className: "dp-kargo-link",
+                              style: { padding: "3px 9px", fontSize: "11px" },
+                              title: `Promote ${prevEnv.toUpperCase()} (${prevTag}) to ${ENV_META[env].label} in Kargo`,
+                            },
+                            "Promote ↗"
+                          )
                       )
                     )
                   );
