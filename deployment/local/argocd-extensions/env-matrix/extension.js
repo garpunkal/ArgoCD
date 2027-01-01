@@ -473,7 +473,6 @@
     const [updatedAt, setUpdatedAt] = React.useState(null);
     const [search, setSearch] = React.useState("");
     const [filter, setFilter] = React.useState("all"); // all | issues
-    const [syncing, setSyncing] = React.useState({});
     const [mode, setMode] = React.useState(getSavedTheme);
 
     React.useEffect(() => {
@@ -508,31 +507,6 @@
       const id = setInterval(load, 10000);
       return () => clearInterval(id);
     }, [load]);
-
-    const triggerSync = React.useCallback(
-      async (appName, env) => {
-        if (env === "prod") {
-          const ok = window.confirm(`Trigger manual Argo CD sync for PROD app "${appName}"?`);
-          if (!ok) return;
-        }
-        setSyncing((prev) => Object.assign({}, prev, { [appName]: true }));
-        try {
-          const res = await fetch(`/api/v1/applications/${encodeURIComponent(appName)}/sync`, {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prune: false, dryRun: false }),
-          });
-          if (!res.ok) throw new Error(`Sync failed (HTTP ${res.status})`);
-          setTimeout(load, 1500);
-        } catch (err) {
-          setError(`${appName}: ${err.message}`);
-        } finally {
-          setSyncing((prev) => Object.assign({}, prev, { [appName]: false }));
-        }
-      },
-      [load]
-    );
 
     const sitesMap = {};
     let healthyCount = 0;
@@ -1262,16 +1236,6 @@
                               { href: openUrl, target: "_blank", rel: "noreferrer", className: "dp-link", title: `Open ${openUrl}` },
                               "Open ↗"
                             )
-                        ),
-                        h(
-                          "button",
-                          {
-                            onClick: () => triggerSync(appName, env),
-                            disabled: !!syncing[appName],
-                            className: "dp-sync-btn",
-                            title: env === "prod" ? "Manual sync (asks for confirmation)" : `Sync ${appName}`,
-                          },
-                          syncing[appName] ? "Syncing…" : "Sync"
                         )
                       )
                     )
