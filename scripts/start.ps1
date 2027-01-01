@@ -78,7 +78,6 @@ Write-Host "  Traefik Dashboard : http://localhost:9000/dashboard/" -ForegroundC
 Write-Host "  garpunkal QA      : http://garpunkal-qa.localhost:8000" -ForegroundColor Yellow
 Write-Host "  garpunkal UAT     : http://garpunkal-uat.localhost:8000" -ForegroundColor Yellow
 Write-Host "  garpunkal PROD    : http://garpunkal-prod.localhost:8000" -ForegroundColor Yellow
-Write-Host "  Shared API        : http://api.localhost:8000" -ForegroundColor Yellow
 Write-Host "  wall-astro QA     : http://wall-qa.localhost:8000" -ForegroundColor Yellow
 Write-Host "  wall-astro UAT    : http://wall-uat.localhost:8000" -ForegroundColor Yellow
 Write-Host "  wall-astro PROD   : http://wall-prod.localhost:8000" -ForegroundColor Yellow

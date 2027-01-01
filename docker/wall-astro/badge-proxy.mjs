@@ -55,7 +55,6 @@ function buildBadgeJs() {
     '<div><span style="color:#94a3b8;">Pixabay key:</span> <span style="color:#34d399;">${escapeJs(PIXABAY_STATUS)}</span></div>' +
     '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #334155;">' +
       '<div><span style="color:#94a3b8;">Shared Key (garpunkal):</span> <span id="shared-garpunkal-val" style="color:#94a3b8;">loading...</span></div>' +
-      '<div><span style="color:#94a3b8;">Shared Key (api):</span> <span id="shared-api-val" style="color:#94a3b8;">loading...</span></div>' +
       '<div><span style="color:#94a3b8;">Shared Key (wall):</span> <span style="color:#e879f9;font-weight:700;">' + myKey + '</span></div>' +
     '</div>';
   document.body.appendChild(badge);
@@ -80,7 +79,6 @@ function buildBadgeJs() {
   }
   function refresh() {
     update("shared-garpunkal-val", "${escapeJs(garpunkalUrl)}");
-    update("shared-api-val", "http://api.localhost:8000/");
   }
   refresh();
   setInterval(refresh, 3000);

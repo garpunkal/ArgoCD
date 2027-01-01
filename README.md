@@ -7,7 +7,7 @@ Local AKS-style GitOps platform deploying two separate websites — **`garpunkal
 > **Mental model in one line:** **CI builds → Kargo promotes → Argo CD deploys.**
 > - **GitHub Actions (CI):** Separate workflows build the `site/` and `wall-astro/` submodules into multi-arch Docker images, scan with **Trivy**, push to **GHCR**, and tag the Git commit (`v1.0.<run>` for `garpunkal.dev`, `wall-v1.0.<run>` for `wall-astro`).
 > - **Kargo (Promotion / Release):** Separate Kargo projects watch **GHCR** for new images. Auto-promote **`qa`**, run an **`http-smoke-test` `AnalysisTemplate`**, and keep **`uat`** / **`prod`** manual — promoting updates `values-<env>.yaml` in Git and pokes Argo CD.
-> - **Argo CD (Sync / Deployment):** Watches **Git** (via webhooks, with `30s` polling fallback locally) and keeps Kubernetes matching `garpunkal-web` (`qa`/`uat`/`prod`), `wall-astro` (`qa`/`uat`/`prod`), and `shared-api` continuously.
+> - **Argo CD (Sync / Deployment):** Watches **Git** (via webhooks, with `30s` polling fallback locally) and keeps Kubernetes matching `garpunkal-web` (`qa`/`uat`/`prod`) and `wall-astro` (`qa`/`uat`/`prod`) continuously.
 > - **ESO + Stakater Reloader (Secrets):** Syncs keys from auto-seeding dev Vault (or **Azure Key Vault** on AKS) and triggers zero-downtime rolling restarts (`preStop` + `minReadySeconds`).
 
 ```mermaid
@@ -63,10 +63,8 @@ KubernetesSandbox/
 │   └── build-wall-astro.yml          # wall-astro -> calls reusable template (wall-v1.0.x tag)
 ├── deployment/
 │   ├── common/                       # Shared templates used by all sites
-│   │   ├── helm/
-│   │   │   ├── web-app/              # Single shared Helm chart (Deployment, Rollout, Service, Ingress, Vault, ESO)
-│   │   │   └── shared-api/           # Companion API Helm chart (shared key JSON)
-│   │   └── shared-api-app.yaml       # Argo CD Application for shared-api
+│   │   └── helm/
+│   │       └── web-app/              # Single shared Helm chart (Deployment, Rollout, Service, Ingress, Vault, ESO)
 │   ├── sites/                        # Site-specific values, Argo CD ApplicationSet, and Kargo pipeline
 │   │   ├── garpunkal/                # values{,-qa,-uat,-prod}.yaml, argocd-applicationset.yaml, kargo-pipeline.yaml
 │   │   └── wall-astro/               # values{,-qa,-uat,-prod}.yaml, argocd-applicationset.yaml, kargo-pipeline.yaml

@@ -15,7 +15,6 @@ Checks that Docker/Kubernetes is reachable, applies the local dev Vault auto-see
 | **garpunkal QA** | http://garpunkal-qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
 | **garpunkal UAT** | http://garpunkal-uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **garpunkal PROD** | http://garpunkal-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
-| **Shared Key API (JSON)** | http://api.localhost:8000 | 2 replicas (reads the shared `secret/shared/api` key) |
 | **wall-astro QA** | http://wall-qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
 | **wall-astro UAT** | http://wall-uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **wall-astro PROD** | http://wall-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
@@ -36,7 +35,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\rotate-secret.ps1 -Env qa -Va
 powershell -ExecutionPolicy Bypass -File .\scripts\rotate-secret.ps1 -Env all
 ```
 
-Rotate the single shared key across **all 4 apps** (`shared-api`, `qa`, `uat`, `prod`):
+Rotate the single shared key across **all 6 apps** (`garpunkal-{qa,uat,prod}`, `wall-astro-{qa,uat,prod}`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1 -Value "demo-live-999"
