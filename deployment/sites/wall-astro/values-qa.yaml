@@ -4,7 +4,7 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/garpunkal/wall-astro
-  tag: wall-v1.0.12
+  tag: wall-v1.0.13
 
 ingress:
   host: wall-qa.localhost
@@ -13,4 +13,4 @@ vault:
   secretKeyPath: "wall-astro/qa"
 
 kargo:
-  freight: 78babfca832d06eb7f0662daa5fe3d5a602e7a22
+  freight: f1e9ef3b3c092d0c37cf1906b6b5d8a9ace875eb
