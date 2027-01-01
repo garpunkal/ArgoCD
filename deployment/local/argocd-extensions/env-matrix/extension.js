@@ -21,10 +21,10 @@
 
   const ENVS = ["qa", "test", "uat", "prod"];
   const ENV_META = {
-    qa: { label: "QA", color: THEME.text, bg: THEME.elevated },
-    test: { label: "TEST", color: THEME.text, bg: THEME.elevated },
-    uat: { label: "UAT", color: THEME.text, bg: THEME.elevated },
-    prod: { label: "PROD", color: THEME.text, bg: THEME.elevated },
+    qa: { label: "qa", color: "#10b981", bg: THEME.elevated },
+    test: { label: "test", color: "#3b82f6", bg: THEME.elevated },
+    uat: { label: "uat", color: "#9333ea", bg: THEME.elevated },
+    prod: { label: "prod", color: "#f43f5e", bg: THEME.elevated },
   };
 
   const REPO_URL = "https://github.com/garpunkal/KubernetesSandbox";
@@ -972,78 +972,100 @@
         width: 290px;
         background: var(--dp-stage);
         border: 1px solid var(--dp-border);
-        border-left: 4px solid var(--dp-ok);
         border-radius: 10px;
-        padding: 14px 16px;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 12px;
-        min-height: 112px;
+        min-height: 148px;
         box-shadow: var(--dp-shadow);
       }
-      .dp-stage-top {
+      .dp-stage-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-      }
-      .dp-stage-name {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        font-size: 12px;
+        padding: 8px 12px;
+        color: #ffffff;
+        font-size: 13px;
         font-weight: 800;
-        color: var(--dp-heading);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        letter-spacing: 0.02em;
       }
-      .dp-step-num {
+      .dp-stage-head-left {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        width: 19px;
-        height: 19px;
-        border-radius: 999px;
-        background: var(--dp-elevated);
-        border: 1px solid var(--dp-border);
-        color: var(--dp-muted);
-        font-size: 10px;
-        font-weight: 800;
+        gap: 6px;
       }
-      .dp-stage-status {
+      .dp-stage-head-actions {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        font-size: 11px;
-        font-weight: 600;
-        white-space: nowrap;
       }
-      .dp-version-row {
+      .dp-head-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px 7px;
+        border-radius: 5px;
+        background: rgba(0, 0, 0, 0.28);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 0.15s ease;
+      }
+      .dp-head-icon:hover {
+        background: rgba(0, 0, 0, 0.50);
+        color: #ffffff;
+      }
+      .dp-stage-body {
+        padding: 13px 14px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        justify-content: center;
+      }
+      .dp-stage-status-row {
         display: flex;
         align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .dp-version {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 15px;
-        font-weight: 700;
+        justify-content: center;
+        gap: 14px;
+        font-size: 12px;
+        font-weight: 600;
         color: var(--dp-heading);
-        letter-spacing: -0.01em;
+      }
+      .dp-stage-metric {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .dp-ver-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 4px 11px;
+        border-radius: 6px;
+        background: var(--dp-elevated);
+        border: 1px solid var(--dp-border);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--dp-link);
       }
       .dp-stage-foot {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding-top: 9px;
+        padding: 8px 12px;
         border-top: 1px solid var(--dp-divider);
       }
       .dp-stage-links {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 12px;
       }
       .dp-link {
         font-size: 12px;
@@ -1248,30 +1270,65 @@
                   stageNodes.push(
                     h(
                       "div",
-                      { key: `${site}-${env}`, className: "dp-stage", style: { borderLeftColor: borderCol } },
+                      { key: `${site}-${env}`, className: "dp-stage" },
                       h(
                         "div",
-                        null,
+                        { className: "dp-stage-head", style: { background: ENV_META[env].color } },
                         h(
                           "div",
-                          { className: "dp-stage-top" },
+                          { className: "dp-stage-head-left" },
+                          idx === 0 && h("span", { title: "Auto-promoted stage", style: { fontSize: "11px" } }, "⚡"),
+                          ENV_META[env].label
+                        ),
+                        h(
+                          "div",
+                          { className: "dp-stage-head-actions" },
+                          idx > 0 && prevTag !== "—" && tag !== "—" && tag !== prevTag &&
+                            h(
+                              "a",
+                              {
+                                href: kargoStageUrl(site, env, prevApp ? freightMap[prevApp.metadata.name] : ""),
+                                target: "_blank",
+                                rel: "noreferrer",
+                                className: "dp-head-icon",
+                                title: `Open Kargo promote drawer for ${prevTag} → ${ENV_META[env].label}`,
+                              },
+                              "Promote ↗"
+                            ),
                           h(
-                            "div",
-                            { className: "dp-stage-name" },
-                            h("span", { className: "dp-step-num" }, String(idx + 1)),
-                            ENV_META[env].label
+                            "a",
+                            {
+                              href: `/applications/argocd/${appName}`,
+                              className: "dp-head-icon",
+                              title: `Inspect ${appName}`,
+                            },
+                            "☰"
+                          )
+                        )
+                      ),
+                      h(
+                        "div",
+                        { className: "dp-stage-body" },
+                        h(
+                          "div",
+                          { className: "dp-stage-status-row" },
+                          h(
+                            "span",
+                            { className: "dp-stage-metric" },
+                            "Sync",
+                            h("span", { style: { width: "8px", height: "8px", borderRadius: "999px", background: statusColor(sync), display: "inline-block" } })
                           ),
                           h(
-                            "div",
-                            { className: "dp-stage-status", style: { color: borderCol } },
-                            h("span", { style: { width: "7px", height: "7px", borderRadius: "999px", background: borderCol, display: "inline-block" } }),
-                            health === "Healthy" && sync === "Synced" ? "Healthy" : `${health} · ${sync}`
+                            "span",
+                            { className: "dp-stage-metric" },
+                            health,
+                            h("span", { style: { color: statusColor(health), fontSize: "12px" } }, health === "Healthy" ? "♥" : "●")
                           )
                         ),
                         h(
                           "div",
-                          { className: "dp-version-row", style: { marginTop: "10px" } },
-                          h("span", { className: "dp-version" }, tag),
+                          { className: "dp-version-row" },
+                          h("span", { className: "dp-ver-pill" }, tag),
                           idx > 0 && tag !== headTag && headNum !== null && parseBuildNum(tag) !== null && headNum > parseBuildNum(tag) &&
                             h(
                               "span",
@@ -1301,20 +1358,7 @@
                               { href: openUrl, target: "_blank", rel: "noreferrer", className: "dp-link", title: `Open ${openUrl}` },
                               "Open ↗"
                             )
-                        ),
-                        idx > 0 && prevTag !== "—" && tag !== "—" && tag !== prevTag &&
-                          h(
-                            "a",
-                            {
-                              href: kargoStageUrl(site, env, prevApp ? freightMap[prevApp.metadata.name] : ""),
-                              target: "_blank",
-                              rel: "noreferrer",
-                              className: "dp-kargo-link",
-                              style: { padding: "3px 9px", fontSize: "11px" },
-                              title: `Open Kargo promote drawer for ${prevTag} → ${ENV_META[env].label}`,
-                            },
-                            "Promote ↗"
-                          )
+                        )
                       )
                     )
                   );
