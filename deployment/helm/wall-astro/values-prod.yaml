@@ -1,6 +1,9 @@
 envName: prod
 replicaCount: 2
 
+rollout:
+  enabled: true
+
 image:
   repository: ghcr.io/garpunkal/wall-astro
   tag: latest
