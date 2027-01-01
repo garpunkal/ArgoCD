@@ -123,7 +123,7 @@
     const [error, setError] = React.useState(null);
     const [updatedAt, setUpdatedAt] = React.useState(null);
     const [search, setSearch] = React.useState("");
-    const [filter, setFilter] = React.useState("all"); // all | issues
+    const [filter, setFilter] = React.useState("all"); // all | behind | issues
     const [syncing, setSyncing] = React.useState({});
 
     const load = React.useCallback(async () => {
@@ -147,7 +147,6 @@
       return () => clearInterval(id);
     }, [load]);
 
-    // #1: One-click Sync directly from any cell (with confirmation on PROD)
     const triggerSync = React.useCallback(
       async (appName, env) => {
         if (env === "prod") {
@@ -193,9 +192,25 @@
 
     const allSiteNames = Object.keys(sitesMap).sort();
 
+    const getSiteBehindEnvs = (site) => {
+      const qaTag = sitesMap[site]?.qa ? extractTag(sitesMap[site].qa) : "—";
+      if (!qaTag || qaTag === "—") return [];
+      const behind = [];
+      for (const env of ["uat", "prod"]) {
+        const a = sitesMap[site]?.[env];
+        if (!a) continue;
+        const t = extractTag(a);
+        if (t && t !== "—" && t !== qaTag) behind.push(env);
+      }
+      return behind;
+    };
+
+    const behindSiteCount = allSiteNames.filter((s) => getSiteBehindEnvs(s).length > 0).length;
+
     const q = search.trim().toLowerCase();
     const visibleSites = allSiteNames.filter((site) => {
       if (q && !site.toLowerCase().includes(q)) return false;
+      if (filter === "behind") return getSiteBehindEnvs(site).length > 0;
       if (filter === "issues") {
         return ENVS.some((env) => {
           const a = sitesMap[site][env];
@@ -206,297 +221,440 @@
       return true;
     });
 
-    const MATRIX_CSS = `
-      .em-root {
-        padding: 28px 32px 48px;
+    const CSS = `
+      .dp-page {
+        padding: 26px 32px 56px;
         font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
         background: ${THEME.bg};
         color: ${THEME.text};
         min-height: 100vh;
       }
-      @keyframes em-pulse {
+      @keyframes dp-pulse {
         0%, 100% { opacity: 1; }
         50% { opacity: 0.35; }
       }
-      .em-live-dot {
+      .dp-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 18px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid ${THEME.border};
+      }
+      .dp-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+      }
+      .dp-subtitle {
+        margin-top: 4px;
+        font-size: 13px;
+        color: ${THEME.muted};
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .dp-live {
         display: inline-block;
         width: 7px;
         height: 7px;
         border-radius: 999px;
         background: ${THEME.ok};
-        margin-right: 6px;
-        animation: em-pulse 2.2s ease-in-out infinite;
-        vertical-align: middle;
+        animation: dp-pulse 2.2s ease-in-out infinite;
       }
-      .em-stat-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      .dp-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .dp-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
         gap: 12px;
         margin-bottom: 20px;
       }
-      .em-stat {
-        background: ${THEME.surface};
-        border: 1px solid ${THEME.border};
-        border-radius: 12px;
-        padding: 14px 18px;
-        transition: border-color 0.15s ease, transform 0.15s ease;
+      .dp-filters {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
       }
-      .em-stat--clickable { cursor: pointer; }
-      .em-stat--clickable:hover { border-color: ${THEME.teal}; transform: translateY(-1px); }
-      .em-search {
-        padding: 8px 13px;
+      .dp-search {
+        padding: 7px 12px;
         border-radius: 8px;
         background: ${THEME.surface};
         color: ${THEME.text};
         border: 1px solid ${THEME.border};
         font-size: 13px;
-        min-width: 240px;
+        width: 220px;
         outline: none;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        transition: border-color 0.15s ease;
       }
-      .em-search:focus {
-        border-color: ${THEME.teal};
-        box-shadow: 0 0 0 2px rgba(7, 125, 160, 0.25);
-      }
-      .em-row {
-        border-top: 1px solid ${THEME.border};
-        transition: background 0.15s ease;
-      }
-      .em-row:hover {
-        background: rgba(31, 50, 69, 0.35);
-      }
-      .em-site-link {
+      .dp-search:focus { border-color: ${THEME.teal}; }
+      .dp-seg {
         display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 11px;
+        background: ${THEME.surface};
+        border: 1px solid ${THEME.border};
         border-radius: 8px;
-        font-size: 14px;
-        font-weight: 700;
-        color: #7dd3fc;
-        background: rgba(7, 125, 160, 0.14);
-        border: 1px solid rgba(7, 125, 160, 0.55);
-        text-decoration: none;
-        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+        padding: 2px;
+        gap: 2px;
       }
-      .em-site-link:hover {
-        background: rgba(7, 125, 160, 0.30);
-        border-color: #38bdf8;
-        color: #ffffff;
-        transform: translateX(1px);
-      }
-      .em-kargo-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 4px 10px;
+      .dp-seg-btn {
+        padding: 5px 12px;
         border-radius: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        color: ${THEME.gold};
-        background: rgba(227, 180, 64, 0.10);
-        border: 1px solid rgba(227, 180, 64, 0.45);
+        border: none;
+        background: transparent;
+        color: ${THEME.muted};
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .dp-seg-btn:hover { color: #ffffff; }
+      .dp-seg-btn--active {
+        background: ${THEME.elevated};
+        color: #ffffff;
+        box-shadow: inset 0 0 0 1px ${THEME.border};
+      }
+      .dp-metrics {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 12px;
+        color: ${THEME.muted};
+        flex-wrap: wrap;
+      }
+      .dp-metric strong { color: #ffffff; font-weight: 700; }
+      .dp-metric-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        margin-right: 5px;
+      }
+      .dp-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .dp-plan {
+        background: ${THEME.surface};
+        border: 1px solid ${THEME.border};
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .dp-plan-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .dp-plan-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .dp-plan-title {
+        font-size: 17px;
+        font-weight: 800;
+        color: #ffffff;
         text-decoration: none;
-        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        letter-spacing: -0.01em;
+        border-bottom: 2px solid rgba(7, 125, 160, 0.55);
+        padding-bottom: 1px;
+        transition: color 0.15s ease, border-color 0.15s ease;
       }
-      .em-kargo-btn:hover {
-        background: rgba(227, 180, 64, 0.24);
-        border-color: ${THEME.gold};
-        color: #fef08a;
+      .dp-plan-title:hover {
+        color: #7dd3fc;
+        border-bottom-color: #38bdf8;
       }
-      .em-behind-badge {
+      .dp-plan-badge {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 3px 8px;
-        border-radius: 999px;
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: ${THEME.gold};
-        background: rgba(227, 180, 64, 0.12);
-        border: 1px solid rgba(227, 180, 64, 0.38);
-      }
-      .em-tag-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        align-self: flex-start;
-        padding: 3px 9px;
-        border-radius: 6px;
-        background: ${THEME.bg};
-        border: 1px solid ${THEME.border};
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12px;
-        font-weight: 600;
-        color: ${THEME.text};
-      }
-      .em-tag-chip--behind {
-        border-color: rgba(227, 180, 64, 0.55);
-        color: #fde68a;
-      }
-      .em-pill-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 4px 10px;
-        border-radius: 6px;
         font-size: 11px;
         font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+      }
+      .dp-plan-badge--behind {
+        color: ${THEME.gold};
+        background: rgba(227, 180, 64, 0.12);
+        border: 1px solid rgba(227, 180, 64, 0.4);
+      }
+      .dp-plan-badge--synced {
+        color: ${THEME.ok};
+        background: rgba(16, 185, 129, 0.10);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+      .dp-kargo-link {
+        font-size: 12px;
+        font-weight: 700;
+        color: ${THEME.gold};
         text-decoration: none;
-        cursor: pointer;
+        padding: 5px 11px;
+        border-radius: 7px;
+        border: 1px solid rgba(227, 180, 64, 0.38);
+        background: rgba(227, 180, 64, 0.08);
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .dp-kargo-link:hover {
+        background: rgba(227, 180, 64, 0.20);
+        border-color: ${THEME.gold};
+        color: #fef08a;
+      }
+      .dp-track {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr);
+        align-items: stretch;
+        gap: 0;
+      }
+      @media (max-width: 980px) {
+        .dp-track {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .dp-conn { display: none !important; }
+      }
+      .dp-conn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 2px;
+      }
+      .dp-conn-line {
+        position: relative;
+        width: 100%;
+        height: 0;
+        border-top: 2px solid ${THEME.ok};
+      }
+      .dp-conn-line--pending {
+        border-top: 2px dashed ${THEME.gold};
+      }
+      .dp-conn-arrow {
+        position: absolute;
+        right: -2px;
+        top: -6px;
+        width: 0;
+        height: 0;
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+        border-left: 7px solid ${THEME.ok};
+      }
+      .dp-conn-line--pending .dp-conn-arrow {
+        border-left-color: ${THEME.gold};
+      }
+      .dp-stage {
+        background: #0d1620;
+        border: 1px solid ${THEME.border};
+        border-left: 4px solid ${THEME.ok};
+        border-radius: 10px;
+        padding: 13px 15px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 112px;
+      }
+      .dp-stage-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .dp-stage-name {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .dp-step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 19px;
+        height: 19px;
+        border-radius: 999px;
+        background: ${THEME.elevated};
+        border: 1px solid ${THEME.border};
+        color: ${THEME.muted};
+        font-size: 10px;
+        font-weight: 800;
+      }
+      .dp-stage-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .dp-version-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .dp-version {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 15px;
+        font-weight: 700;
+        color: #f3f4f6;
+        letter-spacing: -0.01em;
+      }
+      .dp-drift {
+        font-size: 10px;
+        font-weight: 700;
+        color: ${THEME.gold};
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .dp-stage-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 9px;
+        border-top: 1px solid rgba(38, 62, 84, 0.55);
+      }
+      .dp-stage-links {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .dp-link {
+        font-size: 12px;
+        font-weight: 600;
+        color: #7dd3fc;
+        text-decoration: underline;
+        text-decoration-color: rgba(125, 211, 252, 0.4);
+        text-underline-offset: 3px;
+        transition: color 0.15s ease, text-decoration-color 0.15s ease;
+      }
+      .dp-link:hover {
+        color: #ffffff;
+        text-decoration-color: #ffffff;
+      }
+      .dp-link--muted {
+        color: #cbd5e1;
+        text-decoration-color: rgba(203, 213, 225, 0.35);
+      }
+      .dp-sync-btn {
+        padding: 4px 10px;
+        border-radius: 6px;
         background: ${THEME.elevated};
         color: ${THEME.text};
         border: 1px solid ${THEME.border};
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
         transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       }
-      .em-pill-btn:hover {
+      .dp-sync-btn:hover {
         background: ${THEME.hover};
-        border-color: #7dd3fc;
+        border-color: ${THEME.teal};
         color: #ffffff;
       }
-      .em-pill-btn--open {
-        color: #7dd3fc;
-        background: rgba(7, 125, 160, 0.15);
-        border-color: rgba(7, 125, 160, 0.55);
-      }
-      .em-pill-btn--open:hover {
-        background: ${THEME.teal};
-        border-color: #38bdf8;
-        color: #ffffff;
-      }
-      .em-pill-btn--prod-sync {
-        border-color: rgba(227, 180, 64, 0.45);
-        color: #fde68a;
-      }
-      .em-pill-btn--prod-sync:hover {
-        border-color: ${THEME.gold};
-        background: rgba(227, 180, 64, 0.18);
-        color: #ffffff;
-      }
-      .em-pill-btn:disabled {
-        opacity: 0.6;
+      .dp-sync-btn:disabled {
+        opacity: 0.55;
         cursor: wait;
       }
+      .dp-refresh-btn {
+        padding: 6px 13px;
+        border-radius: 7px;
+        background: ${THEME.teal};
+        color: #ffffff;
+        border: none;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .dp-refresh-btn:hover { filter: brightness(1.12); }
     `;
 
-    const statCard = (label, value, color, onClick) =>
+    const segBtn = (key, label) =>
       h(
-        "div",
-        {
-          className: "em-stat" + (onClick ? " em-stat--clickable" : ""),
-          onClick,
-          style: { borderTop: `3px solid ${color}` },
-        },
-        h("div", { style: { fontSize: "11px", color: THEME.muted, textTransform: "uppercase", letterSpacing: "0.06em" } }, label),
-        h("div", { style: { fontSize: "26px", fontWeight: 800, color: color, marginTop: "4px", lineHeight: 1.1 } }, String(value))
-      );
-
-    const filterBtn = (key, label) => {
-      const active = filter === key;
-      return h(
         "button",
         {
           onClick: () => setFilter(key),
-          style: {
-            padding: "8px 14px",
-            borderRadius: "8px",
-            background: active ? THEME.teal : THEME.elevated,
-            color: active ? "#ffffff" : THEME.text,
-            border: `1px solid ${active ? "#38bdf8" : THEME.border}`,
-            cursor: "pointer",
-            fontWeight: 700,
-            fontSize: "12px",
-          },
+          className: "dp-seg-btn" + (filter === key ? " dp-seg-btn--active" : ""),
         },
         label
       );
-    };
 
     return h(
       "div",
-      { className: "em-root" },
-      h("style", null, MATRIX_CSS),
+      { className: "dp-page" },
+      h("style", null, CSS),
       // Header
       h(
         "div",
-        { style: { display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: "14px", marginBottom: "22px" } },
+        { className: "dp-header" },
         h(
           "div",
           null,
-          h("h1", { style: { margin: 0, fontSize: "26px", fontWeight: 800, color: "#ffffff", letterSpacing: "-0.01em" } }, "Environments Matrix"),
+          h("h1", { className: "dp-title" }, "Deployment Plan"),
           h(
             "div",
-            { style: { fontSize: "13px", color: THEME.muted, marginTop: "5px", display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px" } },
-            h("span", { className: "em-live-dot" }),
-            `Live across ${allSiteNames.length} sites × QA / UAT / PROD` + (updatedAt ? ` · Updated ${updatedAt}` : "")
+            { className: "dp-subtitle" },
+            h("span", { className: "dp-live" }),
+            `${allSiteNames.length} release pipelines · QA → UAT → PROD` + (updatedAt ? ` · Updated ${updatedAt}` : "")
           )
         ),
         h(
           "div",
-          { style: { display: "flex", gap: "10px", alignItems: "center" } },
+          { className: "dp-header-actions" },
           h(
             "a",
-            {
-              href: KARGO_UI_BASE,
-              target: "_blank",
-              rel: "noreferrer",
-              className: "em-kargo-btn",
-              style: { padding: "8px 14px", fontSize: "12px", borderRadius: "8px" },
-            },
-            "Open Kargo ↗"
+            { href: KARGO_UI_BASE, target: "_blank", rel: "noreferrer", className: "dp-kargo-link" },
+            "Kargo UI ↗"
           ),
-          h(
-            "button",
-            {
-              onClick: load,
-              style: {
-                padding: "8px 15px",
-                borderRadius: "8px",
-                background: THEME.teal,
-                color: "#ffffff",
-                border: "1px solid #38bdf8",
-                cursor: "pointer",
-                fontWeight: 700,
-                fontSize: "12px",
-              },
-            },
-            "Refresh"
-          )
+          h("button", { onClick: load, className: "dp-refresh-btn" }, "Refresh")
         )
       ),
-      // Summary row
+      // Toolbar
       h(
         "div",
-        { className: "em-stat-grid" },
-        statCard("Total Apps", apps.length, THEME.teal, () => setFilter("all")),
-        statCard("Healthy", healthyCount, THEME.ok),
-        statCard("Synced", syncedCount, THEME.gold),
-        statCard("Issues", issueCount, issueCount > 0 ? THEME.err : THEME.border, () => setFilter(issueCount > 0 ? "issues" : "all"))
-      ),
-      // Search & Filter bar
-      h(
-        "div",
-        { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap", marginBottom: "16px" } },
+        { className: "dp-toolbar" },
         h(
           "div",
-          { style: { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" } },
+          { className: "dp-filters" },
           h("input", {
             type: "text",
-            className: "em-search",
-            placeholder: "Filter sites…",
+            className: "dp-search",
+            placeholder: "Search pipelines…",
             value: search,
             onChange: (e) => setSearch(e.target.value),
           }),
-          filterBtn("all", `All (${allSiteNames.length})`),
-          filterBtn("issues", "Issues Only")
+          h(
+            "div",
+            { className: "dp-seg" },
+            segBtn("all", `All (${allSiteNames.length})`),
+            segBtn("behind", `Behind QA (${behindSiteCount})`),
+            segBtn("issues", `Issues (${issueCount})`)
+          )
         ),
         h(
           "div",
-          { style: { fontSize: "12px", color: THEME.muted } },
-          `Showing ${visibleSites.length} of ${allSiteNames.length} sites`
+          { className: "dp-metrics" },
+          h("span", { className: "dp-metric" }, h("span", { className: "dp-metric-dot", style: { background: THEME.ok } }), h("strong", null, `${healthyCount}/${apps.length}`), " healthy"),
+          h("span", { className: "dp-metric" }, h("span", { className: "dp-metric-dot", style: { background: THEME.teal } }), h("strong", null, `${syncedCount}/${apps.length}`), " synced"),
+          behindSiteCount > 0 &&
+            h("span", { className: "dp-metric" }, h("span", { className: "dp-metric-dot", style: { background: THEME.gold } }), h("strong", null, String(behindSiteCount)), " pending promotion")
         )
       ),
       error &&
@@ -506,210 +664,162 @@
           error
         ),
       loading
-        ? h("div", { style: { color: THEME.muted } }, "Loading applications…")
-        : h(
-            "div",
-            { style: { overflowX: "auto", borderRadius: "12px", border: `1px solid ${THEME.border}`, background: THEME.surface, boxShadow: "0 12px 30px rgba(0, 0, 0, 0.32)" } },
-            h(
-              "table",
-              { style: { width: "100%", borderCollapse: "collapse", minWidth: "880px" } },
-              h(
-                "thead",
-                null,
-                h(
-                  "tr",
-                  { style: { borderBottom: `1px solid ${THEME.border}` } },
-                  h(
-                    "th",
-                    {
-                      style: {
-                        textAlign: "left",
-                        padding: "13px 18px",
-                        fontSize: "11px",
-                        fontWeight: 800,
-                        color: THEME.muted,
-                        background: THEME.elevated,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.08em",
-                        width: "220px",
-                      },
-                    },
-                    "Site & Pipeline"
-                  ),
-                  ...ENVS.map((env) =>
-                    h(
-                      "th",
-                      {
-                        key: env,
-                        style: {
-                          textAlign: "left",
-                          padding: "13px 18px",
-                          fontSize: "12px",
-                          fontWeight: 800,
-                          color: ENV_META[env].color,
-                          background: ENV_META[env].bg,
-                          textTransform: "uppercase",
-                          letterSpacing: "0.08em",
-                          borderLeft: `1px solid ${THEME.border}`,
-                        },
-                      },
-                      ENV_META[env].label
-                    )
-                  )
-                )
-              ),
-              h(
-                "tbody",
-                null,
-                visibleSites.length === 0
-                  ? h(
-                      "tr",
-                      null,
-                      h("td", { colSpan: 4, style: { padding: "28px", textAlign: "center", color: THEME.muted } }, "No matching sites.")
-                    )
-                  : visibleSites.map((site) => {
-                      const qaTag = sitesMap[site].qa ? extractTag(sitesMap[site].qa) : "—";
-                      const isBehindQa = (env) => {
-                        if (env === "qa" || !qaTag || qaTag === "—") return false;
-                        const envApp = sitesMap[site][env];
-                        if (!envApp) return false;
-                        const envTag = extractTag(envApp);
-                        return envTag && envTag !== "—" && envTag !== qaTag;
-                      };
-                      const anyBehind = isBehindQa("uat") || isBehindQa("prod");
+        ? h("div", { style: { color: THEME.muted, fontSize: "13px" } }, "Loading deployment pipelines…")
+        : visibleSites.length === 0
+          ? h("div", { style: { color: THEME.muted, fontSize: "13px", padding: "36px", textAlign: "center", background: THEME.surface, border: `1px solid ${THEME.border}`, borderRadius: "12px" } }, "No pipelines match your filter.")
+          : h(
+              "div",
+              { className: "dp-list" },
+              visibleSites.map((site) => {
+                const behindEnvs = getSiteBehindEnvs(site);
+                const allPromoted = behindEnvs.length === 0;
 
-                      return h(
-                        "tr",
-                        { key: site, className: "em-row" },
+                const stageNodes = [];
+                ENVS.forEach((env, idx) => {
+                  const app = sitesMap[site][env];
+                  const prevEnv = idx > 0 ? ENVS[idx - 1] : null;
+                  const prevApp = prevEnv ? sitesMap[site][prevEnv] : null;
+                  const tag = app ? extractTag(app) : "—";
+                  const prevTag = prevApp ? extractTag(prevApp) : "—";
+
+                  if (idx > 0) {
+                    const promoted = prevTag !== "—" && tag !== "—" && prevTag === tag;
+                    stageNodes.push(
+                      h(
+                        "div",
+                        {
+                          key: `${site}-conn-${env}`,
+                          className: "dp-conn",
+                          title: promoted ? `${prevEnv.toUpperCase()} and ${env.toUpperCase()} are on ${tag}` : `${env.toUpperCase()} (${tag}) differs from ${prevEnv.toUpperCase()} (${prevTag})`,
+                        },
                         h(
-                          "td",
-                          { style: { padding: "18px", whiteSpace: "nowrap", verticalAlign: "top" } },
+                          "div",
+                          { className: "dp-conn-line" + (promoted ? "" : " dp-conn-line--pending") },
+                          h("span", { className: "dp-conn-arrow" })
+                        )
+                      )
+                    );
+                  }
+
+                  if (!app) {
+                    stageNodes.push(
+                      h(
+                        "div",
+                        { key: `${site}-${env}`, className: "dp-stage", style: { borderLeftColor: THEME.border, justifyContent: "center", alignItems: "center", color: THEME.muted, fontSize: "12px" } },
+                        `${ENV_META[env].label} not configured`
+                      )
+                    );
+                    return;
+                  }
+
+                  const appName = app.metadata.name;
+                  const health = app?.status?.health?.status || "Unknown";
+                  const sync = app?.status?.sync?.status || "Unknown";
+                  const openUrl = extractUrl(app);
+                  const borderCol = health !== "Healthy" ? statusColor(health) : statusColor(sync);
+                  const isBehind = behindEnvs.includes(env);
+
+                  stageNodes.push(
+                    h(
+                      "div",
+                      { key: `${site}-${env}`, className: "dp-stage", style: { borderLeftColor: borderCol } },
+                      h(
+                        "div",
+                        null,
+                        h(
+                          "div",
+                          { className: "dp-stage-top" },
                           h(
                             "div",
-                            { style: { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "10px" } },
-                            h(
-                              "a",
-                              {
-                                href: `/applications?search=${encodeURIComponent(site)}`,
-                                title: `View ${site} applications in Argo CD`,
-                                className: "em-site-link",
-                              },
-                              site,
-                              h("span", { style: { fontSize: "12px", opacity: 0.85 } }, "→")
-                            ),
-                            h(
-                              "div",
-                              { style: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" } },
-                              h(
-                                "a",
-                                {
-                                  href: kargoProjectUrl(site),
-                                  target: "_blank",
-                                  rel: "noreferrer",
-                                  title: `Open ${site} pipeline in Kargo`,
-                                  className: "em-kargo-btn",
-                                },
-                                "Kargo ↗"
-                              ),
-                              anyBehind &&
-                                h(
-                                  "span",
-                                  {
-                                    title: "UAT or PROD is running a different tag than QA",
-                                    className: "em-behind-badge",
-                                  },
-                                  h("span", { style: { width: "6px", height: "6px", borderRadius: "999px", background: THEME.gold, display: "inline-block" } }),
-                                  "Behind QA"
-                                )
-                            )
+                            { className: "dp-stage-name" },
+                            h("span", { className: "dp-step-num" }, String(idx + 1)),
+                            ENV_META[env].label
+                          ),
+                          h(
+                            "div",
+                            { className: "dp-stage-status", style: { color: borderCol } },
+                            h("span", { style: { width: "7px", height: "7px", borderRadius: "999px", background: borderCol, display: "inline-block" } }),
+                            health === "Healthy" && sync === "Synced" ? "Healthy" : `${health} · ${sync}`
                           )
                         ),
-                        ...ENVS.map((env) => {
-                          const app = sitesMap[site][env];
-                          if (!app) {
-                            return h("td", { key: env, style: { padding: "18px", color: THEME.muted, borderLeft: `1px solid ${THEME.border}` } }, "—");
-                          }
-                          const appName = app.metadata.name;
-                          const health = app?.status?.health?.status || "Unknown";
-                          const sync = app?.status?.sync?.status || "Unknown";
-                          const tag = extractTag(app);
-                          const openUrl = extractUrl(app);
-                          const behind = isBehindQa(env);
-
-                          return h(
-                            "td",
-                            {
-                              key: env,
-                              style: {
-                                padding: "16px 18px",
-                                borderLeft: `1px solid ${THEME.border}`,
-                                verticalAlign: "top",
-                              },
-                            },
+                        h(
+                          "div",
+                          { className: "dp-version-row", style: { marginTop: "10px" } },
+                          h("span", { className: "dp-version" }, tag),
+                          isBehind && h("span", { className: "dp-drift" }, "behind QA")
+                        )
+                      ),
+                      h(
+                        "div",
+                        { className: "dp-stage-foot" },
+                        h(
+                          "div",
+                          { className: "dp-stage-links" },
+                          h(
+                            "a",
+                            { href: `/applications/argocd/${appName}`, className: "dp-link dp-link--muted", title: `Inspect ${appName}` },
+                            "Inspect"
+                          ),
+                          openUrl &&
                             h(
-                              "div",
-                              { style: { display: "flex", flexDirection: "column", gap: "10px" } },
-                              h(
-                                "div",
-                                { style: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" } },
-                                pill(health, statusColor(health)),
-                                pill(sync, statusColor(sync))
-                              ),
-                              h(
-                                "div",
-                                {
-                                  className: "em-tag-chip" + (behind ? " em-tag-chip--behind" : ""),
-                                  title: behind ? `Differs from QA (${qaTag})` : `Image tag: ${tag}`,
-                                },
-                                behind &&
-                                  h("span", {
-                                    style: { width: "7px", height: "7px", borderRadius: "999px", background: THEME.gold, display: "inline-block", flexShrink: 0 },
-                                  }),
-                                tag
-                              ),
-                              h(
-                                "div",
-                                { style: { display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" } },
-                                h(
-                                  "a",
-                                  {
-                                    href: `/applications/argocd/${appName}`,
-                                    className: "em-pill-btn",
-                                    title: `Inspect ${appName} in Argo CD`,
-                                  },
-                                  "Inspect →"
-                                ),
-                                openUrl &&
-                                  h(
-                                    "a",
-                                    {
-                                      href: openUrl,
-                                      target: "_blank",
-                                      rel: "noreferrer",
-                                      className: "em-pill-btn em-pill-btn--open",
-                                      title: `Open ${openUrl}`,
-                                    },
-                                    "Open ↗"
-                                  ),
-                                h(
-                                  "button",
-                                  {
-                                    onClick: () => triggerSync(appName, env),
-                                    disabled: !!syncing[appName],
-                                    className: "em-pill-btn" + (env === "prod" ? " em-pill-btn--prod-sync" : ""),
-                                    title: env === "prod" ? "Manual sync (asks for confirmation)" : `Sync ${appName}`,
-                                  },
-                                  syncing[appName] ? "Syncing…" : "Sync"
-                                )
-                              )
+                              "a",
+                              { href: openUrl, target: "_blank", rel: "noreferrer", className: "dp-link", title: `Open ${openUrl}` },
+                              "Open ↗"
                             )
-                          );
-                        })
-                      );
-                    })
-              )
+                        ),
+                        h(
+                          "button",
+                          {
+                            onClick: () => triggerSync(appName, env),
+                            disabled: !!syncing[appName],
+                            className: "dp-sync-btn",
+                            title: env === "prod" ? "Manual sync (asks for confirmation)" : `Sync ${appName}`,
+                          },
+                          syncing[appName] ? "Syncing…" : "Sync"
+                        )
+                      )
+                    )
+                  );
+                });
+
+                return h(
+                  "section",
+                  { key: site, className: "dp-plan" },
+                  h(
+                    "div",
+                    { className: "dp-plan-head" },
+                    h(
+                      "div",
+                      { className: "dp-plan-title-wrap" },
+                      h(
+                        "a",
+                        {
+                          href: `/applications?search=${encodeURIComponent(site)}`,
+                          className: "dp-plan-title",
+                          title: `Filter Argo CD applications to ${site}`,
+                        },
+                        site
+                      ),
+                      allPromoted
+                        ? h("span", { className: "dp-plan-badge dp-plan-badge--synced" }, "All stages synced")
+                        : h("span", { className: "dp-plan-badge dp-plan-badge--behind" }, `Behind QA · ${behindEnvs.map((e) => e.toUpperCase()).join(", ")}`)
+                    ),
+                    h(
+                      "a",
+                      {
+                        href: kargoProjectUrl(site),
+                        target: "_blank",
+                        rel: "noreferrer",
+                        className: "dp-kargo-link",
+                        title: `Open ${site} promotion pipeline in Kargo`,
+                      },
+                      "Open Kargo Pipeline ↗"
+                    )
+                  ),
+                  h("div", { className: "dp-track" }, ...stageNodes)
+                );
+              })
             )
-          )
     );
   }
 

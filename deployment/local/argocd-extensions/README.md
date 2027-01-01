@@ -4,14 +4,11 @@ This branch adds a **zero-build-step React extension bundle**, the official **Ar
 
 ## What's Included
 
-### 1. Environments Matrix Page (Left Sidebar → `Environments`, `/env-matrix`)
-Auto-discovers all sites × **`QA` / `UAT` / `PROD`** directly from Argo CD's authenticated `/api/v1/applications` API (auto-refreshes every `10s`):
-- **Summary cards:** Total Apps, Healthy, Synced, Issues, and global **`Shared Key`** (`MATCH` / `DRIFT`).
-- **Search & Filter bar:** filter by site name, **`All`**, or **`Issues Only`**.
-- **Site column links:** clicking a site name opens its filtered Argo CD Applications view (`/applications?search=<site>`); the **`Kargo ↗`** link right below deep-links directly to that site's Kargo project pipeline (`http://localhost:8088/project/<site>`).
-- **Behind QA indicator:** a subtle amber dot marks any `UAT` or `PROD` cell running a different image tag than `QA`.
-- **Per-cell status & actions:** `Healthy` / `Synced` pills, running image tag, **Inspect →**, **Open ↗** (`http://<host>:8000/`), and one-click **Sync** button (with confirmation prompt on `PROD`).
-- **Neutral env headers:** `QA` / `UAT` / `PROD` stay neutral so **status colors** stand out.
+### 1. Deployment Plan Page (Left Sidebar → `Environments`, `/env-matrix`)
+Auto-discovers all sites × **`QA` → `UAT` → `PROD`** directly from Argo CD's authenticated `/api/v1/applications` API (auto-refreshes every `10s`):
+- **Pipeline cards:** each site renders as a horizontal 3-stage deployment plan (`1 QA` → `2 UAT` → `3 PROD`) with green solid connectors when promoted and dashed amber connectors when a downstream stage is behind.
+- **Filter bar & inline metrics:** search pipelines, filter by **`All`** / **`Behind QA`** / **`Issues`**, and view live healthy/synced/pending counts.
+- **Clear links:** clicking a site title opens its filtered Argo CD Applications view (`/applications?search=<site>`); **`Open Kargo Pipeline ↗`** deep-links to `http://localhost:8088/project/<site>`; each stage card has underlined **`Inspect`** and **`Open ↗`** links plus a **`Sync`** button (with confirmation prompt on `PROD`).
 
 ### 2. `Secrets Status` Tab (on every `ExternalSecret`)
 Shows the live **Infisical Cloud** sync state without ever exposing secret values:
