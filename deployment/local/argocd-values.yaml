@@ -29,12 +29,27 @@ configs:
     .applications-list__entry {
       background: #131f2b !important;
       border: 1px solid #263e54 !important;
+      border-left: 5px solid #475569 !important;
       border-radius: 10px !important;
       color: #e5e7eb !important;
     }
     .applications-list__entry:hover {
       background: #172736 !important;
       border-color: #077da0 !important;
+    }
+    /* Status-colored left border (priority order: Degraded > OutOfSync > Progressing > Healthy) */
+    .applications-list__entry:has([title*="Healthy"]) {
+      border-left-color: #10b981 !important;
+    }
+    .applications-list__entry:has([title*="Progressing"]) {
+      border-left-color: #077da0 !important;
+    }
+    .applications-list__entry:has([title*="OutOfSync"]) {
+      border-left-color: #e3b440 !important;
+    }
+    .applications-list__entry:has([title*="Degraded"]),
+    .applications-list__entry:has([title*="Missing"]) {
+      border-left-color: #ef4444 !important;
     }
     .argo-button--base {
       background: #077da0 !important;
