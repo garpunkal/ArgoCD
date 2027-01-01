@@ -6,7 +6,7 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** across three envir
 > **Mental model in one line:** **CI builds → Kargo promotes → Argo CD deploys.**
 > - **GitHub Actions (CI):** Builds the Astro site (`site/`) + multi-arch Docker image and pushes to **GHCR** — zero cluster credentials, zero Git commits.
 > - **Kargo (Promotion / Release):** Watches **GHCR** for new images (Freight). Auto-promotes **`qa`**, keeps **`uat`** and **`prod`** manual — promoting updates `values-<env>.yaml` in Git and pokes Argo CD.
-> - **Argo CD (Sync / Deployment):** Watches **Git** (`30s` polling locally; webhooks in prod) and keeps Kubernetes matching the Helm chart + `values-<env>.yaml` continuously — rolling out pods, detecting drift, self-healing, and keeping rollback history (`revisionHistoryLimit: 3`).
+> - **Argo CD (Sync / Deployment):** Watches **Git** (GitHub webhook + `30s` polling fallback) and keeps Kubernetes matching the Helm chart + `values-<env>.yaml` continuously — rolling out pods, detecting drift, self-healing, and keeping rollback history (`revisionHistoryLimit: 3`).
 > - **ESO + Stakater Reloader (Secrets):** Syncs keys from Vault (or **Azure Key Vault** on AKS) and automatically triggers zero-downtime rolling restarts when a key rotates.
 
 ---
@@ -31,7 +31,7 @@ Local AKS-style GitOps platform deploying **`garpunkal.dev`** across three envir
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
 ```
-*(Prints all URLs + your Argo CD password, forwards Argo CD, Kargo, and Traefik, and stops cleanly on `Ctrl+C`.)*
+*(Prints all URLs + your Argo CD password, forwards Argo CD, Kargo, and Traefik, starts `ngrok` to tunnel webhooks, auto-updates both GitHub webhook URLs via `gh`, and stops everything cleanly on `Ctrl+C`.)*
 
 > **Note after restarting Docker Desktop:** Local dev HashiCorp Vault runs **in memory**, so restarting Docker wipes its seeded keys (`ExternalSecret`s show `SecretSyncedError` until re-seeded). Re-run `.\scripts\rotate-secret.ps1 -Env all` and `.\scripts\rotate-shared-key.ps1` to restore them. *(Real **Azure Key Vault** persists permanently.)*
 
@@ -70,19 +70,20 @@ KubernetesSandbox/
 │   │   ├── azurekv-secretstores.yaml  # Drop-in Azure Key Vault ClusterSecretStores (Workload Identity)
 │   │   └── README.md              # Azure deployment walkthrough
 │   ├── kargo/
-│   │   └── kargo-pipeline.yaml    # Kargo Project, ProjectConfig (qa auto-promote), Warehouse, Stages
+│   │   └── kargo-pipeline.yaml    # Kargo Project, ProjectConfig (qa auto-promote + webhook), Warehouse, Stages
 │   └── local/
 │       ├── kind-config.yaml       # 3-node kind cluster config (1 control-plane + 2 workers)
 │       ├── argocd-values.yaml     # Local Argo CD Helm values (timeout.reconciliation: 30s)
 │       ├── ingress-routes.yaml    # Traefik Ingress routes for qa/uat/prod.localhost
 │       ├── shared-api.yaml        # Companion API sharing secret/shared/api (api.localhost)
-│       └── vault.yaml             # Local dev HashiCorp Vault (in-memory stand-in for Azure Key Vault)
+│       ├── vault.yaml             # Local dev HashiCorp Vault (in-memory stand-in for Azure Key Vault)
+│       └── webhook-routes.yaml    # Traefik IngressRoutes for Argo CD & Kargo webhooks (via ngrok)
 ├── docker/
 │   ├── Dockerfile                 # Serves built site via nginx:alpine
 │   ├── entrypoint.sh              # Injects runtime info badge (env, tag, image, node, pod, secrets)
 │   └── message.txt                # Optional banner text shown on the info badge
 ├── scripts/
-│   ├── start-uis.ps1              # Starts all local UI & Traefik port-forwards in one command
+│   ├── start-uis.ps1              # Starts UI port-forwards, ngrok tunnel, and updates GitHub webhook URLs
 │   ├── rotate-secret.ps1          # Rotate qa, uat, prod, or all env secrets in local Vault
 │   └── rotate-shared-key.ps1      # Rotate the single shared key across all 4 apps
 ├── docs/screenshots/              # Argo CD & Kargo UI screenshots
