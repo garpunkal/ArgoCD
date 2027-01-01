@@ -1,7 +1,7 @@
 ﻿# One-command full bootstrap for the local KubernetesSandbox cluster from a fresh clone.
-# Creates the 3-node kind cluster, installs all platform controllers via Helm,
-# configures Vault auto-seeding, webhook routes, and deploys both sites
-# (garpunkal.dev + wall-astro) with Argo CD + Kargo.
+# Initializes submodules (sites + argocd-pipelines-extension), creates the 3-node kind cluster,
+# installs all platform controllers via Helm (including the custom Argo CD Pipelines extension),
+# configures webhook routes, and deploys all 5 sites with Argo CD + Kargo + Infisical Cloud (ESO).
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -15,11 +15,19 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-foreach ($tool in @("kind", "helm", "kubectl")) {
+foreach ($tool in @("git", "kind", "helm", "kubectl")) {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
         Write-Error "$tool CLI is not installed (or not in PATH)."
         exit 1
     }
+}
+
+# 0. Ensure Git submodules (sites/* and argocd-pipelines-extension) are initialized
+Write-Host "Initializing Git submodules..." -ForegroundColor Cyan
+git -C $repoRoot submodule update --init --recursive
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Failed to initialize Git submodules."
+    exit 1
 }
 
 # 1. Create kind cluster (idempotent)
@@ -50,7 +58,16 @@ helm upgrade --install cert-manager jetstack/cert-manager `
     --namespace cert-manager --create-namespace `
     --set crds.enabled=true --wait --timeout 5m
 
-Write-Host "2/7 Installing Argo CD..." -ForegroundColor Cyan
+Write-Host "2/7 Installing Argo CD + custom Pipelines extension..." -ForegroundColor Cyan
+kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
+$extPath = Join-Path $deployRoot "local\argocd-extensions\env-matrix\extension.js"
+if (-not (Test-Path $extPath)) {
+    Write-Error "Extension not found at $extPath (check argocd-pipelines-extension submodule)."
+    exit 1
+}
+kubectl create configmap argocd-env-matrix-extension -n argocd `
+    --from-file="extension.js=$extPath" `
+    --dry-run=client -o yaml | kubectl apply -f -
 helm upgrade --install argocd argo/argo-cd `
     --namespace argocd --create-namespace `
     -f (Join-Path $deployRoot "local\argocd-values.yaml") `

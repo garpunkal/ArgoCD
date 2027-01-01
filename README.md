@@ -24,8 +24,10 @@ flowchart LR
 ## Quick Start
 
 ```powershell
+git clone --recurse-submodules https://github.com/garpunkal/KubernetesSandbox.git
+cd KubernetesSandbox
 Copy-Item .env.local.example .env.local                          # Add Infisical Cloud keys (gitignored)
-powershell -ExecutionPolicy Bypass -File .\scripts\setup-local.ps1  # Fresh clone bootstrap (once)
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-local.ps1  # Fresh clone bootstrap (once; also inits submodules & extension ConfigMap)
 powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1        # Port-forwards, ngrok, secrets & webhooks
 ```
 
