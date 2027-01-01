@@ -505,6 +505,8 @@
     const [updatedAt, setUpdatedAt] = React.useState(null);
     const [search, setSearch] = React.useState("");
     const [filter, setFilter] = React.useState("all"); // all | issues
+    const [promoting, setPromoting] = React.useState({});
+    const [promoLinks, setPromoLinks] = React.useState({});
     const [mode, setMode] = React.useState(getSavedTheme);
 
     React.useEffect(() => {
@@ -539,6 +541,41 @@
       const id = setInterval(load, 10000);
       return () => clearInterval(id);
     }, [load]);
+
+    const triggerPromote = React.useCallback(
+      async (site, fromEnv, toEnv, prevTag) => {
+        const key = `${site}:${toEnv}`;
+        if (toEnv === "prod") {
+          const ok = window.confirm(`Promote ${site} ${prevTag} from ${fromEnv.toUpperCase()} to PROD?`);
+          if (!ok) return;
+        }
+        setPromoting((prev) => Object.assign({}, prev, { [key]: true }));
+        setError(null);
+        try {
+          const res = await fetch("/extensions/kargo-promoter/promote", {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+              "Argocd-Application-Name": `argocd:${site}`,
+            },
+            body: JSON.stringify({ site, fromEnv, toEnv }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `Promote failed (HTTP ${res.status})`);
+          if (data.url) {
+            setPromoLinks((prev) => Object.assign({}, prev, { [key]: data.url }));
+            window.open(data.url, "_blank", "noreferrer");
+          }
+          setTimeout(load, 2500);
+        } catch (err) {
+          setError(`Promote ${site} → ${toEnv.toUpperCase()}: ${err.message}`);
+        } finally {
+          setPromoting((prev) => Object.assign({}, prev, { [key]: false }));
+        }
+      },
+      [load]
+    );
 
     const sitesMap = {};
     let healthyCount = 0;
@@ -1269,19 +1306,37 @@
                               "Open ↗"
                             )
                         ),
-                        idx > 0 && prevTag !== "—" && tag !== "—" && tag !== prevTag &&
-                          h(
-                            "a",
+                        idx > 0 && prevTag !== "—" && tag !== "—" && tag !== prevTag && (() => {
+                          const pKey = `${site}:${env}`;
+                          const isProm = !!promoting[pKey];
+                          const liveUrl = promoLinks[pKey];
+                          if (liveUrl) {
+                            return h(
+                              "a",
+                              {
+                                href: liveUrl,
+                                target: "_blank",
+                                rel: "noreferrer",
+                                className: "dp-kargo-link",
+                                style: { padding: "3px 9px", fontSize: "11px" },
+                                title: "Open live Kargo promotion",
+                              },
+                              "View promo ↗"
+                            );
+                          }
+                          return h(
+                            "button",
                             {
-                              href: kargoStageUrl(site, env),
-                              target: "_blank",
-                              rel: "noreferrer",
+                              type: "button",
+                              disabled: isProm,
+                              onClick: () => triggerPromote(site, prevEnv, env, prevTag),
                               className: "dp-kargo-link",
-                              style: { padding: "3px 9px", fontSize: "11px" },
-                              title: `Promote ${prevEnv.toUpperCase()} (${prevTag}) to ${ENV_META[env].label} in Kargo`,
+                              style: { padding: "3px 9px", fontSize: "11px", cursor: isProm ? "wait" : "pointer", opacity: isProm ? 0.65 : 1 },
+                              title: `Promote ${prevEnv.toUpperCase()} (${prevTag}) to ${ENV_META[env].label} via Kargo`,
                             },
-                            "Promote ↗"
-                          )
+                            isProm ? "Promoting…" : "Promote"
+                          );
+                        })()
                       )
                     )
                   );

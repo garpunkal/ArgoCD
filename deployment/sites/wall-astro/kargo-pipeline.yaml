@@ -74,6 +74,8 @@ kind: Stage
 metadata:
   name: test
   namespace: wall-astro
+  annotations:
+    kargo.akuity.io/color: blue
 spec:
   requestedFreight:
     - origin:

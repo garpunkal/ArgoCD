@@ -103,6 +103,7 @@ helm upgrade --install traefik traefik/traefik `
 Write-Host "Deploying cert-manager ClusterIssuer & webhook routes..." -ForegroundColor Cyan
 kubectl apply -f (Join-Path $deployRoot "local\cluster-issuer.yaml")
 kubectl apply -f (Join-Path $deployRoot "local\webhook-routes.yaml")
+kubectl apply -f (Join-Path $deployRoot "local\kargo-promoter.yaml")
 
 # 5. Apply Argo CD ApplicationSets & Kargo pipelines for all sites
 kubectl apply -f (Join-Path $deployRoot "common\kargo\promote-site.yaml")
