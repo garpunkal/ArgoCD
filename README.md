@@ -33,6 +33,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
 ```
 *(Prints all URLs + your Argo CD password, forwards Argo CD, Kargo, and Traefik, and stops cleanly on `Ctrl+C`.)*
 
+> **Note after restarting Docker Desktop:** Local dev HashiCorp Vault runs **in memory**, so restarting Docker wipes its seeded keys (`ExternalSecret`s show `SecretSyncedError` until re-seeded). Re-run `.\scripts\rotate-secret.ps1 -Env all` and `.\scripts\rotate-shared-key.ps1` to restore them. *(Real **Azure Key Vault** persists permanently.)*
+
 ---
 
 ## Screenshots
@@ -53,6 +55,14 @@ KubernetesSandbox/
 │   └── build-and-deploy.yml       # Pure CI: builds site/ + multi-arch Docker image -> GHCR
 ├── argocd/
 │   └── applicationset.yaml        # Generates garpunkal-qa, garpunkal-uat, garpunkal-prod
+├── kargo/
+│   └── kargo-pipeline.yaml        # Kargo Project, ProjectConfig (qa auto-promote), Warehouse, Stages
+├── local/
+│   ├── kind-config.yaml           # 3-node kind cluster config (1 control-plane + 2 workers)
+│   ├── argocd-values.yaml         # Local Argo CD Helm values (timeout.reconciliation: 30s)
+│   ├── ingress-routes.yaml        # Traefik Ingress routes for qa/uat/prod.localhost
+│   ├── shared-api.yaml            # Companion API sharing secret/shared/api (api.localhost)
+│   └── vault.yaml                 # Local dev HashiCorp Vault (in-memory stand-in for Azure Key Vault)
 ├── docker/
 │   ├── Dockerfile                 # Serves built site via nginx:alpine
 │   ├── entrypoint.sh              # Injects runtime info badge (env, tag, image, node, pod, secrets)

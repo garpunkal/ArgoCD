@@ -1,0 +1,10 @@
+# Helm values for Argo CD in the local kind sandbox.
+global:
+  domain: localhost:8080
+
+configs:
+  cm:
+    # Fast polling for local demo (typically 180s + GitHub/ADO webhooks in prod)
+    timeout.reconciliation: "30s"
+  params:
+    server.insecure: false
