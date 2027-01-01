@@ -22,4 +22,4 @@ jobs:
       context: .
       dockerfile: ./docker/wall-astro/Dockerfile
       tag_prefix: wall-
-      trivy_exit_code: "0"
+      trivy_exit_code: "1"

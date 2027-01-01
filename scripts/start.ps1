@@ -89,10 +89,10 @@ if (-not (Test-PortInUse 8088)) {
 } else {
     Write-Host "  (port 8088 already listening, skipping Kargo port-forward)" -ForegroundColor DarkGray
 }
-if (-not (Test-PortInUse 8000) -and -not (Test-PortInUse 9000)) {
-    $procs += Start-Process -PassThru -NoNewWindow kubectl -ArgumentList "port-forward", "svc/traefik", "-n", "traefik", "8000:80", "9000:8080"
+if (-not (Test-PortInUse 8000) -and -not (Test-PortInUse 8443) -and -not (Test-PortInUse 9000)) {
+    $procs += Start-Process -PassThru -NoNewWindow kubectl -ArgumentList "port-forward", "svc/traefik", "-n", "traefik", "8000:80", "8443:443", "9000:8080"
 } else {
-    Write-Host "  (port 8000/9000 already listening, skipping Traefik port-forward)" -ForegroundColor DarkGray
+    Write-Host "  (port 8000/8443/9000 already listening, skipping Traefik port-forward)" -ForegroundColor DarkGray
 }
 
 if (Get-Command ngrok -ErrorAction SilentlyContinue) {

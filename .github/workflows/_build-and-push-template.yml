@@ -28,7 +28,7 @@ on:
       trivy_exit_code:
         description: Trivy exit code ("0" warn only, "1" fail CI on CRITICAL/HIGH CVEs)
         required: false
-        default: "0"
+        default: "1"
         type: string
 
 permissions:

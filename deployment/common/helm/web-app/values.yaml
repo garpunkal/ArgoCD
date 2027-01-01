@@ -27,6 +27,12 @@ ingress:
   enabled: true
   className: traefik
   host: local.localhost
+  tls:
+    enabled: true
+    clusterIssuer: local-ca-issuer
+
+networkPolicy:
+  enabled: true
 
 probes:
   path: /

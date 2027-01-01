@@ -1,0 +1,59 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $selectorApp := default .Release.Name .Values.selectorApp -}}
+# Default-deny ingress/egress for app pods; explicitly allows:
+#   Ingress: Traefik, same namespace, and Kargo smoke-test namespaces (garpunkal-web, wall-astro)
+#   Egress:  CoreDNS (53), HTTPS (443) for external APIs, and nothing else
+# Note: Default kind CNI (kindnet) accepts this without enforcing; AKS with Azure CNI/Calico/Cilium enforces strictly.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app: {{ $selectorApp }}
+    env: {{ .Values.envName }}
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ $selectorApp }}
+      {{- if .Values.selectorIncludeEnv }}
+      env: {{ .Values.envName }}
+      {{- end }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: garpunkal-web
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: wall-astro
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.container.port }}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+{{- end }}

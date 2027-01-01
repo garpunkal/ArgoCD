@@ -22,4 +22,4 @@ jobs:
       context: ./docker/garpunkal
       dockerfile: ./docker/garpunkal/Dockerfile
       build_static_dir: sites/garpunkal
-      trivy_exit_code: "0"
+      trivy_exit_code: "1"
