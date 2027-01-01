@@ -1158,7 +1158,7 @@
         h(
           "div",
           null,
-          h("h1", { className: "dp-title" }, "Environments"),
+          h("h1", { className: "dp-title" }, "Pipelines"),
           h(
             "div",
             { className: "dp-subtitle" },
@@ -1420,7 +1420,7 @@
 
   window.extensionsAPI.registerSystemLevelExtension(
     EnvMatrixPage,
-    "Environments",
+    "Pipelines",
     "/env-matrix",
     "fa-th-large"
   );
@@ -1541,7 +1541,7 @@
     const envEl = links.find((el) => {
       const href = el.getAttribute("href") || "";
       const text = (el.textContent || "").trim().toLowerCase();
-      return href.includes("env-matrix") || text === "environments";
+      return href.includes("env-matrix") || text === "pipelines" || text === "environments";
     });
     const appsEl = links.find((el) => {
       const href = el.getAttribute("href") || "";

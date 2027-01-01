@@ -4,7 +4,7 @@ This branch adds a **zero-build-step React extension bundle**, the official **Ar
 
 ## What's Included
 
-### 1. Environments Page (Left Sidebar → `Environments`, `/env-matrix`)
+### 1. Pipelines Page (Left Sidebar → `Pipelines`, `/env-matrix`)
 Auto-discovers all sites × **`QA` → `UAT` → `PROD`** directly from Argo CD's authenticated `/api/v1/applications` API (auto-refreshes every `10s`):
 - **Pipeline cards:** each site renders as a horizontal 3-stage deployment plan (`1 QA` → `2 UAT` → `3 PROD`) with green solid connectors when promoted and dashed amber connectors when a downstream stage is behind.
 - **Filter bar & inline metrics:** search pipelines, filter by **`All`** / **`Issues`**, and view live healthy/synced counts.
