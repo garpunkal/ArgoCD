@@ -863,7 +863,14 @@
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 12px;
         font-weight: 700;
-        color: var(--dp-link);
+        color: var(--dp-link) !important;
+        text-decoration: none;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .dp-ver-pill:hover {
+        border-color: var(--dp-accent);
+        background: var(--dp-hover);
+        text-decoration: underline;
       }
       .dp-stage-foot {
         display: flex;
@@ -1253,7 +1260,19 @@
                         h(
                           "div",
                           { className: "dp-version-row" },
-                          h("span", { className: "dp-ver-pill" }, tag),
+                          tag && tag !== "—"
+                            ? h(
+                                "a",
+                                {
+                                  href: `${REPO_URL}/releases/tag/${encodeURIComponent(tag)}`,
+                                  target: "_blank",
+                                  rel: "noreferrer",
+                                  className: "dp-ver-pill",
+                                  title: `Open Git tag ${tag} on GitHub`,
+                                },
+                                tag
+                              )
+                            : h("span", { className: "dp-ver-pill" }, tag),
                           idx > 0 && tag !== headTag && headNum !== null && parseBuildNum(tag) !== null && headNum > parseBuildNum(tag) &&
                             h(
                               "span",
