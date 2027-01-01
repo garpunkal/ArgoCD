@@ -1,23 +1,37 @@
-// Argo CD System-Level UI Extension: Environments Matrix
-// Shows all sites x (QA / UAT / PROD) with live sync, health, image tag, and clickable :8000 links.
+// Argo CD UI Extension: Environments Matrix + Secrets Status Tab
+// Themed with the garpunkal.dev/colours palette.
 // Zero build step — uses Argo CD's bundled window.React and authenticated /api/v1/applications.
 ((window) => {
   const React = window.React;
   const h = React.createElement;
 
+  const THEME = {
+    bg: "#0a1017",
+    surface: "#131f2b",
+    elevated: "#172736",
+    hover: "#1f3245",
+    border: "#263e54",
+    teal: "#077da0",
+    gold: "#e3b440",
+    text: "#e5e7eb",
+    muted: "#9ca3af",
+    ok: "#10b981",
+    err: "#ef4444",
+  };
+
   const ENVS = ["qa", "uat", "prod"];
   const ENV_META = {
-    qa: { label: "QA", color: "#f59e0b", bg: "rgba(245, 158, 11, 0.12)" },
-    uat: { label: "UAT", color: "#38bdf8", bg: "rgba(56, 189, 248, 0.12)" },
-    prod: { label: "PROD", color: "#10b981", bg: "rgba(16, 185, 129, 0.12)" },
+    qa: { label: "QA", color: THEME.gold, bg: "rgba(227, 180, 64, 0.12)" },
+    uat: { label: "UAT", color: THEME.teal, bg: "rgba(7, 125, 160, 0.16)" },
+    prod: { label: "PROD", color: THEME.ok, bg: "rgba(16, 185, 129, 0.12)" },
   };
 
   function statusColor(status) {
-    if (status === "Healthy" || status === "Synced") return "#10b981";
-    if (status === "Progressing") return "#38bdf8";
-    if (status === "OutOfSync" || status === "Suspended") return "#f59e0b";
-    if (status === "Degraded" || status === "Missing") return "#ef4444";
-    return "#64748b";
+    if (status === "Healthy" || status === "Synced") return THEME.ok;
+    if (status === "Progressing") return THEME.teal;
+    if (status === "OutOfSync" || status === "Suspended") return THEME.gold;
+    if (status === "Degraded" || status === "Missing") return THEME.err;
+    return THEME.muted;
   }
 
   function extractTag(app) {
@@ -31,12 +45,11 @@
   function extractUrl(app) {
     const urls = app?.status?.summary?.externalURLs || [];
     if (urls.length === 0) return null;
-    const u = urls[0];
     try {
-      const parsed = new URL(u);
+      const parsed = new URL(urls[0]);
       return `http://${parsed.hostname}:8000/`;
     } catch {
-      return u;
+      return urls[0];
     }
   }
 
@@ -52,7 +65,7 @@
           fontWeight: 700,
           color: color,
           border: `1px solid ${color}`,
-          background: "rgba(15, 23, 42, 0.45)",
+          background: "rgba(10, 16, 23, 0.65)",
           whiteSpace: "nowrap",
         },
       },
@@ -87,7 +100,6 @@
       return () => clearInterval(id);
     }, [load]);
 
-    // Group apps by label `app` -> env (`qa`, `uat`, `prod`)
     const sitesMap = {};
     let healthyCount = 0;
     let syncedCount = 0;
@@ -113,14 +125,15 @@
         "div",
         {
           style: {
-            background: "#0f172a",
-            border: `1px solid ${color}`,
+            background: THEME.surface,
+            border: `1px solid ${THEME.border}`,
+            borderTop: `3px solid ${color}`,
             borderRadius: "10px",
             padding: "12px 18px",
-            minWidth: "140px",
+            minWidth: "145px",
           },
         },
-        h("div", { style: { fontSize: "11px", color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em" } }, label),
+        h("div", { style: { fontSize: "11px", color: THEME.muted, textTransform: "uppercase", letterSpacing: "0.06em" } }, label),
         h("div", { style: { fontSize: "24px", fontWeight: 800, color: color, marginTop: "2px" } }, String(value))
       );
 
@@ -130,22 +143,21 @@
         style: {
           padding: "28px 32px",
           fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif",
-          background: "#020617",
-          color: "#f8fafc",
+          background: THEME.bg,
+          color: THEME.text,
           minHeight: "100vh",
         },
       },
-      // Header
       h(
         "div",
         { style: { display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px", marginBottom: "24px" } },
         h(
           "div",
           null,
-          h("h1", { style: { margin: 0, fontSize: "24px", fontWeight: 800, color: "#f8fafc" } }, "Environments Matrix"),
+          h("h1", { style: { margin: 0, fontSize: "24px", fontWeight: 800, color: "#ffffff" } }, "Environments Matrix"),
           h(
             "div",
-            { style: { fontSize: "13px", color: "#94a3b8", marginTop: "4px" } },
+            { style: { fontSize: "13px", color: THEME.muted, marginTop: "4px" } },
             `Live view across ${siteNames.length} sites × QA / UAT / PROD` + (updatedAt ? ` · Updated ${updatedAt}` : "")
           )
         ),
@@ -161,9 +173,9 @@
               style: {
                 padding: "8px 14px",
                 borderRadius: "8px",
-                background: "#1e293b",
-                color: "#38bdf8",
-                border: "1px solid #334155",
+                background: THEME.elevated,
+                color: THEME.gold,
+                border: `1px solid ${THEME.border}`,
                 textDecoration: "none",
                 fontWeight: 600,
                 fontSize: "13px",
@@ -178,7 +190,7 @@
               style: {
                 padding: "8px 14px",
                 borderRadius: "8px",
-                background: "#0284c7",
+                background: THEME.teal,
                 color: "#ffffff",
                 border: "none",
                 cursor: "pointer",
@@ -190,26 +202,25 @@
           )
         )
       ),
-      // Summary row
       h(
         "div",
         { style: { display: "flex", gap: "12px", flexWrap: "wrap", marginBottom: "24px" } },
-        statCard("Total Apps", apps.length, "#38bdf8"),
-        statCard("Healthy", healthyCount, "#10b981"),
-        statCard("Synced", syncedCount, "#a78bfa"),
-        statCard("Issues / Roll", issueCount, issueCount > 0 ? "#f59e0b" : "#475569")
+        statCard("Total Apps", apps.length, THEME.teal),
+        statCard("Healthy", healthyCount, THEME.ok),
+        statCard("Synced", syncedCount, THEME.gold),
+        statCard("Issues / Roll", issueCount, issueCount > 0 ? THEME.err : THEME.border)
       ),
       error &&
         h(
           "div",
-          { style: { padding: "12px 16px", background: "#450a0a", border: "1px solid #ef4444", borderRadius: "8px", color: "#fecaca", marginBottom: "16px" } },
+          { style: { padding: "12px 16px", background: "#450a0a", border: `1px solid ${THEME.err}`, borderRadius: "8px", color: "#fecaca", marginBottom: "16px" } },
           `Failed to load applications: ${error}`
         ),
       loading
-        ? h("div", { style: { color: "#94a3b8" } }, "Loading applications…")
+        ? h("div", { style: { color: THEME.muted } }, "Loading applications…")
         : h(
             "div",
-            { style: { overflowX: "auto", borderRadius: "12px", border: "1px solid #1e293b", background: "#0f172a" } },
+            { style: { overflowX: "auto", borderRadius: "12px", border: `1px solid ${THEME.border}`, background: THEME.surface } },
             h(
               "table",
               { style: { width: "100%", borderCollapse: "collapse", minWidth: "780px" } },
@@ -218,8 +229,8 @@
                 null,
                 h(
                   "tr",
-                  { style: { borderBottom: "1px solid #1e293b" } },
-                  h("th", { style: { textAlign: "left", padding: "14px 18px", fontSize: "12px", color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em" } }, "Site"),
+                  { style: { borderBottom: `1px solid ${THEME.border}` } },
+                  h("th", { style: { textAlign: "left", padding: "14px 18px", fontSize: "12px", color: THEME.muted, textTransform: "uppercase", letterSpacing: "0.06em" } }, "Site"),
                   ...ENVS.map((env) =>
                     h(
                       "th",
@@ -234,7 +245,7 @@
                           background: ENV_META[env].bg,
                           textTransform: "uppercase",
                           letterSpacing: "0.08em",
-                          borderLeft: "1px solid #1e293b",
+                          borderLeft: `1px solid ${THEME.border}`,
                         },
                       },
                       ENV_META[env].label
@@ -248,16 +259,16 @@
                 ...siteNames.map((site) =>
                   h(
                     "tr",
-                    { key: site, style: { borderTop: "1px solid #1e293b" } },
+                    { key: site, style: { borderTop: `1px solid ${THEME.border}` } },
                     h(
                       "td",
-                      { style: { padding: "16px 18px", fontWeight: 700, fontSize: "15px", color: "#f8fafc", whiteSpace: "nowrap" } },
+                      { style: { padding: "16px 18px", fontWeight: 700, fontSize: "15px", color: "#ffffff", whiteSpace: "nowrap" } },
                       site
                     ),
                     ...ENVS.map((env) => {
                       const app = sitesMap[site][env];
                       if (!app) {
-                        return h("td", { key: env, style: { padding: "16px 18px", color: "#475569", borderLeft: "1px solid #1e293b" } }, "—");
+                        return h("td", { key: env, style: { padding: "16px 18px", color: THEME.muted, borderLeft: `1px solid ${THEME.border}` } }, "—");
                       }
                       const health = app?.status?.health?.status || "Unknown";
                       const sync = app?.status?.sync?.status || "Unknown";
@@ -265,7 +276,7 @@
                       const openUrl = extractUrl(app);
                       return h(
                         "td",
-                        { key: env, style: { padding: "14px 18px", borderLeft: "1px solid #1e293b", verticalAlign: "top" } },
+                        { key: env, style: { padding: "14px 18px", borderLeft: `1px solid ${THEME.border}`, verticalAlign: "top" } },
                         h(
                           "div",
                           { style: { display: "flex", flexDirection: "column", gap: "8px" } },
@@ -277,7 +288,7 @@
                           ),
                           h(
                             "div",
-                            { style: { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "12px", color: "#e2e8f0" } },
+                            { style: { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "12px", color: THEME.text } },
                             tag
                           ),
                           h(
@@ -287,7 +298,7 @@
                               "a",
                               {
                                 href: `/applications/argocd/${app.metadata.name}`,
-                                style: { color: "#94a3b8", textDecoration: "none", fontWeight: 600 },
+                                style: { color: THEME.muted, textDecoration: "none", fontWeight: 600 },
                               },
                               "Inspect →"
                             ),
@@ -321,32 +332,32 @@
     "fa-th-large"
   );
 
-  // #4: Resource-level "Secrets Status" tab on every ExternalSecret (never shows secret values)
+  // Resource-level "Secrets Status" tab on every ExternalSecret (never shows secret values)
   function SecretsStatusTab(props) {
     const res = props.resource || {};
     const spec = res.spec || {};
     const status = res.status || {};
     const cond = (status.conditions || []).find((c) => c.type === "Ready") || {};
     const isSynced = cond.reason === "SecretSynced" && cond.status === "True";
-    const color = isSynced ? "#10b981" : "#ef4444";
+    const color = isSynced ? THEME.ok : THEME.err;
     const data = spec.data || [];
     const lastSync = status.refreshTime ? new Date(status.refreshTime).toLocaleString() : "—";
 
     const row = (label, value, valColor) =>
       h(
         "div",
-        { style: { display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #1e293b", gap: "16px" } },
-        h("span", { style: { color: "#94a3b8", fontSize: "13px" } }, label),
-        h("span", { style: { color: valColor || "#f8fafc", fontWeight: 600, fontSize: "13px", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" } }, String(value))
+        { style: { display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: `1px solid ${THEME.border}`, gap: "16px" } },
+        h("span", { style: { color: THEME.muted, fontSize: "13px" } }, label),
+        h("span", { style: { color: valColor || THEME.text, fontWeight: 600, fontSize: "13px", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" } }, String(value))
       );
 
     return h(
       "div",
-      { style: { padding: "24px", background: "#0f172a", borderRadius: "12px", border: `1px solid ${color}`, color: "#f8fafc", maxWidth: "720px" } },
+      { style: { padding: "24px", background: THEME.surface, borderRadius: "12px", border: `1px solid ${THEME.border}`, borderTop: `3px solid ${color}`, color: THEME.text, maxWidth: "720px" } },
       h(
         "div",
         { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" } },
-        h("h2", { style: { margin: 0, fontSize: "18px", fontWeight: 800 } }, "Infisical Cloud Secrets Status"),
+        h("h2", { style: { margin: 0, fontSize: "18px", fontWeight: 800, color: "#ffffff" } }, "Infisical Cloud Secrets Status"),
         pill(cond.reason || "Unknown", color)
       ),
       row("SecretStore", `${spec.secretStoreRef?.name || "—"} (${spec.secretStoreRef?.kind || "SecretStore"})`),
@@ -357,11 +368,11 @@
       h(
         "div",
         { style: { marginTop: "18px" } },
-        h("div", { style: { fontSize: "12px", color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "8px" } }, `Synced Keys (${data.length}) — values hidden`),
+        h("div", { style: { fontSize: "12px", color: THEME.muted, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "8px" } }, `Synced Keys (${data.length}) — values hidden`),
         h(
           "div",
           { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
-          ...data.map((d) => pill(d.secretKey || "—", "#38bdf8"))
+          ...data.map((d) => pill(d.secretKey || "—", THEME.teal))
         )
       )
     );
