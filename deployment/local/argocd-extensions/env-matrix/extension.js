@@ -1041,6 +1041,13 @@
         align-items: center;
         gap: 5px;
       }
+      .dp-version-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
       .dp-ver-pill {
         display: inline-flex;
         align-items: center;
