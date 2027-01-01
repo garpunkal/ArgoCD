@@ -278,11 +278,37 @@
       html[data-dp-theme] .select__search,
       html[data-dp-theme] .top-bar__action-search,
       html[data-dp-theme] .applications-list__search-bar,
+      html[data-dp-theme] .applications-list__search-container,
+      html[data-dp-theme] .top-bar div:has(> input[placeholder*="Search"]),
+      html[data-dp-theme] .top-bar [class*="search"],
       html[data-dp-theme] .top-bar__action kbd,
       html[data-dp-theme] kbd {
         background: var(--gp-surface-2) !important;
         border-color: var(--gp-border) !important;
         color: var(--gp-heading) !important;
+      }
+      /* Modals / confirmation dialogs (Close Panel, Delete, etc.) */
+      html[data-dp-theme] .popup-container,
+      html[data-dp-theme] .popup-container__header,
+      html[data-dp-theme] .popup-container__body,
+      html[data-dp-theme] .popup-container__footer,
+      html[data-dp-theme] .argo-popup,
+      html[data-dp-theme] .argo-popup__header,
+      html[data-dp-theme] .argo-popup__body,
+      html[data-dp-theme] .argo-popup__footer {
+        background: var(--gp-surface) !important;
+        border-color: var(--gp-border) !important;
+        color: var(--gp-text) !important;
+      }
+      html[data-dp-theme] .popup-container__header,
+      html[data-dp-theme] .popup-container__header *,
+      html[data-dp-theme] .argo-popup__header,
+      html[data-dp-theme] .argo-popup__header * {
+        color: var(--gp-heading) !important;
+      }
+      html[data-dp-theme] .popup-container__body,
+      html[data-dp-theme] .argo-popup__body {
+        color: var(--gp-text) !important;
       }
       html[data-dp-theme] .autocomplete__icon,
       html[data-dp-theme] .autocomplete__shortcut,
