@@ -1,5 +1,5 @@
 envName: qa
-envColor: "#f59e0b"
+envColor: "#10b981"
 replicaCount: 2
 
 image:

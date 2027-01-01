@@ -1,5 +1,5 @@
 envName: uat
-envColor: "#3b82f6"
+envColor: "#9333ea"
 replicaCount: 2
 
 image:

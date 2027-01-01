@@ -1,5 +1,5 @@
 envName: test
-envColor: "#38bdf8"
+envColor: "#3b82f6"
 replicaCount: 2
 
 image:

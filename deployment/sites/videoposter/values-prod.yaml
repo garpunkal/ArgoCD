@@ -1,5 +1,5 @@
 envName: prod
-envColor: "#10b981"
+envColor: "#f43f5e"
 replicaCount: 2
 
 image:
