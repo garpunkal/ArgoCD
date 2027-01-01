@@ -1,4 +1,4 @@
-name: Build wall-astro (Submodule CI -> GHCR -> Kargo)
+name: wall-astro (CI -> GHCR -> Kargo)
 
 on:
   push:

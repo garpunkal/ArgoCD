@@ -1,4 +1,4 @@
-name: Build & Deploy to QA (Site CI -> GHCR -> Argo CD)
+name: garpunkal.dev (CI -> GHCR -> Kargo)
 
 on:
   push:
