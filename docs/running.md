@@ -41,14 +41,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1 -Value 
 
 ## After Restarting Docker Desktop
 
-Local dev HashiCorp Vault runs **in memory**, so restarting Docker wipes its seeded keys (`ExternalSecret`s show `SecretSyncedError` until re-seeded). Re-run:
+Local dev HashiCorp Vault includes a `postStart` auto-seeder in [local/vault.yaml](../local/vault.yaml), so it **automatically restores** default keys (`qa`, `uat`, `prod`, and `shared/api`) after every restart — no manual re-seeding needed!
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\rotate-secret.ps1 -Env all
-powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1
-```
-
-*(Real **Azure Key Vault** persists permanently.)*
+*(If you rotated keys before restarting, they reset back to their `-v1` defaults. Real **Azure Key Vault** persists rotated values permanently.)*
 
 ## Fetching the Initial Argo CD Password
 
