@@ -159,9 +159,19 @@
       }
       html[data-dp-theme] .top-bar__title,
       html[data-dp-theme] .top-bar__breadcrumbs-last-item,
-      html[data-dp-theme] .top-bar a,
-      html[data-dp-theme] .top-bar button {
+      html[data-dp-theme] .top-bar a:not(.argo-button--base),
+      html[data-dp-theme] .top-bar button:not(.argo-button--base):not(.argo-button--base-o) {
         color: var(--gp-heading) !important;
+      }
+      html[data-dp-theme] .top-bar .argo-button--base,
+      html[data-dp-theme] .top-bar .argo-button--base *,
+      html[data-dp-theme] .top-bar a.argo-button--base {
+        color: #ffffff !important;
+      }
+      html[data-dp-theme] .top-bar .argo-button--base-o {
+        color: var(--gp-heading) !important;
+        border-color: var(--gp-border) !important;
+        background: var(--gp-surface-2) !important;
       }
       html[data-dp-theme] .top-bar__breadcrumbs a {
         color: var(--gp-muted) !important;
@@ -237,10 +247,27 @@
       html[data-dp-theme] .search-bar,
       html[data-dp-theme] .applications-list__search,
       html[data-dp-theme] .applications-list__search input,
-      html[data-dp-theme] .applications-list__search-wrapper {
+      html[data-dp-theme] .applications-list__search-wrapper,
+      html[data-dp-theme] .autocomplete,
+      html[data-dp-theme] .autocomplete__input,
+      html[data-dp-theme] .autocomplete__icon,
+      html[data-dp-theme] .autocomplete__shortcut,
+      html[data-dp-theme] .search-bar__icon,
+      html[data-dp-theme] .select__search,
+      html[data-dp-theme] .top-bar__action-search,
+      html[data-dp-theme] .applications-list__search-bar,
+      html[data-dp-theme] .top-bar__action kbd,
+      html[data-dp-theme] kbd {
         background: var(--gp-surface-2) !important;
         border-color: var(--gp-border) !important;
         color: var(--gp-heading) !important;
+      }
+      html[data-dp-theme] .autocomplete__icon,
+      html[data-dp-theme] .autocomplete__shortcut,
+      html[data-dp-theme] .applications-list__search .fa-search,
+      html[data-dp-theme] .top-bar .fa-search,
+      html[data-dp-theme] kbd {
+        color: var(--gp-muted) !important;
       }
       html[data-dp-theme] input:not(.dp-search)::placeholder,
       html[data-dp-theme] .applications-list__search input::placeholder {
