@@ -35,11 +35,9 @@
 
   function getSavedTheme() {
     try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "light" || saved === "dark" || saved === "blue") return saved;
-      return "blue";
+      return window.localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
     } catch {
-      return "blue";
+      return "dark";
     }
   }
 
@@ -71,10 +69,10 @@
   }
 
   function applyGlobalTheme(next) {
-    const mode = next === "light" || next === "dark" || next === "blue" ? next : "blue";
+    const mode = next === "light" ? "light" : "dark";
     document.documentElement.setAttribute("data-dp-theme", mode);
     try { window.localStorage.setItem(THEME_STORAGE_KEY, mode); } catch {}
-    syncArgoNativeTheme(mode === "light" ? "light" : "dark");
+    syncArgoNativeTheme(mode);
     window.dispatchEvent(new CustomEvent("dp-theme-change", { detail: mode }));
     updateSidebarSwitcherActive(mode);
   }
@@ -87,107 +85,6 @@
       (document.head || document.documentElement).appendChild(style);
     }
     style.textContent = `
-      /* Only apply custom Argo CD-wide overrides for the custom "Blue" theme.
-         "Light" and "Dark" use Argo CD's 100% native built-in themes! */
-      html[data-dp-theme="blue"] {
-        --gp-bg: #0a1017;
-        --gp-surface: #131f2b;
-        --gp-surface-2: #0d1620;
-        --gp-elevated: #172736;
-        --gp-hover: #1f3245;
-        --gp-border: #263e54;
-        --gp-text: #e5e7eb;
-        --gp-heading: #ffffff;
-        --gp-muted: #9ca3af;
-        --gp-accent: #077da0;
-        --gp-accent-hover: #0990b8;
-        --gp-gold: #e3b440;
-        --gp-card-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-        color-scheme: dark;
-      }
-
-      html[data-dp-theme="blue"] body,
-      html[data-dp-theme="blue"] .page,
-      html[data-dp-theme="blue"] .page__content-wrapper,
-      html[data-dp-theme="blue"] .applications-list,
-      html[data-dp-theme="blue"] .settings-overview,
-      html[data-dp-theme="blue"] .application-resource-tree,
-      html[data-dp-theme="blue"] .application-details__tree,
-      html[data-dp-theme="blue"] .application-details__wrapper {
-        background: var(--gp-bg) !important;
-        color: var(--gp-text) !important;
-      }
-      html[data-dp-theme="blue"] .sidebar {
-        background: var(--gp-surface) !important;
-        border-right: 1px solid var(--gp-border) !important;
-        scrollbar-color: var(--gp-border) transparent;
-        scrollbar-width: thin;
-      }
-      html[data-dp-theme="blue"] .sidebar__nav-item {
-        color: var(--gp-muted) !important;
-        border-radius: 8px !important;
-      }
-      html[data-dp-theme="blue"] .sidebar__nav-item--active,
-      html[data-dp-theme="blue"] .sidebar__nav-item:hover {
-        background: var(--gp-elevated) !important;
-        color: var(--gp-gold) !important;
-      }
-      html[data-dp-theme="blue"] .top-bar,
-      html[data-dp-theme="blue"] .page__top-bar,
-      html[data-dp-theme="blue"] .application-details__top-bar,
-      html[data-dp-theme="blue"] .applications-list__top-bar,
-      html[data-dp-theme="blue"] .argo-header {
-        background: var(--gp-surface) !important;
-        border-bottom: 1px solid var(--gp-border) !important;
-        color: var(--gp-text) !important;
-        box-shadow: none !important;
-      }
-      html[data-dp-theme="blue"] .applications-list__entry {
-        background: var(--gp-surface) !important;
-        border-top: 1px solid var(--gp-border) !important;
-        border-right: 1px solid var(--gp-border) !important;
-        border-bottom: 1px solid var(--gp-border) !important;
-        color: var(--gp-text) !important;
-      }
-      html[data-dp-theme="blue"] .applications-list__entry:hover {
-        background: var(--gp-elevated) !important;
-        border-top-color: var(--gp-accent) !important;
-        border-right-color: var(--gp-accent) !important;
-        border-bottom-color: var(--gp-accent) !important;
-      }
-      html[data-dp-theme="blue"] .white-box,
-      html[data-dp-theme="blue"] .settings-overview__redirect-panel,
-      html[data-dp-theme="blue"] .argo-table-list__row,
-      html[data-dp-theme="blue"] .application-status-panel,
-      html[data-dp-theme="blue"] .application-status-panel__item,
-      html[data-dp-theme="blue"] .sliding-panel__body,
-      html[data-dp-theme="blue"] .sliding-panel__header,
-      html[data-dp-theme="blue"] .application-resource-tree__node,
-      html[data-dp-theme="blue"] .application-details__node,
-      html[data-dp-theme="blue"] .filter__item,
-      html[data-dp-theme="blue"] .applications-list__filters-container,
-      html[data-dp-theme="blue"] .popup-container,
-      html[data-dp-theme="blue"] .argo-popup {
-        background: var(--gp-surface) !important;
-        border-color: var(--gp-border) !important;
-        color: var(--gp-text) !important;
-      }
-      html[data-dp-theme="blue"] .tabs__nav-wrapper {
-        background: var(--gp-surface) !important;
-        border-bottom: 1px solid var(--gp-border) !important;
-      }
-      html[data-dp-theme="blue"] .tabs__indicator {
-        background: var(--gp-accent) !important;
-      }
-      html[data-dp-theme="blue"] .argo-button--base {
-        background: var(--gp-accent) !important;
-        border-color: var(--gp-accent) !important;
-        color: #ffffff !important;
-      }
-      html[data-dp-theme="blue"] .argo-button--base:hover {
-        background: var(--gp-accent-hover) !important;
-      }
-
       /* Compact horizontal sidebar theme switcher (always crisp in all 3 modes) */
       #dp-sidebar-theme {
         display: flex;
@@ -225,15 +122,6 @@
         color: #ffffff;
         border-color: rgba(255, 255, 255, 0.30);
       }
-      html[data-dp-theme="blue"] #dp-sidebar-theme {
-        background: #172736;
-        border-color: #263e54;
-      }
-      html[data-dp-theme="blue"] .dp-sb-theme-btn--active {
-        background: #131f2b;
-        color: #e3b440;
-        border-color: #263e54;
-      }
     `;
   }
 
@@ -255,7 +143,6 @@
     const modes = [
       { key: "light", label: "☀", title: "Light (built-in Argo CD)" },
       { key: "dark", label: "◐", title: "Dark (built-in Argo CD)" },
-      { key: "blue", label: "◆", title: "Blue (garpunkal.dev theme)" },
     ];
     for (const m of modes) {
       const btn = document.createElement("button");
@@ -1581,7 +1468,7 @@
   function enhanceShell() {
     ensureGlobalThemeStyle();
     const cur = getSavedTheme();
-    syncArgoNativeTheme(cur === "light" ? "light" : "dark");
+    syncArgoNativeTheme(cur);
     pinEnvironmentsFirst();
     ensureSidebarThemeSwitcher();
   }

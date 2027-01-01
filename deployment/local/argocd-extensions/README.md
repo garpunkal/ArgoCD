@@ -8,7 +8,7 @@ This branch adds a **zero-build-step React extension bundle**, the official **Ar
 Auto-discovers all sites × **`QA` → `UAT` → `PROD`** directly from Argo CD's authenticated `/api/v1/applications` API (auto-refreshes every `10s`):
 - **Pipeline cards:** each site renders as a horizontal 3-stage deployment plan (`1 QA` → `2 UAT` → `3 PROD`) with green solid connectors when promoted and dashed amber connectors when a downstream stage is behind.
 - **Filter bar & inline metrics:** search pipelines, filter by **`All`** / **`Issues`**, and view live healthy/synced counts.
-- **Light / Dark / Black mode switcher:** persisted in `localStorage`, built directly from `garpunkal.dev`'s `app.css` palette (`#077da0` ocean, `#111827` mirage, `#e3b440` tulip, `#1f3245` elephant, `#4b5563` vampire, and true `#000000` black).
+- **Light / Dark mode switcher:** persisted in `localStorage` at the top of the left sidebar, syncing Argo CD's built-in `view_preferences.theme` (`light` / `dark`) with the **Pipelines** page.
 - **Clear links:** clicking a site title opens its filtered Argo CD Applications view (`/applications?search=<appPrefix>`); **`Kargo ↗`** deep-links to `http://localhost:8088/project/<site>`; each stage card has underlined **`Inspect`** and **`Open ↗`** links, plus a **`Promote ↗`** deep-link straight to that Kargo stage (`http://localhost:8088/project/<site>/stage/<env>`) whenever it differs from upstream.
 
 ### 2. `Secrets Status` Tab (on every `ExternalSecret`)
