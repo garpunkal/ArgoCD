@@ -1,1 +1,1 @@
-Trivy-scanned release test (v2)!
+Canary + Auto-Cleanup Demo (v3)!
