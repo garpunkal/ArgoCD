@@ -24,18 +24,18 @@ az group create --name rg-garpunkal-gitops --location uksouth
 # 2. Deploy Bicep
 az deployment group create `
   --resource-group rg-garpunkal-gitops `
-  --template-file infra/main.bicep `
-  --parameters infra/main.bicepparam
+  --template-file deployment/infra/main.bicep `
+  --parameters deployment/infra/main.bicepparam
 
 # 3. Bootstrap platform controllers via Helm (pass outputs from step 2)
-.\infra\bootstrap-cluster.ps1 `
+.\deployment\infra\bootstrap-cluster.ps1 `
   -ResourceGroup rg-garpunkal-gitops `
   -AksName "<aksName>" `
   -EsoClientId "<esoIdentityClientId>" `
   -KargoAdminPasswordHash "<bcrypt-hash>"
 
 # 4. Update vaultUrl placeholders in azurekv-secretstores.yaml and apply
-kubectl apply -f infra/azurekv-secretstores.yaml
+kubectl apply -f deployment/infra/azurekv-secretstores.yaml
 ```
 
 > **Tip:** Before running `az deployment group create`, preview every change with `--what-if`.

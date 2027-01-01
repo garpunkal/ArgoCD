@@ -61,7 +61,7 @@ spec:
         - uses: yaml-update
           as: update-values
           config:
-            path: ./src/helm/garpunkal-web/values-${{ vars.env }}.yaml
+            path: ./src/deployment/helm/garpunkal-web/values-${{ vars.env }}.yaml
             updates:
               - key: image.repository
                 value: ${{ vars.imageRepo }}
@@ -113,7 +113,7 @@ spec:
         - uses: yaml-update
           as: update-values
           config:
-            path: ./src/helm/garpunkal-web/values-${{ vars.env }}.yaml
+            path: ./src/deployment/helm/garpunkal-web/values-${{ vars.env }}.yaml
             updates:
               - key: image.repository
                 value: ${{ vars.imageRepo }}
@@ -165,7 +165,7 @@ spec:
         - uses: yaml-update
           as: update-values
           config:
-            path: ./src/helm/garpunkal-web/values-${{ vars.env }}.yaml
+            path: ./src/deployment/helm/garpunkal-web/values-${{ vars.env }}.yaml
             updates:
               - key: image.repository
                 value: ${{ vars.imageRepo }}

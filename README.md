@@ -53,33 +53,34 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
 KubernetesSandbox/
 ├── .github/workflows/
 │   └── build-and-deploy.yml       # Pure CI: builds site/ + multi-arch Docker image -> GHCR
-├── argocd/
-│   └── applicationset.yaml        # Generates garpunkal-qa, garpunkal-uat, garpunkal-prod
-├── kargo/
-│   └── kargo-pipeline.yaml        # Kargo Project, ProjectConfig (qa auto-promote), Warehouse, Stages
-├── local/
-│   ├── kind-config.yaml           # 3-node kind cluster config (1 control-plane + 2 workers)
-│   ├── argocd-values.yaml         # Local Argo CD Helm values (timeout.reconciliation: 30s)
-│   ├── ingress-routes.yaml        # Traefik Ingress routes for qa/uat/prod.localhost
-│   ├── shared-api.yaml            # Companion API sharing secret/shared/api (api.localhost)
-│   └── vault.yaml                 # Local dev HashiCorp Vault (in-memory stand-in for Azure Key Vault)
+├── deployment/
+│   ├── argocd/
+│   │   └── applicationset.yaml    # Generates garpunkal-qa, garpunkal-uat, garpunkal-prod
+│   ├── helm/garpunkal-web/
+│   │   ├── Chart.yaml
+│   │   ├── values.yaml            # Shared defaults (revisionHistoryLimit: 3, ESO 10s demo interval)
+│   │   ├── values-qa.yaml         # QA overrides (amber, 1 replica, secret/garpunkal/qa)
+│   │   ├── values-uat.yaml        # UAT overrides (blue, 2 replicas, secret/garpunkal/uat)
+│   │   ├── values-prod.yaml       # PROD overrides (green, 4 replicas, secret/garpunkal/prod)
+│   │   └── templates/             # Deployment, Service, SecretStore, ExternalSecret, Vault token
+│   ├── infra/
+│   │   ├── main.bicep             # Azure Bicep: AKS (Workload Identity), ACR, 4 Key Vaults, RBAC
+│   │   ├── main.bicepparam        # Default parameters (uksouth, 2 worker nodes)
+│   │   ├── bootstrap-cluster.ps1  # Installs cert-manager, Argo CD, Kargo, ESO, Reloader, Traefik
+│   │   ├── azurekv-secretstores.yaml  # Drop-in Azure Key Vault ClusterSecretStores (Workload Identity)
+│   │   └── README.md              # Azure deployment walkthrough
+│   ├── kargo/
+│   │   └── kargo-pipeline.yaml    # Kargo Project, ProjectConfig (qa auto-promote), Warehouse, Stages
+│   └── local/
+│       ├── kind-config.yaml       # 3-node kind cluster config (1 control-plane + 2 workers)
+│       ├── argocd-values.yaml     # Local Argo CD Helm values (timeout.reconciliation: 30s)
+│       ├── ingress-routes.yaml    # Traefik Ingress routes for qa/uat/prod.localhost
+│       ├── shared-api.yaml        # Companion API sharing secret/shared/api (api.localhost)
+│       └── vault.yaml             # Local dev HashiCorp Vault (in-memory stand-in for Azure Key Vault)
 ├── docker/
 │   ├── Dockerfile                 # Serves built site via nginx:alpine
 │   ├── entrypoint.sh              # Injects runtime info badge (env, tag, image, node, pod, secrets)
 │   └── message.txt                # Optional banner text shown on the info badge
-├── helm/garpunkal-web/
-│   ├── Chart.yaml
-│   ├── values.yaml                # Shared defaults (revisionHistoryLimit: 3, ESO 10s demo interval)
-│   ├── values-qa.yaml             # QA overrides (amber, 1 replica, secret/garpunkal/qa)
-│   ├── values-uat.yaml            # UAT overrides (blue, 2 replicas, secret/garpunkal/uat)
-│   ├── values-prod.yaml           # PROD overrides (green, 4 replicas, secret/garpunkal/prod)
-│   └── templates/                 # Deployment, Service, SecretStore, ExternalSecret, Vault token
-├── infra/
-│   ├── main.bicep                 # Azure Bicep: AKS (Workload Identity), ACR, 4 Key Vaults, RBAC
-│   ├── main.bicepparam            # Default parameters (uksouth, 2 worker nodes)
-│   ├── bootstrap-cluster.ps1      # Installs cert-manager, Argo CD, Kargo, ESO, Reloader, Traefik
-│   ├── azurekv-secretstores.yaml  # Drop-in Azure Key Vault ClusterSecretStores (Workload Identity)
-│   └── README.md                  # Azure deployment walkthrough
 ├── scripts/
 │   ├── start-uis.ps1              # Starts all local UI & Traefik port-forwards in one command
 │   ├── rotate-secret.ps1          # Rotate qa, uat, prod, or all env secrets in local Vault

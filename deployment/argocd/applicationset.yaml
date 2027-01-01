@@ -25,7 +25,7 @@ spec:
       source:
         repoURL: https://github.com/garpunkal/KubernetesSandbox.git
         targetRevision: main
-        path: helm/garpunkal-web
+        path: deployment/helm/garpunkal-web
         helm:
           releaseName: 'garpunkal-{{.env}}'
           valueFiles:

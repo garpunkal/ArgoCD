@@ -69,9 +69,9 @@ helm upgrade --install traefik traefik/traefik `
     --wait --timeout 5m
 
 Write-Host "Applying Argo CD ApplicationSet..." -ForegroundColor Cyan
-$repoRoot = Split-Path -Parent $PSScriptRoot
-kubectl apply -f (Join-Path $repoRoot "argocd\applicationset.yaml")
+$deploymentRoot = Split-Path -Parent $PSScriptRoot
+kubectl apply -f (Join-Path $deploymentRoot "argocd\applicationset.yaml")
 
 Write-Host ""
 Write-Host "AKS GitOps platform bootstrapped!" -ForegroundColor Green
-Write-Host "Next: fill in vault URLs in infra/azurekv-secretstores.yaml and run: kubectl apply -f infra/azurekv-secretstores.yaml" -ForegroundColor Yellow
+Write-Host "Next: fill in vault URLs in deployment/infra/azurekv-secretstores.yaml and run: kubectl apply -f deployment/infra/azurekv-secretstores.yaml" -ForegroundColor Yellow
