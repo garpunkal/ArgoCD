@@ -74,3 +74,9 @@ KubernetesSandbox/
 ├── docs/                          # Modular guides and UI screenshots
 └── site/                          # Astro source for garpunkal.dev
 ```
+
+---
+
+## License
+
+[MIT](LICENSE) © Gareth Wright
