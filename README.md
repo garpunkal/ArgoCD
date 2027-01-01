@@ -63,6 +63,7 @@ See [deployment/local/argocd-extensions/README.md](deployment/local/argocd-exten
 | **[Running Locally](docs/running.md)** | Launcher, Master URL List, secret rotation, and Docker restart tips |
 | **[5-Minute Live Demo](docs/demo.md)** | Step-by-step demo script and UI screenshots |
 | **[Architecture & AKS Comparison](docs/architecture.md)** | Diagrams, ADO comparison, approvals, Freight retention, and AKS mapping |
+| **[Multi-Repo Split](docs/multi-repo.md)** | Scaling beyond one repo: App Repos vs Platform Repo, OCI charts, and where `values-*.yaml` live |
 | **[Tools & Links](docs/links.md)** | Official documentation links for every tool used |
 | **[Azure Bicep (`deployment/infra/`)](deployment/infra/README.md)** | Bicep templates for AKS, ACR, Key Vaults, Workload Identity, and Helm bootstrap |
 
