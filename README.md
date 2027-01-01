@@ -39,7 +39,7 @@ flowchart LR
 
 ```powershell
 # Ensure dev Vault auto-seeder is applied & start Argo CD, Kargo, and Traefik port-forwards
-powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ```
 
 Key URLs:
@@ -70,7 +70,7 @@ KubernetesSandbox/
 ├── infra/                         # Azure Bicep templates, AKS bootstrap script, Key Vault SecretStores
 ├── docker/                        # nginx:alpine Dockerfile, entrypoint.sh, editable message.txt
 ├── scripts/
-│   ├── start-uis.ps1              # Starts all local UI & Traefik port-forwards
+│   ├── start.ps1                  # Starts all local UI & Traefik port-forwards
 │   ├── rotate-secret.ps1          # Rotate qa, uat, prod, or all env secrets in local Vault
 │   └── rotate-shared-key.ps1      # Rotate the single shared key across all 4 apps
 ├── docs/                          # Modular guides and UI screenshots

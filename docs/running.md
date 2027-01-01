@@ -3,7 +3,7 @@
 ## Start All UIs (One Command)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ```
 
 Prints all URLs + your Argo CD initial admin password, forwards **Argo CD**, **Kargo**, and **Traefik**, and stops all port-forwards cleanly on `Ctrl+C`.
