@@ -7,7 +7,7 @@ rollout:
 
 image:
   repository: ghcr.io/garpunkal/garpunkal-web
-  tag: v1.0.26
+  tag: ab-1000-30
 
 vault:
   secretKeyPath: "garpunkal/prod"
