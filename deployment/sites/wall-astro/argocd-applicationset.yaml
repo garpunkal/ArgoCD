@@ -11,6 +11,7 @@ spec:
         elements:
           - env: qa
           - env: test
+          - env: uat
           - env: prod
   template:
     metadata:

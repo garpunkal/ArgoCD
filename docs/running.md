@@ -17,6 +17,7 @@ Checks that Docker/Kubernetes is reachable, applies the local dev Vault auto-see
 | **garpunkal PROD** | http://garpunkal-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **wall-astro QA** | http://wall-qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
 | **wall-astro TEST** | http://wall-test.localhost:8000 | 2 replicas (manual promote in Kargo) |
+| **wall-astro UAT** | http://wall-uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **wall-astro PROD** | http://wall-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **videoposter QA** | http://videoposter-qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
 | **videoposter PROD** | http://videoposter-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |

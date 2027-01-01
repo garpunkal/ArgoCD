@@ -920,7 +920,7 @@
         color: var(--dp-kargo-hover-text);
       }
       .dp-inner {
-        max-width: 1120px;
+        max-width: 1400px;
         margin: 0 auto;
       }
       .dp-track {
