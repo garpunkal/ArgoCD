@@ -604,7 +604,7 @@
         --dp-err-text: #fecaca;
         --dp-shadow: none;
 
-        padding: 36px 32px 56px;
+        padding: 16px 24px 48px;
         font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
         background: var(--dp-bg);
         color: var(--dp-text);
@@ -883,8 +883,8 @@
         color: var(--dp-kargo-hover-text);
       }
       .dp-inner {
-        max-width: 1400px;
-        margin: 0 auto;
+        max-width: none;
+        margin: 0;
       }
       .dp-track {
         display: flex;
