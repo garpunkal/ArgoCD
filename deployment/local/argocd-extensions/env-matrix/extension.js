@@ -730,6 +730,21 @@
         0%, 100% { opacity: 1; }
         50% { opacity: 0.35; }
       }
+      @keyframes dp-spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      .dp-spin {
+        animation: dp-spin 1s linear infinite;
+      }
+      .dp-head-icon--error {
+        background: rgba(239, 68, 68, 0.90) !important;
+        color: #ffffff !important;
+      }
+      .dp-head-icon--progress {
+        background: rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
+      }
       .dp-header {
         display: flex;
         align-items: flex-end;
@@ -1296,6 +1311,10 @@
                   const appName = app.metadata.name;
                   const health = app?.status?.health?.status || "Unknown";
                   const sync = app?.status?.sync?.status || "Unknown";
+                  const opPhase = app?.status?.operationState?.phase || "";
+                  const opMsg = app?.status?.operationState?.message || "";
+                  const isError = health === "Degraded" || health === "Missing" || opPhase === "Error" || opPhase === "Failed";
+                  const isProgressing = !isError && (health === "Progressing" || sync === "OutOfSync" || opPhase === "Running");
                   const openUrl = extractUrl(app);
                   const borderCol = health !== "Healthy" ? statusColor(health) : statusColor(sync);
 
@@ -1327,7 +1346,40 @@
                         h(
                           "div",
                           { className: "dp-stage-head-actions" },
-                          idx > 0 && prevTag !== "—" && tag !== "—" && tag !== prevTag &&
+                          isError &&
+                            h(
+                              "a",
+                              {
+                                href: `/applications/argocd/${appName}`,
+                                className: "dp-head-icon dp-head-icon--error",
+                                title: opMsg || `${health}${opPhase ? ` (${opPhase})` : ""} — click to inspect`,
+                              },
+                              `! ${opPhase === "Error" || opPhase === "Failed" ? "Error" : health}`
+                            ),
+                          isProgressing &&
+                            h(
+                              "span",
+                              {
+                                className: "dp-head-icon dp-head-icon--progress",
+                                title: opMsg || `${health} · ${sync}`,
+                              },
+                              h(
+                                "svg",
+                                {
+                                  width: 13,
+                                  height: 13,
+                                  viewBox: "0 0 24 24",
+                                  fill: "none",
+                                  stroke: "currentColor",
+                                  strokeWidth: 2.4,
+                                  strokeLinecap: "round",
+                                  className: "dp-spin",
+                                  style: { display: "block" },
+                                },
+                                h("path", { d: "M21 12a9 9 0 1 1-6.219-8.56" })
+                              )
+                            ),
+                          !isProgressing && idx > 0 && prevTag !== "—" && tag !== "—" && tag !== prevTag &&
                             h(
                               "a",
                               {
