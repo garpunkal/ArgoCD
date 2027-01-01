@@ -43,6 +43,7 @@ spec:
                   - -c
                   - |
                     # Auto-seed default demo secrets after every Vault / Docker Desktop restart
+                    export VAULT_TOKEN="$VAULT_DEV_ROOT_TOKEN_ID"
                     for i in $(seq 1 30); do
                       if vault status >/dev/null 2>&1; then
                         vault kv put secret/garpunkal/qa app_secret=qa-secret-v1 >/dev/null 2>&1
