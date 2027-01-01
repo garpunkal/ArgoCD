@@ -25,6 +25,33 @@ $procs = @(
     Start-Process -PassThru -NoNewWindow kubectl -ArgumentList "port-forward", "svc/traefik", "-n", "traefik", "8000:80", "9000:8080"
 )
 
+if (Get-Command ngrok -ErrorAction SilentlyContinue) {
+    $procs += Start-Process -PassThru -NoNewWindow ngrok -ArgumentList "http", "8000", "--log=false"
+    Start-Sleep -Seconds 3
+    try {
+        $tunnels = (Invoke-RestMethod -Uri "http://127.0.0.1:4040/api/tunnels" -TimeoutSec 5).tunnels
+        $ngrokUrl = ($tunnels | Where-Object { $_.proto -eq "https" } | Select-Object -First 1).public_url
+        if ($ngrokUrl) {
+            Write-Host "  Webhook Tunnel    : $ngrokUrl" -ForegroundColor Magenta
+            if (Get-Command gh -ErrorAction SilentlyContinue) {
+                $argoUrl = "$ngrokUrl/api/webhook"
+                gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732635081/config -f url="$argoUrl" --silent 2>$null
+                Write-Host "  Argo CD Webhook   : $argoUrl (updated)" -ForegroundColor DarkMagenta
+
+                $kargoPath = kubectl get projectconfig garpunkal-web -n garpunkal-web -o jsonpath="{.status.webhookReceivers[0].path}" 2>$null
+                if ($kargoPath) {
+                    $kargoUrl = "$ngrokUrl$kargoPath"
+                    gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732635082/config -f url="$kargoUrl" --silent 2>$null
+                    Write-Host "  Kargo Webhook     : $kargoUrl (updated)" -ForegroundColor DarkMagenta
+                }
+            }
+            Write-Host ""
+        }
+    } catch {
+        Write-Host "  Webhook Tunnel    : (ngrok started, check http://127.0.0.1:4040)" -ForegroundColor DarkYellow
+    }
+}
+
 Write-Host "All port-forwards running. Press Ctrl+C to stop." -ForegroundColor Cyan
 try {
     Wait-Process -Id $procs.Id
@@ -32,5 +59,5 @@ try {
     foreach ($p in $procs) {
         if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
     }
-    Write-Host "Stopped all port-forwards." -ForegroundColor DarkGray
+    Write-Host "Stopped all port-forwards and tunnel." -ForegroundColor DarkGray
 }

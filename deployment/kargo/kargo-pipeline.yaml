@@ -13,6 +13,11 @@ spec:
     - stageSelector:
         name: qa
       autoPromotionEnabled: true
+  webhookReceivers:
+    - name: github-ghcr
+      github:
+        secretRef:
+          name: kargo-github-webhook-secret
 ---
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Warehouse

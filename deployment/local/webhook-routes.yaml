@@ -1,0 +1,55 @@
+# Traefik routes exposing ONLY the Argo CD and Kargo webhook endpoints
+# through the single local port-forward (localhost:8000) so one free ngrok
+# tunnel can deliver both webhooks to the kind cluster.
+#
+#   Argo CD: https://<ngrok-host>/api/webhook
+#   Kargo:   https://<ngrok-host>/github/<receiver-id>
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: skip-tls-verify
+  namespace: argocd
+spec:
+  insecureSkipVerify: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: argocd-webhook
+  namespace: argocd
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: PathPrefix(`/api/webhook`)
+      kind: Rule
+      services:
+        - name: argocd-server
+          port: 443
+          scheme: https
+          serversTransport: skip-tls-verify
+---
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: skip-tls-verify
+  namespace: kargo
+spec:
+  insecureSkipVerify: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: kargo-github-webhook
+  namespace: kargo
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: PathPrefix(`/github/`)
+      kind: Rule
+      services:
+        - name: kargo-external-webhooks-server
+          port: 443
+          scheme: https
+          serversTransport: skip-tls-verify
