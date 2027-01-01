@@ -27,6 +27,7 @@ All 5 sites live as **read-only Git submodules** under `sites/` (zero changes to
 | **Kargo `wall-astro`** | `732734112` | Instant Freight discovery from GHCR |
 | **Kargo `videoposter`** | `732734966` | Instant Freight discovery from GHCR |
 | **Kargo `textreveal`** | `732737017` | Instant Freight discovery from GHCR |
+| **Kargo `mask-animation`** | `732757539` | Instant Freight discovery from GHCR |
 
 ## Adding Another Site
 

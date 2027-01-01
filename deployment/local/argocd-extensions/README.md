@@ -32,8 +32,8 @@ Configured in `configs.styles` inside [argocd-values.yaml](../argocd-values.yaml
 - Primary Teal `#077da0` · Gold `#e3b440` · Healthy Green `#10b981`
 - Standard Application cards show a **`5px` status-colored left border** (`Degraded` red → `OutOfSync` gold → `Progressing` teal → `Healthy` green).
 
-### 6. Matching Image Tag Prefix for `garpunkal.dev`
-Added `tag_prefix: gp-` to [build-garpunkal-dev.yml](../../../.github/workflows/build-garpunkal-dev.yml) and updated Kargo's `allowTagsRegexes` to `'^(gp-)?v?[a-z0-9][a-z0-9.-]{2,60}$'` so all 4 sites use consistent prefixes (`gp-`, `wall-`, `vp-`, `tr-`).
+### 6. Matching Image Tag Prefixes
+All 5 sites use consistent prefixes (`gp-`, `wall-`, `vp-`, `tr-`, `ma-`) so image and Git tags stay unique per site.
 
 ## Files Changed on This Branch
 - `deployment/local/argocd-extensions/env-matrix/extension.js` — zero-build React extension (`EnvMatrixPage`, `SecretsStatusTab`, `ReleaseSecurityTab`)

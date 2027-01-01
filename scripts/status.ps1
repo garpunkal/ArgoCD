@@ -19,10 +19,12 @@ function Get-ImageTag {
 $rows = Get-ChildItem -Path $sitesDir -Directory | Sort-Object Name | ForEach-Object {
     $site = $_.Name
     $qa   = Get-ImageTag (Join-Path $_.FullName "values-qa.yaml")
+    $test = Get-ImageTag (Join-Path $_.FullName "values-test.yaml")
     $uat  = Get-ImageTag (Join-Path $_.FullName "values-uat.yaml")
     $prod = Get-ImageTag (Join-Path $_.FullName "values-prod.yaml")
 
     $behind = @()
+    if ($qa -ne "-" -and $test -ne "-" -and $test -ne $qa) { $behind += "test" }
     if ($qa -ne "-" -and $uat -ne "-" -and $uat -ne $qa) { $behind += "uat" }
     if ($qa -ne "-" -and $prod -ne "-" -and $prod -ne $qa) { $behind += "prod" }
 
@@ -31,6 +33,7 @@ $rows = Get-ChildItem -Path $sitesDir -Directory | Sort-Object Name | ForEach-Ob
     [PSCustomObject]@{
         Site   = $site
         QA     = $qa
+        TEST   = $test
         UAT    = $uat
         PROD   = $prod
         Status = $status
