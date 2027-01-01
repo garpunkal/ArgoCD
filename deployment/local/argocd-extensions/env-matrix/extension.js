@@ -1319,9 +1319,26 @@
                             {
                               href: `/applications/argocd/${appName}`,
                               className: "dp-head-icon",
-                              title: `Inspect ${appName}`,
+                              title: `Inspect ${appName} resource tree`,
                             },
-                            "☰"
+                            h(
+                              "svg",
+                              {
+                                width: 13,
+                                height: 13,
+                                viewBox: "0 0 24 24",
+                                fill: "none",
+                                stroke: "currentColor",
+                                strokeWidth: 2.2,
+                                strokeLinecap: "round",
+                                strokeLinejoin: "round",
+                                style: { display: "block" },
+                              },
+                              h("rect", { x: 9, y: 2, width: 6, height: 5, rx: 1 }),
+                              h("rect", { x: 2, y: 17, width: 6, height: 5, rx: 1 }),
+                              h("rect", { x: 16, y: 17, width: 6, height: 5, rx: 1 }),
+                              h("path", { d: "M12 7v5M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" })
+                            )
                           )
                         )
                       ),
