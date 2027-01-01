@@ -25,15 +25,15 @@ spec:
       sources:
         - repoURL: https://github.com/garpunkal/KubernetesSandbox.git
           targetRevision: main
-          ref: values
-        - repoURL: https://github.com/garpunkal/KubernetesSandbox.git
-          targetRevision: main
           path: deployment/common/helm/web-app
           helm:
             releaseName: 'textreveal-{{.env}}'
             valueFiles:
               - '$values/deployment/sites/textreveal/values.yaml'
               - '$values/deployment/sites/textreveal/values-{{.env}}.yaml'
+        - repoURL: https://github.com/garpunkal/KubernetesSandbox.git
+          targetRevision: main
+          ref: values
       destination:
         server: https://kubernetes.default.svc
         namespace: 'textreveal-{{.env}}'

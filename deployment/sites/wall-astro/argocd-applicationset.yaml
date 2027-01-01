@@ -25,15 +25,15 @@ spec:
       sources:
         - repoURL: https://github.com/garpunkal/KubernetesSandbox.git
           targetRevision: main
-          ref: values
-        - repoURL: https://github.com/garpunkal/KubernetesSandbox.git
-          targetRevision: main
           path: deployment/common/helm/web-app
           helm:
             releaseName: 'wall-astro-{{.env}}'
             valueFiles:
               - '$values/deployment/sites/wall-astro/values.yaml'
               - '$values/deployment/sites/wall-astro/values-{{.env}}.yaml'
+        - repoURL: https://github.com/garpunkal/KubernetesSandbox.git
+          targetRevision: main
+          ref: values
       destination:
         server: https://kubernetes.default.svc
         namespace: 'wall-astro-{{.env}}'
