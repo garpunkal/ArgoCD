@@ -1,1 +1,1 @@
-Canary + Auto-Cleanup Demo (v3)!
+Works on my cluster — don't touch the YAML!
