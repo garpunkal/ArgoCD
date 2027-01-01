@@ -82,6 +82,15 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=https://github.com/garpunkal/KubernetesSandbox
 
+      - name: Scan image for vulnerabilities (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ghcr.io/garpunkal/garpunkal-web:${{ steps.meta.outputs.tag }}
+          format: table
+          exit-code: "0"          # Change to "1" to fail CI on CRITICAL/HIGH CVEs
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
       - name: Tag commit in Git with image version
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
