@@ -50,14 +50,14 @@ flowchart LR
 # 1. (First time only) Copy .env.local.example -> .env.local and add your Infisical Cloud keys
 Copy-Item .env.local.example .env.local
 
-# 2. (Fresh clone only) Bootstrap 3-node kind cluster + all 7 Helm controllers + all 3 sites
+# 2. (Fresh clone only) Bootstrap 3-node kind cluster + all 7 Helm controllers + all 4 sites
 powershell -ExecutionPolicy Bypass -File .\scripts\setup-local.ps1
 
 # 3. Start port-forwards (Argo CD, Kargo, Traefik 8000/8443/9000), hidden ngrok tunnel,
-#    refresh infisical-auth Secrets, and update all 4 GitHub webhooks
+#    refresh infisical-auth Secrets, and update all 5 GitHub webhooks
 powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 
-# 4. Rotate SHARED_KEY in Infisical Cloud across all 9 app instances (zero downtime)
+# 4. Rotate SHARED_KEY in Infisical Cloud across all 12 app instances (zero downtime)
 powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1 -Value "demo-live-999"
 ```
 
@@ -86,6 +86,16 @@ Prefer doing it manually? Follow **[docs/adding-a-site.md](docs/adding-a-site.md
 
 ---
 
+## Argo CD Custom UI & Theme
+
+Themed with the [`garpunkal.dev/colours`](https://garpunkal.dev/colours) palette and extended with zero-build React plugins (see [deployment/local/argocd-extensions/README.md](deployment/local/argocd-extensions/README.md)):
+- **Environments Matrix (`/env-matrix`):** sidebar page showing all sites × `QA`/`UAT`/`PROD` with search/filter, live `SHARED_KEY` check, one-click Sync (with `PROD` confirmation), and `:8000` links.
+- **`Secrets Status` tab** on every `ExternalSecret` (Infisical Cloud sync state & key names, values hidden).
+- **`Release & Security` tab** on every `Application` (running image, tag, Trivy status, GHCR/Git/CI/Kargo links).
+- **Official Argo Rollouts extension (`v0.4.5`)** + **status-colored left borders** on Application cards.
+
+---
+
 ## Documentation
 
 | Guide | What's Inside |
@@ -109,9 +119,10 @@ KubernetesSandbox/
 │   ├── dependabot.yml                # Weekly updates for Actions & Docker base images
 │   └── workflows/
 │       ├── _build-and-push-template.yml  # Reusable CI template (build, multi-arch GHCR, Trivy, tag)
-│       ├── build-garpunkal-dev.yml       # garpunkal.dev -> calls template (v1.0.x)
+│       ├── build-garpunkal-dev.yml       # garpunkal.dev -> calls template (gp-v1.0.x)
 │       ├── build-wall-astro.yml          # wall-astro -> calls template (wall-v1.0.x)
-│       └── build-videoposter.yml         # videoposter -> calls template (vp-v1.0.x)
+│       ├── build-videoposter.yml         # videoposter -> calls template (vp-v1.0.x)
+│       └── build-textreveal.yml          # textreveal -> calls template (tr-v1.0.x)
 ├── deployment/
 │   ├── common/                       # Shared templates used by all sites
 │   │   ├── helm/web-app/             # Shared Helm chart (Deployment, Rollout, Service, Ingress+TLS, NetworkPolicy, ESO)
@@ -119,22 +130,26 @@ KubernetesSandbox/
 │   ├── sites/                        # Per-site values, Argo CD ApplicationSet, Kargo pipeline & smoke test
 │   │   ├── garpunkal/
 │   │   ├── wall-astro/
-│   │   └── videoposter/
+│   │   ├── videoposter/
+│   │   └── textreveal/
 │   ├── infra/                        # Azure Bicep templates, AKS bootstrap script, Key Vault SecretStores
-│   └── local/                        # kind config, Argo CD values, cert-manager ClusterIssuer, webhook routes
+│   └── local/                        # kind config, Argo CD values & UI extensions, cert-manager ClusterIssuer, webhook routes
+│       └── argocd-extensions/        # Environments Matrix + Secrets Status + Release & Security tabs
 ├── docker/                           # Per-site Dockerfiles & runtime env-badge wrappers
 │   ├── garpunkal/                    # nginx:alpine Dockerfile, entrypoint.sh, message.txt
 │   ├── wall-astro/                   # node:22-slim multi-stage Dockerfile + badge-proxy.mjs
-│   └── videoposter/                  # Vite -> nginx:alpine Dockerfile + entrypoint.sh
+│   ├── videoposter/                  # Vite -> nginx:alpine Dockerfile + entrypoint.sh
+│   └── textreveal/                   # Vite -> nginx:alpine Dockerfile + entrypoint.sh
 ├── scripts/
 │   ├── setup-local.ps1               # One-command full local kind bootstrap
-│   ├── start.ps1                     # Port-forwards, hidden ngrok tunnel, infisical-auth & 4 webhook syncs
-│   └── rotate-shared-key.ps1         # Rotate SHARED_KEY in Infisical Cloud across all 9 app instances
+│   ├── start.ps1                     # Port-forwards, hidden ngrok tunnel, infisical-auth & 5 webhook syncs
+│   └── rotate-shared-key.ps1         # Rotate SHARED_KEY in Infisical Cloud across all 12 app instances
 ├── docs/                             # Modular guides and UI screenshots
 └── sites/                            # Read-only Git submodules (zero upstream changes)
     ├── garpunkal/                    # -> github.com/garpunkal/garpunkal.dev
     ├── wall-astro/                   # -> github.com/garpunkal/wall-astro
-    └── videoposter/                  # -> github.com/garpunkal/VideoPoster
+    ├── videoposter/                  # -> github.com/garpunkal/VideoPoster
+    └── textreveal/                   # -> github.com/garpunkal/TextReveal
 ```
 
 ---
