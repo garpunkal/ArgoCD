@@ -23,6 +23,7 @@ RUN npm ci --omit=dev && npm cache clean --force \
 
 COPY --chown=node:node --from=builder /app/dist ./dist
 COPY --chown=node:node docker/wall-astro/badge-proxy.mjs ./badge-proxy.mjs
+COPY --chown=node:node docker/wall-astro/message.txt ./message.txt
 
 USER node
 EXPOSE 4321

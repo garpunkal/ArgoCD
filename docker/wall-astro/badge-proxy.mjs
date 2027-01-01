@@ -2,6 +2,7 @@
 // and /shared-key.json to wall-astro SSR responses WITHOUT modifying the wall-astro repo.
 import http from "node:http";
 import os from "node:os";
+import fs from "node:fs";
 import { spawn } from "node:child_process";
 
 const PUBLIC_PORT = Number(process.env.PORT || 4321);
@@ -20,6 +21,10 @@ const POD_NAME = os.hostname();
 const STARTED_AT = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
 const WALLHAVEN_STATUS = process.env.WALLHAVEN_API_KEY ? "configured" : "public (no key)";
 const PIXABAY_STATUS = process.env.PIXABAY_API_KEY ? "configured" : "disabled (no key)";
+let DEMO_MSG = "";
+try {
+  DEMO_MSG = fs.readFileSync("./message.txt", "utf8").trim();
+} catch {}
 
 function escapeJs(str) {
   return String(str)
@@ -31,7 +36,21 @@ function escapeJs(str) {
 }
 
 function buildBadgeJs() {
-  const garpunkalUrl = `http://garpunkal-${ENV_NAME}.localhost:8000/shared-key.json`;
+  const peers = [
+    { id: "shared-garpunkal-val", label: "garpunkal", url: `http://garpunkal-${ENV_NAME}.localhost:8000/shared-key.json` },
+    { id: "shared-vp-val", label: "videoposter", url: `http://videoposter-${ENV_NAME}.localhost:8000/shared-key.json` },
+    { id: "shared-tr-val", label: "textreveal", url: `http://textreveal-${ENV_NAME}.localhost:8000/shared-key.json` },
+    { id: "shared-ma-val", label: "mask-animation", url: `http://mask-animation-${ENV_NAME}.localhost:8000/shared-key.json` },
+  ];
+  const msgHtml = DEMO_MSG
+    ? `'<div style="margin-bottom:6px;color:#fde047;font-weight:700;">${escapeJs(DEMO_MSG)}</div>' +`
+    : "";
+  const peerRows = peers
+    .map((p) => `'<div><span style="color:#94a3b8;">Shared Key (${p.label}):</span> <span id="${p.id}" style="color:#94a3b8;">loading...</span></div>' +`)
+    .join("\n      ");
+  const refreshCalls = peers
+    .map((p) => `update("${p.id}", "${escapeJs(p.url)}");`)
+    .join("\n    ");
   return `(function () {
   if (document.getElementById("argocd-env-badge")) return;
   var myKey = "${escapeJs(SHARED_KEY)}";
@@ -47,6 +66,7 @@ function buildBadgeJs() {
       '</div>' +
       '<button id="env-badge-close" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:14px;padding:0 2px;" title="Hide badge">×</button>' +
     '</div>' +
+    ${msgHtml}
     '<div style="word-break:break-all;"><span style="color:#94a3b8;">Image:</span> <span style="color:#38bdf8;">${escapeJs(APP_IMAGE)}</span></div>' +
     '<div><span style="color:#94a3b8;">Node:</span> <span style="color:#e2e8f0;">${escapeJs(NODE_NAME)}</span></div>' +
     '<div><span style="color:#94a3b8;">Pod:</span> <span style="color:#e2e8f0;">${escapeJs(POD_NAME)}</span> <span style="color:#64748b;">(${escapeJs(POD_IP)})</span></div>' +
@@ -54,8 +74,8 @@ function buildBadgeJs() {
     '<div><span style="color:#94a3b8;">Wallhaven key:</span> <span style="color:#22d3ee;">${escapeJs(WALLHAVEN_STATUS)}</span></div>' +
     '<div><span style="color:#94a3b8;">Pixabay key:</span> <span style="color:#34d399;">${escapeJs(PIXABAY_STATUS)}</span></div>' +
     '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #334155;">' +
-      '<div><span style="color:#94a3b8;">Shared Key (garpunkal):</span> <span id="shared-garpunkal-val" style="color:#94a3b8;">loading...</span></div>' +
-      '<div><span style="color:#94a3b8;">Shared Key (wallastro):</span> <span style="color:#e879f9;font-weight:700;">' + myKey + '</span></div>' +
+      '<div><span style="color:#94a3b8;">Shared Key (wall-astro):</span> <span style="color:#e879f9;font-weight:700;">' + myKey + '</span></div>' +
+      ${peerRows}
     '</div>';
   document.body.appendChild(badge);
   var btn = document.getElementById("env-badge-close");
@@ -63,8 +83,16 @@ function buildBadgeJs() {
 
   function update(id, url) {
     fetch(url, { cache: "no-store" })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) {
+          var el = document.getElementById(id);
+          if (el) { el.textContent = "not in ${escapeJs(ENV_NAME)}"; el.style.color = "#64748b"; }
+          return null;
+        }
+        return r.json();
+      })
       .then(function (data) {
+        if (!data) return;
         var el = document.getElementById(id);
         if (!el) return;
         var match = data.sharedKey === myKey;
@@ -74,11 +102,11 @@ function buildBadgeJs() {
       })
       .catch(function () {
         var el = document.getElementById(id);
-        if (el) { el.textContent = "unreachable"; el.style.color = "#f87171"; }
+        if (el) { el.textContent = "not in ${escapeJs(ENV_NAME)}"; el.style.color = "#64748b"; }
       });
   }
   function refresh() {
-    update("shared-garpunkal-val", "${escapeJs(garpunkalUrl)}");
+    ${refreshCalls}
   }
   refresh();
   setInterval(refresh, 3000);

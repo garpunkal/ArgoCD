@@ -12,7 +12,8 @@ RUN npx vite build --base=/
 FROM nginx:alpine
 RUN apk upgrade --no-cache
 COPY --from=builder /app/dist/ /usr/share/nginx/html/
+COPY docker/textreveal/message.txt /message.txt
 COPY docker/textreveal/entrypoint.sh /entrypoint.sh
-RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh /message.txt && chmod +x /entrypoint.sh
 EXPOSE 80
 ENTRYPOINT ["/entrypoint.sh"]
