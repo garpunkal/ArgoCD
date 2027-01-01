@@ -17,8 +17,10 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
+      - name: Checkout repo (including site/ submodule)
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4

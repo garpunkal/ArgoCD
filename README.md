@@ -72,7 +72,7 @@ KubernetesSandbox/
 │   ├── rotate-secret.ps1          # Rotate qa, uat, prod, or all env secrets in local Vault
 │   └── rotate-shared-key.ps1      # Rotate the single shared key across all 4 apps
 ├── docs/                          # Modular guides and UI screenshots
-└── site/                          # Astro source for garpunkal.dev
+└── site/                          # Git submodule -> github.com/garpunkal/garpunkal.dev
 ```
 
 ---

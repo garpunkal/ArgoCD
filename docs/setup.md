@@ -2,6 +2,17 @@
 
 How the local `kind` sandbox is structured and how to deploy the equivalent stack to **Azure / AKS**.
 
+## Clone This Repo (with `site/` Submodule)
+
+`site/` is a Git submodule pointing to [`garpunkal/garpunkal.dev`](https://github.com/garpunkal/garpunkal.dev):
+
+```powershell
+git clone --recurse-submodules https://github.com/garpunkal/KubernetesSandbox.git
+
+# Pull the latest commit from garpunkal.dev
+git submodule update --remote site
+```
+
 ## Local Prerequisites
 
 - [Docker Desktop](https://docs.docker.com/) (running)

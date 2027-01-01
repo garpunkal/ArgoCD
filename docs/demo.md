@@ -24,7 +24,7 @@ Point out the floating **info badge** (bottom-right):
 - **Shared Key (web / api):** live comparison against `http://api.localhost:8000` with green **`(MATCH)`**
 
 ### 2. Show CI → Kargo → Argo CD End-to-End
-1. Edit a file in `site/` (or `docker/message.txt`) and push to `main`.
+1. Edit `docker/message.txt` (or bump the `site/` submodule with `git submodule update --remote site`) and push to `main`.
 2. **GitHub Actions** runs `npm ci && npx astro build`, builds the multi-arch image (`linux/amd64,linux/arm64`) with OCI commit metadata labels, pushes **`ghcr.io/garpunkal/garpunkal-web:v1.0.<run>`** (or `ab-1234-<run>` if your commit includes a ticket ID), and creates a matching **Git tag** at `https://github.com/garpunkal/KubernetesSandbox/tags`.
 3. **Kargo** (`http://localhost:8088`) discovers the new image as Freight and **auto-promotes `qa`** (updating `values-qa.yaml` in Git and poking Argo CD).
 4. Click **Promote** on **`uat`**, then **`prod`** in Kargo — zero rebuild, exact same image digest!
