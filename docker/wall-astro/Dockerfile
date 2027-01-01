@@ -4,10 +4,10 @@
 FROM node:22-slim AS builder
 WORKDIR /app
 
-COPY wall-astro/package.json wall-astro/package-lock.json ./
+COPY sites/wall-astro/package.json sites/wall-astro/package-lock.json ./
 RUN npm ci
 
-COPY wall-astro/ ./
+COPY sites/wall-astro/ ./
 RUN npm run build
 
 FROM node:22-slim AS runner
@@ -17,7 +17,7 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=4321
 
-COPY wall-astro/package.json wall-astro/package-lock.json ./
+COPY sites/wall-astro/package.json sites/wall-astro/package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist

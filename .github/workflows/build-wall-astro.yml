@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "wall-astro/**"
+      - "sites/wall-astro/**"
       - "docker/wall-astro/**"
       - ".github/workflows/build-wall-astro.yml"
       - ".github/workflows/_build-and-push-template.yml"

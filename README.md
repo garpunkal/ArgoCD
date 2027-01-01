@@ -5,7 +5,7 @@
 Local AKS-style GitOps platform deploying two separate websites — **`garpunkal.dev`** (static Astro) and **`wall-astro`** (Astro 7 SSR Node.js) — across three environments (`qa`, `uat`, `prod`) with pure CI/CD, progressive promotion, Traefik Ingress, and automated zero-downtime secret rotation.
 
 > **Mental model in one line:** **CI builds → Kargo promotes → Argo CD deploys.**
-> - **GitHub Actions (CI):** Separate workflows build the `site/` and `wall-astro/` submodules into multi-arch Docker images, scan with **Trivy**, push to **GHCR**, and tag the Git commit (`v1.0.<run>` for `garpunkal.dev`, `wall-v1.0.<run>` for `wall-astro`).
+> - **GitHub Actions (CI):** Separate workflows build the `sites/garpunkal/` and `sites/wall-astro/` submodules into multi-arch Docker images, scan with **Trivy**, push to **GHCR**, and tag the Git commit (`v1.0.<run>` for `garpunkal.dev`, `wall-v1.0.<run>` for `wall-astro`).
 > - **Kargo (Promotion / Release):** Separate Kargo projects watch **GHCR** for new images. Auto-promote **`qa`**, run an **`http-smoke-test` `AnalysisTemplate`**, and keep **`uat`** / **`prod`** manual — promoting updates `values-<env>.yaml` in Git and pokes Argo CD.
 > - **Argo CD (Sync / Deployment):** Watches **Git** (via webhooks, with `30s` polling fallback locally) and keeps Kubernetes matching `garpunkal-web` (`qa`/`uat`/`prod`) and `wall-astro` (`qa`/`uat`/`prod`) continuously.
 > - **ESO + Stakater Reloader (Secrets):** Syncs keys from auto-seeding dev Vault (or **Azure Key Vault** on AKS) and triggers zero-downtime rolling restarts (`preStop` + `minReadySeconds`).
@@ -78,8 +78,9 @@ KubernetesSandbox/
 │   ├── rotate-secret.ps1             # Rotate qa, uat, prod, or all env secrets in local Vault
 │   └── rotate-shared-key.ps1         # Rotate the single shared key across all 4 apps
 ├── docs/                             # Modular guides and UI screenshots
-├── site/                             # Git submodule -> github.com/garpunkal/garpunkal.dev
-└── wall-astro/                       # Git submodule -> github.com/garpunkal/wall-astro (read-only)
+└── sites/                            # Read-only Git submodules
+    ├── garpunkal/                    # -> github.com/garpunkal/garpunkal.dev
+    └── wall-astro/                   # -> github.com/garpunkal/wall-astro
 ```
 
 ---

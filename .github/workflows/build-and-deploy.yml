@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "site/**"
+      - "sites/garpunkal/**"
       - "docker/**"
       - "!docker/wall-astro/**"
       - ".github/workflows/build-and-deploy.yml"
@@ -22,5 +22,5 @@ jobs:
       image_name: garpunkal-web
       context: ./docker
       dockerfile: ./docker/Dockerfile
-      build_static_dir: site
+      build_static_dir: sites/garpunkal
       trivy_exit_code: "0"

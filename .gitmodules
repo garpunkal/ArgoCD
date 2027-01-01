@@ -1,7 +1,7 @@
 [submodule "site"]
-	path = site
+	path = sites/garpunkal
 	url = https://github.com/garpunkal/garpunkal.dev.git
 	branch = main
 [submodule "wall-astro"]
-	path = wall-astro
+	path = sites/wall-astro
 	url = https://github.com/garpunkal/wall-astro.git
