@@ -120,36 +120,15 @@
     const [search, setSearch] = React.useState("");
     const [filter, setFilter] = React.useState("all"); // all | issues
     const [syncing, setSyncing] = React.useState({});
-    const [sharedKeys, setSharedKeys] = React.useState({}); // appName -> { ok, value }
 
     const load = React.useCallback(async () => {
       try {
         const res = await fetch("/api/v1/applications", { credentials: "include" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const items = data.items || [];
-        setApps(items);
+        setApps(data.items || []);
         setError(null);
         setUpdatedAt(new Date().toLocaleTimeString());
-
-        // #4: Probe /shared-key.json on each app URL in parallel (non-blocking)
-        const nextKeys = {};
-        await Promise.all(
-          items.map(async (app) => {
-            const url = extractUrl(app);
-            if (!url) return;
-            try {
-              const r = await fetch(`${url}shared-key.json`, { cache: "no-store" });
-              if (r.ok) {
-                const j = await r.json();
-                nextKeys[app.metadata.name] = { ok: true, value: j.sharedKey || "—" };
-              }
-            } catch {
-              nextKeys[app.metadata.name] = { ok: false, value: null };
-            }
-          })
-        );
-        setSharedKeys(nextKeys);
       } catch (err) {
         setError(String(err));
       } finally {
@@ -206,13 +185,6 @@
       if (!sitesMap[site]) sitesMap[site] = {};
       sitesMap[site][env] = app;
     }
-
-    // Calculate version drift against QA and global SHARED_KEY consensus
-    const allKeyValues = Object.values(sharedKeys)
-      .filter((k) => k.ok && k.value && k.value !== "—")
-      .map((k) => k.value);
-    const consensusKey = allKeyValues.length > 0 ? allKeyValues[0] : null;
-    const allKeysMatch = consensusKey && allKeyValues.every((v) => v === consensusKey);
 
     const allSiteNames = Object.keys(sitesMap).sort();
 
@@ -322,8 +294,7 @@
         statCard("Total Apps", apps.length, THEME.teal),
         statCard("Healthy", healthyCount, THEME.ok),
         statCard("Synced", syncedCount, THEME.gold),
-        statCard("Issues", issueCount, issueCount > 0 ? THEME.err : THEME.border),
-        statCard("Shared Key", consensusKey ? (allKeysMatch ? "MATCH" : "DRIFT") : "—", allKeysMatch ? THEME.ok : THEME.gold)
+        statCard("Issues", issueCount, issueCount > 0 ? THEME.err : THEME.border)
       ),
       // #3: Search & Filter bar
       h(
@@ -419,8 +390,6 @@
                           const sync = app?.status?.sync?.status || "Unknown";
                           const tag = extractTag(app);
                           const openUrl = extractUrl(app);
-                          const sk = sharedKeys[appName];
-                          const skMatch = sk && sk.ok && consensusKey && sk.value === consensusKey;
 
                           return h(
                             "td",
@@ -439,8 +408,7 @@
                                 "div",
                                 { style: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" } },
                                 pill(health, statusColor(health)),
-                                pill(sync, statusColor(sync)),
-                                sk && sk.ok && pill(skMatch ? "Key OK" : "Key Drift", skMatch ? THEME.ok : THEME.gold)
+                                pill(sync, statusColor(sync))
                               ),
                               h(
                                 "div",
@@ -612,4 +580,23 @@
     "Release & Security",
     { icon: "fa-shield-alt" }
   );
+
+  // Move the "Environments" sidebar link to the very top of Argo CD's nav
+  function pinEnvironmentsFirst() {
+    const sidebar = document.querySelector(".sidebar");
+    if (!sidebar) return;
+    const links = Array.from(sidebar.querySelectorAll("a, .sidebar__nav-item"));
+    const envEl = links.find((el) => (el.getAttribute("href") || "").includes("env-matrix") || (el.textContent || "").trim() === "Environments");
+    if (!envEl) return;
+    const item = envEl.closest(".sidebar__nav-item") || envEl;
+    const parent = item.parentElement;
+    if (parent && parent.firstElementChild !== item) {
+      parent.insertBefore(item, parent.firstElementChild);
+    }
+  }
+  const navObserver = new MutationObserver(pinEnvironmentsFirst);
+  if (document.body) {
+    navObserver.observe(document.body, { childList: true, subtree: true });
+  }
+  pinEnvironmentsFirst();
 })(window);
