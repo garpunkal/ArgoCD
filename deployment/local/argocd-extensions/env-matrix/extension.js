@@ -397,6 +397,12 @@
     return idx >= 0 ? first.slice(idx + 1) : first;
   }
 
+  function parseBuildNum(tag) {
+    if (!tag || tag === "—") return null;
+    const m = tag.match(/(\d+)$/);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
   function extractPkgName(app) {
     const first = extractImage(app);
     const match = first.match(/\/([^/:]+)(?::|$)/);
@@ -817,9 +823,28 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 12px;
+        font-size: 11px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-weight: 700;
+      }
+      .dp-diff-plus {
+        color: #10b981;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        border-radius: 5px;
+        padding: 1px 6px;
+      }
+      .dp-diff-minus {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.13);
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        border-radius: 5px;
+        padding: 1px 6px;
+      }
+      .dp-diff-text {
+        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+        color: var(--dp-muted);
         font-weight: 600;
-        color: var(--dp-kargo);
       }
       .dp-plan-title {
         font-size: 17px;
@@ -1136,9 +1161,18 @@
                 const presentEnvs = ENVS.filter((e) => !!sitesMap[site][e]);
                 const firstAppName = presentEnvs.length > 0 ? sitesMap[site][presentEnvs[0]]?.metadata?.name || site : site;
                 const searchPrefix = firstAppName.replace(/-(qa|uat|prod)$/, "");
-                const uniqueTags = Array.from(
-                  new Set(presentEnvs.map((e) => extractTag(sitesMap[site][e])).filter((t) => t && t !== "—"))
-                );
+                const stageTags = presentEnvs.map((e) => extractTag(sitesMap[site][e]));
+                const uniqueTags = Array.from(new Set(stageTags.filter((t) => t && t !== "—")));
+                const headEnv = presentEnvs[0];
+                const headTag = headEnv ? extractTag(sitesMap[site][headEnv]) : "—";
+                const headNum = parseBuildNum(headTag);
+                let maxDelta = 0;
+                if (headNum !== null) {
+                  for (const t of stageTags) {
+                    const n = parseBuildNum(t);
+                    if (n !== null && headNum > n && headNum - n > maxDelta) maxDelta = headNum - n;
+                  }
+                }
                 const stageNodes = [];
                 presentEnvs.forEach((env, idx) => {
                   const app = sitesMap[site][env];
@@ -1198,7 +1232,17 @@
                         h(
                           "div",
                           { className: "dp-version-row", style: { marginTop: "10px" } },
-                          h("span", { className: "dp-version" }, tag)
+                          h("span", { className: "dp-version" }, tag),
+                          idx > 0 && tag !== headTag && headNum !== null && parseBuildNum(tag) !== null && headNum > parseBuildNum(tag) &&
+                            h(
+                              "span",
+                              {
+                                className: "dp-diff-minus",
+                                style: { fontSize: "11px", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontWeight: 700 },
+                                title: `${ENV_META[env].label} (${tag}) is ${headNum - parseBuildNum(tag)} behind ${ENV_META[headEnv].label} (${headTag})`,
+                              },
+                              `-${headNum - parseBuildNum(tag)}`
+                            )
                         )
                       ),
                       h(
@@ -1255,9 +1299,17 @@
                       uniqueTags.length > 1 &&
                         h(
                           "div",
-                          { className: "dp-plan-drift" },
-                          h("span", { style: { width: "6px", height: "6px", borderRadius: "999px", background: "var(--dp-gold)", display: "inline-block" } }),
-                          `${uniqueTags.length} different versions in this workstream`
+                          {
+                            className: "dp-plan-drift",
+                            title: maxDelta > 0 ? `${ENV_META[headEnv].label} (${headTag}) is up to ${maxDelta} build(s) ahead` : "Stages are on different versions",
+                          },
+                          maxDelta > 0
+                            ? [
+                                h("span", { key: "p", className: "dp-diff-plus" }, `+${maxDelta}`),
+                                h("span", { key: "m", className: "dp-diff-minus" }, `-${maxDelta}`),
+                                h("span", { key: "t", className: "dp-diff-text" }, `${ENV_META[headEnv].label} ahead`),
+                              ]
+                            : h("span", { className: "dp-diff-minus" }, `≠ ${uniqueTags.length} versions`)
                         )
                     ),
                     h(
