@@ -25,5 +25,5 @@ server:
         name: argocd-env-matrix-extension
   volumeMounts:
     - name: env-matrix-extension
-      mountPath: /tmp/extensions/resources/env-matrix
+      mountPath: /tmp/extensions/extension-env-matrix.js
       readOnly: true
