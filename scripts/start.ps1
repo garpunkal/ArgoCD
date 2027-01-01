@@ -110,7 +110,14 @@ if (Get-Command ngrok -ErrorAction SilentlyContinue) {
             if ($kargoPath) {
                 $kargoUrl = "$ngrokUrl$kargoPath"
                 gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732635082/config -f url="$kargoUrl" --silent 2>$null
-                Write-Host "  Kargo Webhook     : $kargoUrl (updated)" -ForegroundColor DarkMagenta
+                Write-Host "  Kargo (garpunkal) : $kargoUrl (updated)" -ForegroundColor DarkMagenta
+            }
+
+            $wallPath = kubectl get projectconfig wall-astro -n wall-astro -o jsonpath="{.status.webhookReceivers[0].path}" 2>$null
+            if ($wallPath) {
+                $wallUrl = "$ngrokUrl$wallPath"
+                gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732734112/config -f url="$wallUrl" --silent 2>$null
+                Write-Host "  Kargo (wall)      : $wallUrl (updated)" -ForegroundColor DarkMagenta
             }
         }
         Write-Host ""
