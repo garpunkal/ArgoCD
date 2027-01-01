@@ -7,7 +7,7 @@ rollout:
 
 image:
   repository: ghcr.io/garpunkal/wall-astro
-  tag: wall-v1.0.15
+  tag: wall-v1.0.16
 
 ingress:
   host: wall-prod.localhost
@@ -16,4 +16,4 @@ vault:
   secretKeyPath: "wall-astro/prod"
 
 kargo:
-  freight: fbd417fe4a90709fb69bcb4af03f2a72c0aeee93
+  freight: 556c34103e0fb64ad3e2be8179d22c7d3a9430b5
