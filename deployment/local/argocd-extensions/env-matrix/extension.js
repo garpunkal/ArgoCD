@@ -913,22 +913,27 @@
         align-items: center;
         gap: 5px;
       }
-      .dp-head-icon {
+      .dp-head-icon,
+      .dp-head-icon:visited,
+      .dp-head-icon:hover {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         padding: 3px 7px;
         border-radius: 5px;
         background: rgba(0, 0, 0, 0.28);
-        color: #ffffff;
+        color: #ffffff !important;
         font-size: 11px;
         font-weight: 700;
         text-decoration: none;
         transition: background 0.15s ease;
       }
+      .dp-head-icon svg {
+        color: #ffffff !important;
+        stroke: #ffffff !important;
+      }
       .dp-head-icon:hover {
         background: rgba(0, 0, 0, 0.50);
-        color: #ffffff;
       }
       .dp-stage-body {
         padding: 13px 14px 10px;
