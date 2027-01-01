@@ -31,7 +31,7 @@ flowchart LR
 | **[Setup](docs/setup.md)** | Prerequisites, local manifests, and cluster setup order |
 | **[Running Locally](docs/running.md)** | One-command launcher, Master URL List, secret rotation, and Docker restart tips |
 | **[5-Minute Live Demo](docs/demo.md)** | Step-by-step demo script and UI screenshots |
-| **[Architecture & AKS Comparison](docs/architecture.md)** | Diagrams, Argo CD & Kargo vs. ADO, approvals, Freight retention, and AKS mapping |
+| **[Architecture & AKS Comparison](docs/architecture.md)** | Diagrams, ADO comparison, approvals, Freight retention, **Argo Rollouts canary**, and AKS mapping |
 | **[Tools & Links](docs/links.md)** | Official documentation links for every tool used |
 | **[Azure Bicep (`infra/`)](infra/README.md)** | Bicep templates for AKS, ACR, 4 Key Vaults, Workload Identity, and Helm bootstrap |
 
