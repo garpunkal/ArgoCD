@@ -4,7 +4,7 @@ FROM node:22-slim AS builder
 WORKDIR /app
 
 COPY sites/textreveal/src/package.json sites/textreveal/src/package-lock.json ./
-RUN npm ci
+RUN npm install
 
 COPY sites/textreveal/src/ ./
 RUN npx vite build --base=/
