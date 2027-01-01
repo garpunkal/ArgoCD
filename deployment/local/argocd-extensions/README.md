@@ -1,22 +1,22 @@
-# Argo CD Custom UI Extensions & Theme (`feat/argocd-env-matrix-extension`)
+# Argo CD Custom UI Extensions & Theme
 
-This folder adds a **zero-build-step React extension bundle**, the official **Argo Rollouts UI extension**, and a native **`Light` / `Dark`** sidebar switcher on top of Argo CD — with zero extra pods or backend services.
+This folder mounts the standalone zero-build-step React extension submoduled from **[garpunkal/argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension)**, the official **Argo Rollouts UI extension**, and a native **`Light` / `Dark`** sidebar switcher on top of Argo CD — with zero extra pods or backend services.
 
 ## What's Included
 
 ### 1. Pipelines Page (Left Sidebar → `Pipelines`, `/env-matrix`)
-Auto-discovers all sites × **`QA` → `UAT` → `PROD`** directly from Argo CD's authenticated `/api/v1/applications` API (auto-refreshes every `10s`):
-- **Pipeline cards:** each site renders as a horizontal 3-stage deployment plan (`1 QA` → `2 UAT` → `3 PROD`) with green solid connectors when promoted and dashed amber connectors when a downstream stage is behind.
-- **Filter bar & inline metrics:** search pipelines, filter by **`All`** / **`Issues`**, and view live healthy/synced counts.
+Auto-discovers all sites × configured stages (**`qa` / `test` / `uat` / `prod`**) directly from Argo CD's authenticated `/api/v1/applications` API (auto-refreshes every `10s`):
+- **Pipeline cards:** each site renders as a horizontal row of uniform **`290px`** Kargo-style stage pods (`qa` green with auto-promoted SVG bolt, `test` blue, `uat` purple, `prod` rose) with solid green connectors when promoted and dashed amber connectors when a downstream stage is behind.
+- **Filter bar, view toggle & inline metrics:** search pipelines, filter by **`All`** / **`Issues`**, toggle between **`Pipeline`** (stage cards) and three aligned tabular views — **`Health`**, **`Sync`**, and **`Operation`** (`Site | QA | TEST | UAT | PROD`, persisted in `localStorage`, matching Argo CD's exact status legends) — and view live healthy/synced counts.
 - **Light / Dark mode switcher:** persisted in `localStorage` at the top of the left sidebar, syncing Argo CD's built-in `view_preferences.theme` (`light` / `dark`) with the **Pipelines** page.
-- **Clear links:** clicking a site title opens its filtered Argo CD Applications view (`/applications?search=<appPrefix>`); **`Kargo ↗`** deep-links to `http://localhost:8088/project/<site>`; each stage card has underlined **`Inspect`** and **`Open ↗`** links, plus a **`Promote ↗`** deep-link straight to that Kargo stage (`http://localhost:8088/project/<site>/stage/<env>`) whenever it differs from upstream.
+- **Header icons & links:** clicking a site title opens its filtered Argo CD Applications view (`/applications?search=<appPrefix>`); **`Kargo ↗`** deep-links to `http://localhost:8088/project/<site>`; each stage pod header has a **Promote truck** icon (deep-linking to `http://localhost:8088/project/<site>/promote/freight/<hash>/stage/<env>` via the `kargo.akuity.io/freight` annotation), **Globe** (live site), **Resource Tree** (Argo CD app), plus live **progress spinner** and red **`! Error` / `! Degraded`** badges. Pod bodies show `Sync ●` / `Healthy ♥`, a clickable GHCR version tag pill with **`-N`** drift badge, and a relative **`Deployed <time> ago`** footer.
 
 ### 2. `Secrets Status` Tab (on every `ExternalSecret`)
 Shows the live **Infisical Cloud** sync state without ever exposing secret values:
-- `SecretStore`, target K8s Secret, refresh interval, last synced time, status message, and synced key names (`SHARED_KEY`, `WALLHAVEN_API_KEY`, `PIXABAY_API_KEY`).
+- `SecretStore`, target K8s Secret, refresh interval, last synced time, status message, and synced key names (e.g. `SHARED_KEY`, `WALLHAVEN_API_KEY`, `PIXABAY_API_KEY`).
 
 ### 3. `Release & Security` Tab (on every `Application`)
-Shows the running image, version tag, Trivy blocking status (`CRITICAL`/`HIGH` fixed CVEs), and clickable links to:
+Shows `Health Status` and `Sync Status` (using Argo CD's exact Health Status legend colors), running image, version tag, Trivy blocking status (`CRITICAL`/`HIGH` fixed CVEs), and clickable links to:
 - **Open Live Site ↗**
 - **GHCR Package ↗**
 - **Git Tag ↗**
@@ -28,18 +28,11 @@ Installed via `server.extensions.extensionList` in [argocd-values.yaml](../argoc
 
 ### 5. Status-Colored Card Borders & Native `Light` / `Dark` Switcher
 Configured in `configs.styles` inside [argocd-values.yaml](../argocd-values.yaml):
-- Background `#0a1017` · Surfaces `#131f2b` / `#172736` · Borders `#263e54`
-- Primary Teal `#077da0` · Gold `#e3b440` · Healthy Green `#10b981`
 - Standard Application cards show a **`5px` status-colored left border** (`Degraded` red → `OutOfSync` gold → `Progressing` teal → `Healthy` green).
+- Custom dark/light surface overrides were intentionally removed in favor of Argo CD's native built-in **`Light`** / **`Dark`** theme driven by the sidebar switcher.
 
 ### 6. Matching Image Tag Prefixes
 All 5 sites use consistent prefixes (`gp-`, `wall-`, `vp-`, `tr-`, `ma-`) so image and Git tags stay unique per site.
-
-## Files Changed on This Branch
-- `deployment/local/argocd-extensions/env-matrix/extension.js` — zero-build React extension (`EnvMatrixPage`, `SecretsStatusTab`, `ReleaseSecurityTab`)
-- `deployment/local/argocd-extensions/README.md` — this summary
-- `deployment/local/argocd-values.yaml` — mounts extension at `/tmp/extensions/extension-env-matrix.js`, enables `rollout-extension` `v0.4.5`, applies `configs.styles`
-- `.github/workflows/build-garpunkal-dev.yml` & `deployment/sites/garpunkal/kargo-pipeline.yaml` — `gp-` tag prefix
 
 ## Applying / Updating Locally
 

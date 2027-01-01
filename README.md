@@ -35,7 +35,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1        # Port-forwa
 
 ## Custom Argo CD Pipelines Dashboard
 
-A zero-build-step React extension ([extension.js](deployment/local/argocd-extensions/env-matrix/extension.js)) mounted directly into Argo CD with **zero extra pods or tokens**, pinned at the top of the left sidebar as **`Pipelines`** (`/env-matrix`):
+A zero-build-step React extension ([extension.js](deployment/local/argocd-extensions/env-matrix/extension.js) — submoduled from [garpunkal/argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension)) mounted directly into Argo CD with **zero extra pods or tokens**, pinned at the top of the left sidebar as **`Pipelines`** (`/env-matrix`):
 
 - **Kargo-style stage pods (uniform `290px`, full-width left-aligned):**
   - Color-coded headers: `qa` green *(auto-promoted SVG bolt)*, `test` blue, `uat` purple, `prod` rose.
@@ -45,7 +45,30 @@ A zero-build-step React extension ([extension.js](deployment/local/argocd-extens
 - **GitHub-style workstream diff:** compact **`+N` `-N`** badges under each pipeline title whenever stages run different build numbers.
 - **Dynamic variable-stage pipelines:** renders only the configured stages per site (`garpunkal-web`: 3, `wall-astro`: 4 with `test`, `videoposter`: 2, `textreveal`: 1, `mask-animation`: 1).
 - **Native `☀ Light` / `◐ Dark` switcher:** positioned first in the left sidebar — syncs Argo CD's built-in `view_preferences.theme` with the **Pipelines** dashboard (zero fragile CSS hacks).
+- **View toggle (`Pipeline` | `Health` | `Sync` | `Operation`):** switch between the full stage-pod cards and three aligned tabular views (`Site | QA | TEST | UAT | PROD`) using Argo CD's exact Health, Sync, and Operation status legends (`healthy`, `progressing`, `suspended`, `degraded`, `missing`, `synced`, `outofsync`, `syncing`, `sync ok`, `sync error`, `sync failed`).
 - **Extra tabs:** **`Secrets Status`** on every `ExternalSecret` (Infisical sync status, values hidden), **`Release & Security`** on every `Application`, plus the official **Argo Rollouts** extension (`v0.4.5`).
+
+### Pipeline View (Stage Pods)
+
+| Dark | Light |
+|------|-------|
+| ![Pipelines — Dark](docs/screenshots/pipelines-cards-dark.png) | ![Pipelines — Light](docs/screenshots/pipelines-cards-light.png) |
+
+### Health / Sync / Operation Views (Tabular Status Pods)
+
+| Dark | Light |
+|------|-------|
+| ![Pipelines Health Table — Dark](docs/screenshots/pipelines-compact-dark.png) | ![Pipelines Health Table — Light](docs/screenshots/pipelines-compact-light.png) |
+
+### Extra Tabs & Sidebar Theme Switcher
+
+| Secrets Status (`ExternalSecret`) | Release & Security (`Application`) |
+|-----------------------------------|------------------------------------|
+| ![Secrets Status Tab](docs/screenshots/argocd-secrets-status.png) | ![Release & Security Tab](docs/screenshots/argocd-release-security.png) |
+
+**Sidebar `☀ Light` / `◐ Dark` switcher** (pinned above **`Pipelines`**):
+
+![Sidebar Theme Switcher](docs/screenshots/argocd-theme-toggle.png)
 
 See [deployment/local/argocd-extensions/README.md](deployment/local/argocd-extensions/README.md) for update instructions.
 

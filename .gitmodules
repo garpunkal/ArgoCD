@@ -14,3 +14,6 @@
 [submodule "sites/mask-animation"]
 	path = sites/mask-animation
 	url = https://github.com/garpunkal/mask-animation.git
+[submodule "deployment/local/argocd-extensions/env-matrix"]
+	path = deployment/local/argocd-extensions/env-matrix
+	url = https://github.com/garpunkal/argocd-pipelines-extension.git
