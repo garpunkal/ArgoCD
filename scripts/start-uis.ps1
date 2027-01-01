@@ -1,6 +1,14 @@
 # Starts all local port-forwards for the Argo CD + Kargo + Traefik sandbox.
 # Press Ctrl+C to stop all of them cleanly.
 $ErrorActionPreference = "Continue"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+
+# Ensure local dev Vault has the postStart auto-seeder applied (prevents degraded cluster after Docker restarts)
+$vaultManifest = Join-Path $repoRoot "local\vault.yaml"
+if (Test-Path $vaultManifest) {
+    Write-Host "Ensuring local dev Vault auto-seeder is applied..." -ForegroundColor Cyan
+    kubectl apply -f $vaultManifest | Out-Null
+}
 
 Write-Host "Starting port-forwards..." -ForegroundColor Cyan
 Write-Host "  Argo CD           : https://localhost:8080  (admin / admin)" -ForegroundColor Green

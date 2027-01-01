@@ -38,7 +38,7 @@ flowchart LR
 ## Quick Start
 
 ```powershell
-# Start Argo CD, Kargo, and Traefik port-forwards in one command
+# Ensure dev Vault auto-seeder is applied & start Argo CD, Kargo, and Traefik port-forwards
 powershell -ExecutionPolicy Bypass -File .\scripts\start-uis.ps1
 ```
 
