@@ -18,6 +18,33 @@ if (Test-Path $vaultManifest) {
     kubectl apply -f $vaultManifest | Out-Null
 }
 
+# Re-seed optional real API keys from gitignored .env.local into live Vault (never committed to Git)
+$envLocal = Join-Path $repoRoot ".env.local"
+if (Test-Path $envLocal) {
+    kubectl rollout status deployment/vault -n vault --timeout=60s | Out-Null
+    $vaultPod = kubectl get pods -n vault -l app=vault -o jsonpath="{.items[0].metadata.name}" 2>$null
+    if ($vaultPod) {
+        $kvArgs = @()
+        Get-Content $envLocal | ForEach-Object {
+            $line = $_.Trim()
+            if ($line -and -not $line.StartsWith("#") -and $line.Contains("=")) {
+                $parts = $line.Split("=", 2)
+                $k = $parts[0].Trim()
+                $v = $parts[1].Trim()
+                if ($k -eq "WALLHAVEN_API_KEY" -and $v) { $kvArgs += "wallhaven_api_key=`"$v`"" }
+                if ($k -eq "PIXABAY_API_KEY" -and $v)   { $kvArgs += "pixabay_api_key=`"$v`"" }
+            }
+        }
+        if ($kvArgs.Count -gt 0) {
+            $joined = $kvArgs -join " "
+            Write-Host "Applying local API keys from .env.local into Vault (values hidden)..." -ForegroundColor Cyan
+            foreach ($envName in @("qa", "uat", "prod")) {
+                kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/wall-astro/$envName $joined >/dev/null" 2>$null
+            }
+        }
+    }
+}
+
 # Wait for core deployments to be ready (especially right after Docker Desktop starts)
 Write-Host "Waiting for Argo CD, Kargo, and Traefik to be ready..." -ForegroundColor Cyan
 kubectl rollout status deployment/argocd-server -n argocd --timeout=90s | Out-Null

@@ -48,6 +48,10 @@ Local dev HashiCorp Vault includes a `postStart` auto-seeder in [local/vault.yam
 
 *(If you rotated keys before restarting, they reset back to their `-v1` defaults. Real **Azure Key Vault** persists rotated values permanently.)*
 
+### Persisting Real API Keys Locally (`.env.local`)
+
+Copy [.env.local.example](../.env.local.example) to `.env.local` (gitignored) and add your `WALLHAVEN_API_KEY` / `PIXABAY_API_KEY`. Every time you run `scripts/start.ps1`, it automatically patches those keys into live Vault (`secret/wall-astro/{qa,uat,prod}`) without ever committing them to Git.
+
 ## Fetching the Initial Argo CD Password
 
 ```powershell
