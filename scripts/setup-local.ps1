@@ -99,11 +99,9 @@ helm upgrade --install traefik traefik/traefik `
     --set "service.spec.type=ClusterIP" `
     --wait --timeout 4m
 
-# 4. Deploy cert-manager local CA, Vault (with postStart auto-seeder) & Traefik webhook routes
-Write-Host "Deploying cert-manager ClusterIssuer, local dev Vault & webhook routes..." -ForegroundColor Cyan
+# 4. Deploy cert-manager local CA & Traefik webhook routes
+Write-Host "Deploying cert-manager ClusterIssuer & webhook routes..." -ForegroundColor Cyan
 kubectl apply -f (Join-Path $deployRoot "local\cluster-issuer.yaml")
-kubectl apply -f (Join-Path $deployRoot "local\vault.yaml")
-kubectl rollout status deployment/vault -n vault --timeout=90s
 kubectl apply -f (Join-Path $deployRoot "local\webhook-routes.yaml")
 
 # 5. Apply Argo CD ApplicationSets & Kargo pipelines for both sites

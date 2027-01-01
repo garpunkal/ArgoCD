@@ -47,9 +47,10 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ```
 
 Key URLs:
-- **`garpunkal.dev` (QA / UAT / PROD):** http://garpunkal-qa.localhost:8000 · http://garpunkal-uat.localhost:8000 · http://garpunkal-prod.localhost:8000
-- **`wall-astro` (QA / UAT / PROD):** http://wall-qa.localhost:8000 · http://wall-uat.localhost:8000 · http://wall-prod.localhost:8000
+- **`garpunkal.dev` (QA / UAT / PROD):** http://garpunkal-qa.localhost:8000 · http://garpunkal-uat.localhost:8000 · http://garpunkal-prod.localhost:8000 *(HTTPS via cert-manager on `:8443`)*
+- **`wall-astro` (QA / UAT / PROD):** http://wall-qa.localhost:8000 · http://wall-uat.localhost:8000 · http://wall-prod.localhost:8000 *(HTTPS via cert-manager on `:8443`)*
 - **Argo CD:** https://localhost:8080 (`admin` / `admin`) · **Kargo:** http://localhost:8088 (`admin` / `admin`) · **Traefik:** http://localhost:9000/dashboard/
+- **Secrets:** Managed in **Infisical Cloud** (free tier) — copy [.env.local.example](.env.local.example) to `.env.local` (gitignored) and `scripts/start.ps1` configures `infisical-auth` automatically. Rotate `SHARED_KEY` across all 6 apps with `.\scripts\rotate-shared-key.ps1 -Value "demo-live-999"`.
 
 *(Local sandbox credentials only — use Microsoft Entra ID SSO on AKS.)*
 
@@ -66,14 +67,14 @@ KubernetesSandbox/
 ├── deployment/
 │   ├── common/                       # Shared templates used by all sites
 │   │   ├── helm/
-│   │   │   └── web-app/              # Single shared Helm chart (Deployment, Rollout, Service, Ingress, Vault, ESO)
+│   │   │   └── web-app/              # Single shared Helm chart (Deployment, Rollout, Service, Ingress+TLS, NetworkPolicy, ESO)
 │   │   └── kargo/
 │   │       └── promote-site.yaml     # Shared Kargo ClusterPromotionTask (git-clone -> yaml-update -> push -> argocd-update)
 │   ├── sites/                        # Site-specific values, Argo CD ApplicationSet, and Kargo pipeline
 │   │   ├── garpunkal/                # values{,-qa,-uat,-prod}.yaml, argocd-applicationset.yaml, kargo-pipeline.yaml
 │   │   └── wall-astro/               # values{,-qa,-uat,-prod}.yaml, argocd-applicationset.yaml, kargo-pipeline.yaml
 │   ├── infra/                        # Azure Bicep templates, AKS bootstrap script, Key Vault SecretStores
-│   └── local/                        # Local kind config, Argo CD values, Vault auto-seeder, webhook routes
+│   └── local/                        # Local kind config, Argo CD values, cert-manager ClusterIssuer, webhook routes
 ├── docker/
 │   ├── garpunkal/                    # nginx:alpine Dockerfile, entrypoint.sh, message.txt
 │   └── wall-astro/                   # Multi-stage node:22-slim Dockerfile + badge-proxy.mjs

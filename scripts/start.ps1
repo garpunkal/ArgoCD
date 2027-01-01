@@ -11,7 +11,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# Configure Infisical Cloud auth Secrets (preferred) or re-seed local dev Vault from gitignored .env.local
+# Configure Infisical Cloud auth Secrets from gitignored .env.local (never committed to Git)
 $envLocal = Join-Path $repoRoot ".env.local"
 if (Test-Path $envLocal) {
     $vars = @{}
@@ -32,29 +32,6 @@ if (Test-Path $envLocal) {
                 --from-literal="clientId=$($vars['INFISICAL_CLIENT_ID'])" `
                 --from-literal="clientSecret=$($vars['INFISICAL_CLIENT_SECRET'])" `
                 --dry-run=client -o yaml | kubectl apply -f - | Out-Null
-        }
-    } else {
-        $vaultManifest = Join-Path $repoRoot "deployment\local\vault.yaml"
-        if (Test-Path $vaultManifest) {
-            Write-Host "Ensuring local dev Vault auto-seeder is applied..." -ForegroundColor Cyan
-            kubectl apply -f $vaultManifest | Out-Null
-            kubectl rollout status deployment/vault -n vault --timeout=60s | Out-Null
-        }
-        $vaultPod = kubectl get pods -n vault -l app=vault -o jsonpath="{.items[0].metadata.name}" 2>$null
-        if ($vaultPod) {
-            $wallArgs = @()
-            if ($vars.ContainsKey("WALLHAVEN_API_KEY")) { $wallArgs += "wallhaven_api_key=`"$($vars['WALLHAVEN_API_KEY'])`"" }
-            if ($vars.ContainsKey("PIXABAY_API_KEY"))   { $wallArgs += "pixabay_api_key=`"$($vars['PIXABAY_API_KEY'])`"" }
-            if ($wallArgs.Count -gt 0) {
-                $joined = $wallArgs -join " "
-                Write-Host "Applying local secrets from .env.local into Vault (values hidden)..." -ForegroundColor Cyan
-                foreach ($envName in @("qa", "uat", "prod")) {
-                    kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/wall-astro/$envName $joined >/dev/null" 2>$null
-                }
-            }
-            if ($vars.ContainsKey("SHARED_API_KEY")) {
-                kubectl exec -n vault $vaultPod -- sh -c "export VAULT_TOKEN=`"`$VAULT_DEV_ROOT_TOKEN_ID`"; vault kv patch secret/shared/api shared_key=`"$($vars['SHARED_API_KEY'])`" >/dev/null" 2>$null
-            }
         }
     }
 }

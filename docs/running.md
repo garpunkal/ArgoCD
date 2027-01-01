@@ -26,16 +26,11 @@ Checks that Docker/Kubernetes is reachable, applies the local dev Vault auto-see
 | **GitHub Tags** | https://github.com/garpunkal/KubernetesSandbox/tags | 1-to-1 Git tag matching every image version |
 | **GHCR Package** | https://github.com/users/garpunkal/packages/container/package/garpunkal-web | `ghcr.io/garpunkal/garpunkal-web` |
 
-## Rotating Secrets
+## Rotating Secrets (Infisical Cloud)
 
-Rotate a single environment's secret (or `all`):
+Secrets are stored persistently in **Infisical Cloud** (`dev` → `qa`, `staging` → `uat`, `prod` → `prod`) and synced into all 6 namespaces every `10s` by **External Secrets Operator**.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\rotate-secret.ps1 -Env qa -Value "new-qa-key-99"
-powershell -ExecutionPolicy Bypass -File .\scripts\rotate-secret.ps1 -Env all
-```
-
-Rotate the single shared key across **all 6 apps** (`garpunkal-{qa,uat,prod}`, `wall-astro-{qa,uat,prod}`):
+Rotate `SHARED_KEY` across **all 6 apps** (`garpunkal-{qa,uat,prod}`, `wall-astro-{qa,uat,prod}`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1 -Value "demo-live-999"
@@ -43,13 +38,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\rotate-shared-key.ps1 -Value 
 
 ## After Restarting Docker Desktop
 
-Local dev HashiCorp Vault includes a `postStart` auto-seeder in [local/vault.yaml](../local/vault.yaml), so it **automatically restores** default keys (`qa`, `uat`, `prod`, and `shared/api`) after every restart — no manual re-seeding needed!
-
-*(If you rotated keys before restarting, they reset back to their `-v1` defaults. Real **Azure Key Vault** persists rotated values permanently.)*
-
-### Persisting Real API Keys Locally (`.env.local`)
-
-Copy [.env.local.example](../.env.local.example) to `.env.local` (gitignored) and add `WALLHAVEN_API_KEY`, `PIXABAY_API_KEY`, and/or `SHARED_API_KEY`. Every time you run `scripts/start.ps1`, it automatically patches any non-empty values into live Vault without ever committing them to Git.
+Copy [.env.local.example](../.env.local.example) to `.env.local` (gitignored) with your `INFISICAL_PROJECT_SLUG`, `INFISICAL_CLIENT_ID`, and `INFISICAL_CLIENT_SECRET`. When you run `scripts/start.ps1`, it refreshes the `infisical-auth` Secret in all 6 namespaces automatically — secrets persist in **Infisical Cloud** across every restart!
 
 ## Fetching the Initial Argo CD Password
 

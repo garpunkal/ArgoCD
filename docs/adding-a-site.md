@@ -90,10 +90,11 @@ Copy `deployment/sites/wall-astro/` (for SSR) or `deployment/sites/garpunkal/` (
 
 ---
 
-## 5. Seed Vault Secrets
+## 5. Secrets (Infisical Cloud)
 
-1. **Defaults:** add `vault kv put secret/<name>/{qa,uat,prod} ...` to the `postStart` block in `deployment/local/vault.yaml`.
-2. **Real keys (never committed):** add them to your gitignored `.env.local` and extend the `.env.local` loader in `scripts/start.ps1`.
+1. Add any new secret keys in **Infisical Cloud** (`dev`, `staging`, `prod`).
+2. List them under `externalSecret.data` in `deployment/sites/<name>/values.yaml` (and set `secretStore.projectSlug` / `environmentSlug`).
+3. Add the new namespaces (`<name>-{qa,uat,prod}`) to the `infisical-auth` loop in `scripts/start.ps1`.
 
 ---
 
