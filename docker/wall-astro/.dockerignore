@@ -1,9 +1,0 @@
-.git
-.github
-node_modules
-dist
-tests
-playwright-report
-test-results
-.env
-.env.*

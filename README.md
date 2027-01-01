@@ -64,16 +64,18 @@ KubernetesSandbox/
 │   └── build-wall-astro.yml          # wall-astro -> calls reusable template (wall-v1.0.x tag)
 ├── deployment/
 │   ├── common/                       # Shared templates used by all sites
-│   │   └── helm/
-│   │       └── web-app/              # Single shared Helm chart (Deployment, Rollout, Service, Ingress, Vault, ESO)
+│   │   ├── helm/
+│   │   │   └── web-app/              # Single shared Helm chart (Deployment, Rollout, Service, Ingress, Vault, ESO)
+│   │   └── kargo/
+│   │       └── promote-site.yaml     # Shared Kargo ClusterPromotionTask (git-clone -> yaml-update -> push -> argocd-update)
 │   ├── sites/                        # Site-specific values, Argo CD ApplicationSet, and Kargo pipeline
 │   │   ├── garpunkal/                # values{,-qa,-uat,-prod}.yaml, argocd-applicationset.yaml, kargo-pipeline.yaml
 │   │   └── wall-astro/               # values{,-qa,-uat,-prod}.yaml, argocd-applicationset.yaml, kargo-pipeline.yaml
 │   ├── infra/                        # Azure Bicep templates, AKS bootstrap script, Key Vault SecretStores
 │   └── local/                        # Local kind config, Argo CD values, Vault auto-seeder, webhook routes
 ├── docker/
-│   ├── Dockerfile                    # nginx:alpine Dockerfile for garpunkal.dev
-│   └── wall-astro/                   # Multi-stage node:22-slim Dockerfile for wall-astro SSR
+│   ├── garpunkal/                    # nginx:alpine Dockerfile, entrypoint.sh, message.txt
+│   └── wall-astro/                   # Multi-stage node:22-slim Dockerfile + badge-proxy.mjs
 ├── scripts/
 │   ├── setup-local.ps1               # One-command full local kind bootstrap
 │   ├── start.ps1                     # Starts all local UI & Traefik port-forwards + hidden ngrok tunnel

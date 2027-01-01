@@ -30,7 +30,7 @@ Keep the upstream site repo untouched — any sandbox-specific additions (like t
 
 ## 2. Add a Dockerfile under `docker/<name>/`
 
-- **Static site (e.g. `garpunkal.dev`):** serve `dist/` with `nginx:alpine` (see `docker/Dockerfile`).
+- **Static site (e.g. `garpunkal.dev`):** serve `dist/` with `nginx:alpine` (see `docker/garpunkal/Dockerfile`).
 - **SSR / Node.js site (e.g. `wall-astro`):** use a multi-stage `node:22-slim` Dockerfile + `Dockerfile.dockerignore` (see `docker/wall-astro/`).
 - Optional: wrap the server with a tiny proxy (like `docker/wall-astro/badge-proxy.mjs`) to inject `/env-badge.js` and `/shared-key.json` without editing the site repo.
 

@@ -13,6 +13,11 @@ spec:
     - stageSelector:
         name: qa
       autoPromotionEnabled: true
+  webhookReceivers:
+    - name: github-ghcr
+      github:
+        secretRef:
+          name: kargo-github-webhook-secret
 ---
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Warehouse
@@ -44,42 +49,19 @@ spec:
         direct: true
   promotionTemplate:
     spec:
-      vars:
-        - name: gitRepo
-          value: https://github.com/garpunkal/KubernetesSandbox.git
-        - name: imageRepo
-          value: ghcr.io/garpunkal/wall-astro
-        - name: env
-          value: qa
       steps:
-        - uses: git-clone
-          config:
-            repoURL: ${{ vars.gitRepo }}
-            checkout:
-              - branch: main
-                path: ./src
-        - uses: yaml-update
-          as: update-values
-          config:
-            path: ./src/deployment/sites/wall-astro/values-${{ vars.env }}.yaml
-            updates:
-              - key: image.repository
-                value: ${{ vars.imageRepo }}
-              - key: image.tag
-                value: ${{ imageFrom(vars.imageRepo).Tag }}
-        - uses: git-commit
-          as: commit
-          config:
-            path: ./src
-            message: 'chore(wall-astro-${{ vars.env }}): kargo promote ${{ vars.imageRepo }}:${{ imageFrom(vars.imageRepo).Tag }} [skip ci]'
-        - uses: git-push
-          config:
-            path: ./src
-        - uses: argocd-update
-          config:
-            apps:
-              - name: wall-astro-${{ vars.env }}
-                namespace: argocd
+        - task:
+            kind: ClusterPromotionTask
+            name: promote-site
+          vars:
+            - name: siteDir
+              value: wall-astro
+            - name: imageRepo
+              value: ghcr.io/garpunkal/wall-astro
+            - name: env
+              value: qa
+            - name: argoApp
+              value: wall-astro-qa
   verification:
     analysisTemplates:
       - name: http-smoke-test
@@ -102,42 +84,19 @@ spec:
           - qa
   promotionTemplate:
     spec:
-      vars:
-        - name: gitRepo
-          value: https://github.com/garpunkal/KubernetesSandbox.git
-        - name: imageRepo
-          value: ghcr.io/garpunkal/wall-astro
-        - name: env
-          value: uat
       steps:
-        - uses: git-clone
-          config:
-            repoURL: ${{ vars.gitRepo }}
-            checkout:
-              - branch: main
-                path: ./src
-        - uses: yaml-update
-          as: update-values
-          config:
-            path: ./src/deployment/sites/wall-astro/values-${{ vars.env }}.yaml
-            updates:
-              - key: image.repository
-                value: ${{ vars.imageRepo }}
-              - key: image.tag
-                value: ${{ imageFrom(vars.imageRepo).Tag }}
-        - uses: git-commit
-          as: commit
-          config:
-            path: ./src
-            message: 'chore(wall-astro-${{ vars.env }}): kargo promote ${{ vars.imageRepo }}:${{ imageFrom(vars.imageRepo).Tag }} [skip ci]'
-        - uses: git-push
-          config:
-            path: ./src
-        - uses: argocd-update
-          config:
-            apps:
-              - name: wall-astro-${{ vars.env }}
-                namespace: argocd
+        - task:
+            kind: ClusterPromotionTask
+            name: promote-site
+          vars:
+            - name: siteDir
+              value: wall-astro
+            - name: imageRepo
+              value: ghcr.io/garpunkal/wall-astro
+            - name: env
+              value: uat
+            - name: argoApp
+              value: wall-astro-uat
   verification:
     analysisTemplates:
       - name: http-smoke-test
@@ -160,39 +119,16 @@ spec:
           - uat
   promotionTemplate:
     spec:
-      vars:
-        - name: gitRepo
-          value: https://github.com/garpunkal/KubernetesSandbox.git
-        - name: imageRepo
-          value: ghcr.io/garpunkal/wall-astro
-        - name: env
-          value: prod
       steps:
-        - uses: git-clone
-          config:
-            repoURL: ${{ vars.gitRepo }}
-            checkout:
-              - branch: main
-                path: ./src
-        - uses: yaml-update
-          as: update-values
-          config:
-            path: ./src/deployment/sites/wall-astro/values-${{ vars.env }}.yaml
-            updates:
-              - key: image.repository
-                value: ${{ vars.imageRepo }}
-              - key: image.tag
-                value: ${{ imageFrom(vars.imageRepo).Tag }}
-        - uses: git-commit
-          as: commit
-          config:
-            path: ./src
-            message: 'chore(wall-astro-${{ vars.env }}): kargo promote ${{ vars.imageRepo }}:${{ imageFrom(vars.imageRepo).Tag }} [skip ci]'
-        - uses: git-push
-          config:
-            path: ./src
-        - uses: argocd-update
-          config:
-            apps:
-              - name: wall-astro-${{ vars.env }}
-                namespace: argocd
+        - task:
+            kind: ClusterPromotionTask
+            name: promote-site
+          vars:
+            - name: siteDir
+              value: wall-astro
+            - name: imageRepo
+              value: ghcr.io/garpunkal/wall-astro
+            - name: env
+              value: prod
+            - name: argoApp
+              value: wall-astro-prod

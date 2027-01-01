@@ -1,0 +1,43 @@
+# Shared Kargo ClusterPromotionTask used by every site (garpunkal.dev, wall-astro, ...).
+# Updates deployment/sites/<siteDir>/values-<env>.yaml in Git and pokes Argo CD.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: ClusterPromotionTask
+metadata:
+  name: promote-site
+spec:
+  vars:
+    - name: gitRepo
+      value: https://github.com/garpunkal/KubernetesSandbox.git
+    - name: siteDir
+    - name: imageRepo
+    - name: env
+    - name: argoApp
+  steps:
+    - uses: git-clone
+      config:
+        repoURL: ${{ vars.gitRepo }}
+        checkout:
+          - branch: main
+            path: ./src
+    - uses: yaml-update
+      as: update-values
+      config:
+        path: ./src/deployment/sites/${{ vars.siteDir }}/values-${{ vars.env }}.yaml
+        updates:
+          - key: image.repository
+            value: ${{ vars.imageRepo }}
+          - key: image.tag
+            value: ${{ imageFrom(vars.imageRepo).Tag }}
+    - uses: git-commit
+      as: commit
+      config:
+        path: ./src
+        message: 'chore(${{ vars.argoApp }}): kargo promote ${{ vars.imageRepo }}:${{ imageFrom(vars.imageRepo).Tag }} [skip ci]'
+    - uses: git-push
+      config:
+        path: ./src
+    - uses: argocd-update
+      config:
+        apps:
+          - name: ${{ vars.argoApp }}
+            namespace: argocd

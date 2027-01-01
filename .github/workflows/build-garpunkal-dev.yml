@@ -5,8 +5,7 @@ on:
     branches: [main]
     paths:
       - "sites/garpunkal/**"
-      - "docker/**"
-      - "!docker/wall-astro/**"
+      - "docker/garpunkal/**"
       - ".github/workflows/build-garpunkal-dev.yml"
       - ".github/workflows/_build-and-push-template.yml"
   workflow_dispatch:
@@ -20,7 +19,7 @@ jobs:
     uses: ./.github/workflows/_build-and-push-template.yml
     with:
       image_name: garpunkal-web
-      context: ./docker
-      dockerfile: ./docker/Dockerfile
+      context: ./docker/garpunkal
+      dockerfile: ./docker/garpunkal/Dockerfile
       build_static_dir: sites/garpunkal
       trivy_exit_code: "0"
