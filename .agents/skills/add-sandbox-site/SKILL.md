@@ -48,12 +48,13 @@ Mirror `deployment/sites/videoposter/` (static) or `deployment/sites/wall-astro/
 - `argocd-applicationset.yaml` — multi-source `sources:` (`$values` ref + `deployment/common/helm/web-app`).
 - `kargo-pipeline.yaml` — `Project`, `ProjectConfig` (`qa` auto-promote + `webhookReceivers` referencing `kargo-github-webhook-secret`), `Warehouse` (`allowTagsRegexes: ['^<short>-[a-z0-9][a-z0-9.-]{2,60}$']`), `qa → uat → prod` Stages referencing `ClusterPromotionTask/promote-site`.
 - `analysis-template.yaml` — `http-smoke-test` with `ttlSecondsAfterFinished: 60`.
-- Add `<name>` namespace to `deployment/common/helm/web-app/templates/networkpolicy.yaml` ingress allowlist so Kargo smoke-test Job pods can reach the app.
+  *(No `networkpolicy.yaml` edit needed — it allows all namespaces labeled `kargo.akuity.io/project: "true"` automatically!)*
 
 ### 5. Update Scripts & Docs
-- `scripts/start.ps1`: add `<name>-{qa,uat,prod}` to the `infisical-auth` loop, add URL printouts, and add the new GitHub hook ID to the auto-patch block.
+- `scripts/start.ps1`: add `<name>-{qa,uat,prod}` to the `infisical-auth` loop and add URL printouts (webhooks are discovered dynamically by receiver path — no hardcoded IDs!).
 - `scripts/setup-local.ps1`: add `<name>` to the site apply loop and `github-creds` namespace loop.
-- `README.md` & `docs/running.md`: add the new site URLs (`http://<name>-{qa,uat,prod}.localhost:8000`).
+- `.github/dependabot.yml`: add `docker/<name>` entry.
+- `README.md` & `docs/sites.md` & `docs/running.md`: add the new site URLs (`http://<name>-{qa,uat,prod}.localhost:8000`).
 
 ### 6. Validate, Apply, Webhook, and Push
 1. Validate Helm render: `helm template <name>-qa deployment/common/helm/web-app -f deployment/sites/<name>/values.yaml -f deployment/sites/<name>/values-qa.yaml`

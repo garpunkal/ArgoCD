@@ -23,3 +23,19 @@ updates:
     labels:
       - "dependencies"
       - "docker"
+
+  - package-ecosystem: "docker"
+    directory: "/docker/videoposter"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "docker"
+
+  - package-ecosystem: "docker"
+    directory: "/docker/textreveal"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "docker"

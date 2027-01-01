@@ -46,6 +46,12 @@ extraEnv: []
 
 resources: {}
 
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
 secretStore:
   hostAPI: "https://app.infisical.com/api"
   projectSlug: ""

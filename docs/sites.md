@@ -15,7 +15,9 @@ All 4 sites live as **read-only Git submodules** under `sites/` (zero changes to
 - Every site Ingress also has an automatic **cert-manager** TLS cert served on **`https://<host>:8443`**.
 - Runtime env badges (`/env-badge.js`) and `/shared-key.json` are injected purely at the Docker layer.
 
-## GitHub Webhooks (auto-synced by `scripts/start.ps1`)
+## GitHub Webhooks (dynamically matched & synced by `scripts/start.ps1`)
+
+`scripts/start.ps1` discovers every Kargo `ProjectConfig` webhook path automatically and matches it against GitHub's configured webhooks (no hardcoded hook IDs).
 
 | Target | GitHub Hook ID | Purpose |
 |--------|----------------|---------|

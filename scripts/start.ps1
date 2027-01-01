@@ -108,36 +108,21 @@ if (Get-Command ngrok -ErrorAction SilentlyContinue) {
     if ($ngrokUrl) {
         Write-Host "  Webhook Tunnel    : $ngrokUrl" -ForegroundColor Magenta
         if (Get-Command gh -ErrorAction SilentlyContinue) {
-            $argoUrl = "$ngrokUrl/api/webhook"
-            gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732635081/config -f url="$argoUrl" --silent 2>$null
-            Write-Host "  Argo CD Webhook   : $argoUrl (updated)" -ForegroundColor DarkMagenta
-
-            $kargoPath = kubectl get projectconfig garpunkal-web -n garpunkal-web -o jsonpath="{.status.webhookReceivers[0].path}" 2>$null
-            if ($kargoPath) {
-                $kargoUrl = "$ngrokUrl$kargoPath"
-                gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732635082/config -f url="$kargoUrl" --silent 2>$null
-                Write-Host "  Kargo (garpunkal) : $kargoUrl (updated)" -ForegroundColor DarkMagenta
+            # Dynamically look up GitHub webhook IDs by path (no hardcoded hook IDs!)
+            $hooks = gh api repos/garpunkal/KubernetesSandbox/hooks 2>$null | ConvertFrom-Json
+            $targets = @(@{ Name = "Argo CD"; Path = "/api/webhook" })
+            $kargoProjects = kubectl get projectconfig -A -o json 2>$null | ConvertFrom-Json
+            foreach ($pc in $kargoProjects.items) {
+                $p = $pc.status.webhookReceivers[0].path
+                if ($p) { $targets += @{ Name = "Kargo ($($pc.metadata.name))"; Path = $p } }
             }
-
-            $wallPath = kubectl get projectconfig wall-astro -n wall-astro -o jsonpath="{.status.webhookReceivers[0].path}" 2>$null
-            if ($wallPath) {
-                $wallUrl = "$ngrokUrl$wallPath"
-                gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732734112/config -f url="$wallUrl" --silent 2>$null
-                Write-Host "  Kargo (wall)      : $wallUrl (updated)" -ForegroundColor DarkMagenta
-            }
-
-            $vpPath = kubectl get projectconfig videoposter -n videoposter -o jsonpath="{.status.webhookReceivers[0].path}" 2>$null
-            if ($vpPath) {
-                $vpUrl = "$ngrokUrl$vpPath"
-                gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732734966/config -f url="$vpUrl" --silent 2>$null
-                Write-Host "  Kargo (vp)        : $vpUrl (updated)" -ForegroundColor DarkMagenta
-            }
-
-            $trPath = kubectl get projectconfig textreveal -n textreveal -o jsonpath="{.status.webhookReceivers[0].path}" 2>$null
-            if ($trPath) {
-                $trUrl = "$ngrokUrl$trPath"
-                gh api -X PATCH repos/garpunkal/KubernetesSandbox/hooks/732737017/config -f url="$trUrl" --silent 2>$null
-                Write-Host "  Kargo (tr)        : $trUrl (updated)" -ForegroundColor DarkMagenta
+            foreach ($t in $targets) {
+                $hook = $hooks | Where-Object { $_.config.url -like "*$($t.Path)" } | Select-Object -First 1
+                if ($hook) {
+                    $newUrl = "$ngrokUrl$($t.Path)"
+                    gh api -X PATCH "repos/garpunkal/KubernetesSandbox/hooks/$($hook.id)/config" -f url="$newUrl" --silent 2>$null
+                    Write-Host ("  {0,-20}: {1} (updated)" -f $t.Name, $newUrl) -ForegroundColor DarkMagenta
+                }
             }
         }
         Write-Host ""

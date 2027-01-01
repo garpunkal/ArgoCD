@@ -1,0 +1,54 @@
+name: validate-manifests
+
+on:
+  pull_request:
+    paths:
+      - "deployment/**"
+      - "docker/**"
+      - ".github/workflows/validate-manifests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "deployment/**"
+      - "docker/wall-astro/badge-proxy.mjs"
+      - ".github/workflows/validate-manifests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate Helm renders for all sites & environments
+        run: |
+          set -e
+          for site_dir in deployment/sites/*/; do
+            site=$(basename "$site_dir")
+            for env in qa uat prod; do
+              echo "Rendering $site-$env..."
+              helm template "$site-$env" deployment/common/helm/web-app \
+                -f "${site_dir}values.yaml" \
+                -f "${site_dir}values-${env}.yaml" > /dev/null
+            done
+          done
+          echo "All Helm renders passed!"
+
+      - name: Syntax-check JS runtime wrappers & Argo CD extensions
+        run: |
+          set -e
+          node --check docker/wall-astro/badge-proxy.mjs
+          node --check deployment/local/argocd-extensions/env-matrix/extension.js
+          echo "All JS syntax checks passed!"
