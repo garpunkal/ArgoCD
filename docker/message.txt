@@ -1,1 +1,1 @@
-Live E2E update test!
+Trivy-scanned release test (v2)!
