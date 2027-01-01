@@ -13,6 +13,7 @@ spec:
       provider:
         job:
           spec:
+            ttlSecondsAfterFinished: 60
             backoffLimit: 1
             template:
               spec:
