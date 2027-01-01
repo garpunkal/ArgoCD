@@ -43,6 +43,24 @@ spec:
               value: {{ .Values.service.targetPort | quote }}
             - name: ENV_NAME
               value: {{ .Values.envName | quote }}
+            - name: ENV_COLOR
+              value: {{ .Values.envColor | quote }}
+            - name: APP_VERSION
+              value: {{ .Values.image.tag | quote }}
+            - name: APP_IMAGE
+              value: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
           envFrom:
             - secretRef:
                 name: {{ .Values.externalSecret.targetSecretName }}

@@ -1,4 +1,5 @@
 envName: prod
+envColor: "#10b981"
 replicaCount: 2
 
 rollout:

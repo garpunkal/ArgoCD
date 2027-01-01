@@ -19,7 +19,7 @@ jobs:
     uses: ./.github/workflows/_build-and-push-template.yml
     with:
       image_name: wall-astro
-      context: ./wall-astro
+      context: .
       dockerfile: ./docker/wall-astro/Dockerfile
       tag_prefix: wall-
       trivy_exit_code: "0"

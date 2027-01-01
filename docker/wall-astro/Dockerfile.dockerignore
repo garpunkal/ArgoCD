@@ -1,0 +1,13 @@
+.git
+wall-astro/.git
+wall-astro/node_modules
+wall-astro/dist
+wall-astro/tests
+wall-astro/playwright-report
+wall-astro/test-results
+site
+deployment
+docs
+scripts
+.github
+*.md
