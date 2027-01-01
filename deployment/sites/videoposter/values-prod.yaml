@@ -4,10 +4,10 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/garpunkal/videoposter
-  tag: vp-v1.0.2
+  tag: vp-v1.0.6
 
 ingress:
   host: videoposter-prod.localhost
 
 kargo:
-  freight: 95ca4769ee5fb221799a8c3e2f9a2589bca43a3d
+  freight: db707b47847b75f7b5c162648e7b9ebb56368c9f
