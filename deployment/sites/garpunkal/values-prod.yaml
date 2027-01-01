@@ -7,7 +7,7 @@ rollout:
 
 image:
   repository: ghcr.io/garpunkal/garpunkal-web
-  tag: gp-v1.0.7
+  tag: gp-v1.0.9
 
 vault:
   secretKeyPath: "garpunkal/prod"
@@ -16,4 +16,4 @@ ingress:
   host: garpunkal-prod.localhost
 
 kargo:
-  freight: 962e178bb232397efa716df9493c6b8551bbbc8c
+  freight: 5cad5e0b9df78411a6352f3f4afd1b88b4d55a66
