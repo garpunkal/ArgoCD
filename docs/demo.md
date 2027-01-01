@@ -25,8 +25,8 @@ Point out the floating **info badge** (bottom-right):
 
 ### 2. Show CI → Kargo → Argo CD End-to-End
 1. Edit `docker/message.txt` (or bump the `site/` submodule with `git submodule update --remote site`) and push to `main`.
-2. **GitHub Actions** runs `npm ci && npx astro build`, builds the multi-arch image (`linux/amd64,linux/arm64`) with OCI commit metadata labels, pushes **`ghcr.io/garpunkal/garpunkal-web:v1.0.<run>`** (or `ab-1234-<run>` if your commit includes a ticket ID), and creates a matching **Git tag** at `https://github.com/garpunkal/KubernetesSandbox/tags`.
-3. **Kargo** (`http://localhost:8088`) discovers the new image as Freight and **auto-promotes `qa`** (updating `values-qa.yaml` in Git and poking Argo CD).
+2. **GitHub Actions** checks out the `site/` submodule, runs `npm ci && npx astro build`, builds the multi-arch image (`linux/amd64,linux/arm64`) with OCI commit metadata labels, runs a **Trivy** vulnerability scan, pushes **`ghcr.io/garpunkal/garpunkal-web:v1.0.<run>`** (or `ab-1234-<run>`), and creates a matching **Git tag** at `https://github.com/garpunkal/KubernetesSandbox/tags`.
+3. **Kargo** (`http://localhost:8088`) discovers the new image as Freight, **auto-promotes `qa`**, runs the **`http-smoke-test` `AnalysisTemplate`** (`kubectl get analysisrun -n garpunkal-web`), and marks it **Verified**.
 4. Click **Promote** on **`uat`**, then **`prod`** in Kargo — zero rebuild, exact same image digest!
 
 ### 3. Show GitOps & Drift Healing (Argo CD)

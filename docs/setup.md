@@ -25,13 +25,14 @@ git submodule update --remote site
 
 | File | Purpose |
 |------|---------|
-| `local/kind-config.yaml` | 3-node `kind` cluster (1 control-plane + 2 workers) |
-| `local/argocd-values.yaml` | Local Argo CD Helm values (`timeout.reconciliation: "30s"`) |
-| `local/vault.yaml` | Local dev HashiCorp Vault (in-memory stand-in for Azure Key Vault) |
-| `local/ingress-routes.yaml` | Traefik `Ingress` routes for `qa`/`uat`/`prod.localhost` |
-| `local/shared-api.yaml` | Companion API sharing `secret/shared/api` (`api.localhost`) |
-| `kargo/kargo-pipeline.yaml` | Kargo `Project`, `ProjectConfig` (`qa` auto-promote), `Warehouse`, and `qa → uat → prod` `Stage`s |
-| `argocd/applicationset.yaml` | Generates `garpunkal-qa`, `garpunkal-uat`, and `garpunkal-prod` |
+| `deployment/local/kind-config.yaml` | 3-node `kind` cluster (1 control-plane + 2 workers) |
+| `deployment/local/argocd-values.yaml` | Local Argo CD Helm values (`timeout.reconciliation: "30s"`) |
+| `deployment/local/vault.yaml` | Local dev HashiCorp Vault with `postStart` auto-seeder |
+| `deployment/local/ingress-routes.yaml` | Traefik `Ingress` routes for `qa`/`uat`/`prod.localhost` |
+| `deployment/kargo/kargo-pipeline.yaml` | Kargo `Project`, `ProjectConfig` (`qa` auto-promote), `Warehouse`, and `qa → uat → prod` `Stage`s |
+| `deployment/kargo/analysis-template.yaml` | `http-smoke-test` `AnalysisTemplate` (Argo Rollouts) |
+| `deployment/argocd/applicationset.yaml` | Generates `garpunkal-qa`, `garpunkal-uat`, and `garpunkal-prod` |
+| `deployment/argocd/shared-api-app.yaml` | Manages `deployment/helm/shared-api` via Argo CD |
 
 ## One-Command Bootstrap
 
