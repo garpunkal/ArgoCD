@@ -36,16 +36,45 @@
   function getSavedTheme() {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      return saved === "light" || saved === "black" ? saved : "dark";
+      if (saved === "light" || saved === "dark" || saved === "blue") return saved;
+      return "blue";
     } catch {
-      return "dark";
+      return "blue";
     }
   }
 
+  function syncArgoNativeTheme(nativeTheme) {
+    // 1. Update Argo CD's built-in view_preferences.theme in localStorage
+    try {
+      const raw = window.localStorage.getItem("view_preferences");
+      const prefs = raw ? JSON.parse(raw) : {};
+      if (prefs.theme !== nativeTheme) {
+        prefs.theme = nativeTheme;
+        window.localStorage.setItem("view_preferences", JSON.stringify(prefs));
+      }
+    } catch {}
+
+    // 2. Immediately flip Argo CD's .theme-light / .theme-dark wrapper classes without needing a reload
+    const fromCls = nativeTheme === "light" ? "theme-dark" : "theme-light";
+    const toCls = nativeTheme === "light" ? "theme-light" : "theme-dark";
+    [document.documentElement, document.body].forEach((el) => {
+      if (!el) return;
+      if (el.classList.contains(fromCls)) {
+        el.classList.remove(fromCls);
+        el.classList.add(toCls);
+      }
+    });
+    document.querySelectorAll(`.${fromCls}`).forEach((el) => {
+      el.classList.remove(fromCls);
+      el.classList.add(toCls);
+    });
+  }
+
   function applyGlobalTheme(next) {
-    const mode = next === "light" || next === "black" ? next : "dark";
+    const mode = next === "light" || next === "dark" || next === "blue" ? next : "blue";
     document.documentElement.setAttribute("data-dp-theme", mode);
     try { window.localStorage.setItem(THEME_STORAGE_KEY, mode); } catch {}
+    syncArgoNativeTheme(mode === "light" ? "light" : "dark");
     window.dispatchEvent(new CustomEvent("dp-theme-change", { detail: mode }));
     updateSidebarSwitcherActive(mode);
   }
@@ -58,7 +87,9 @@
       (document.head || document.documentElement).appendChild(style);
     }
     style.textContent = `
-      html[data-dp-theme="dark"] {
+      /* Only apply custom Argo CD-wide overrides for the custom "Blue" theme.
+         "Light" and "Dark" use Argo CD's 100% native built-in themes! */
+      html[data-dp-theme="blue"] {
         --gp-bg: #0a1017;
         --gp-surface: #131f2b;
         --gp-surface-2: #0d1620;
@@ -74,332 +105,90 @@
         --gp-card-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
         color-scheme: dark;
       }
-      html[data-dp-theme="black"] {
-        --gp-bg: #000000;
-        --gp-surface: #0b0e12;
-        --gp-surface-2: #050709;
-        --gp-elevated: #12171e;
-        --gp-hover: #1b222c;
-        --gp-border: #222933;
-        --gp-text: #e5e7eb;
-        --gp-heading: #ffffff;
-        --gp-muted: #9ca3af;
-        --gp-accent: #077da0;
-        --gp-accent-hover: #0990b8;
-        --gp-gold: #e3b440;
-        --gp-card-shadow: none;
-        color-scheme: dark;
-      }
-      html[data-dp-theme="light"] {
-        --gp-bg: #f4f6f9;
-        --gp-surface: #ffffff;
-        --gp-surface-2: #f8fafc;
-        --gp-elevated: #eef2f6;
-        --gp-hover: #e2e8f0;
-        --gp-border: #dbe2ea;
-        --gp-text: #334155;
-        --gp-heading: #0f172a;
-        --gp-muted: #64748b;
-        --gp-accent: #077da0;
-        --gp-accent-hover: #066582;
-        --gp-gold: #92400e;
-        --gp-card-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
-        color-scheme: light;
-      }
 
-      /* Page shell */
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) body,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .page,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .page__content-wrapper,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .settings-overview,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .application-resource-tree,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .application-details__tree,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .application-details__wrapper {
+      html[data-dp-theme="blue"] body,
+      html[data-dp-theme="blue"] .page,
+      html[data-dp-theme="blue"] .page__content-wrapper,
+      html[data-dp-theme="blue"] .applications-list,
+      html[data-dp-theme="blue"] .settings-overview,
+      html[data-dp-theme="blue"] .application-resource-tree,
+      html[data-dp-theme="blue"] .application-details__tree,
+      html[data-dp-theme="blue"] .application-details__wrapper {
         background: var(--gp-bg) !important;
         color: var(--gp-text) !important;
       }
-
-      /* Sidebar */
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar {
+      html[data-dp-theme="blue"] .sidebar {
         background: var(--gp-surface) !important;
         border-right: 1px solid var(--gp-border) !important;
         scrollbar-color: var(--gp-border) transparent;
         scrollbar-width: thin;
       }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar__nav-item {
+      html[data-dp-theme="blue"] .sidebar__nav-item {
         color: var(--gp-muted) !important;
         border-radius: 8px !important;
-        transition: background 0.15s ease, color 0.15s ease !important;
       }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar__nav-item i,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar__nav-item svg,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar__nav-item .sidebar__nav-item-icon {
-        opacity: 0.72 !important;
-        color: var(--gp-muted) !important;
-        visibility: visible !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar__nav-item--active i,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar__nav-item--active svg,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar__nav-item:hover i,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar__nav-item:hover svg {
-        opacity: 1 !important;
-        color: inherit !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar__nav-item--active,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sidebar__nav-item:hover {
+      html[data-dp-theme="blue"] .sidebar__nav-item--active,
+      html[data-dp-theme="blue"] .sidebar__nav-item:hover {
         background: var(--gp-elevated) !important;
-        color: var(--gp-accent) !important;
-      }
-      html[data-dp-theme="dark"] .sidebar__nav-item--active,
-      html[data-dp-theme="dark"] .sidebar__nav-item:hover,
-      html[data-dp-theme="black"] .sidebar__nav-item--active,
-      html[data-dp-theme="black"] .sidebar__nav-item:hover {
         color: var(--gp-gold) !important;
       }
-
-      /* Ensure black top spacer/bar matches active theme */
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .page__top-bar,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .application-details__top-bar,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__top-bar,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-header {
+      html[data-dp-theme="blue"] .top-bar,
+      html[data-dp-theme="blue"] .page__top-bar,
+      html[data-dp-theme="blue"] .application-details__top-bar,
+      html[data-dp-theme="blue"] .applications-list__top-bar,
+      html[data-dp-theme="blue"] .argo-header {
         background: var(--gp-surface) !important;
         border-bottom: 1px solid var(--gp-border) !important;
         color: var(--gp-text) !important;
         box-shadow: none !important;
       }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar__title,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar__breadcrumbs-last-item,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar a:not(.argo-button--base),
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar button:not(.argo-button--base):not(.argo-button--base-o) {
-        color: var(--gp-heading) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar .argo-button--base,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar .argo-button--base *,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar a.argo-button--base {
-        color: #ffffff !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar .argo-button--base-o {
-        color: var(--gp-heading) !important;
-        border-color: var(--gp-border) !important;
-        background: var(--gp-surface-2) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar__breadcrumbs a {
-        color: var(--gp-muted) !important;
-      }
-
-      /* Applications list cards */
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__entry {
+      html[data-dp-theme="blue"] .applications-list__entry {
         background: var(--gp-surface) !important;
         border-top: 1px solid var(--gp-border) !important;
         border-right: 1px solid var(--gp-border) !important;
         border-bottom: 1px solid var(--gp-border) !important;
         color: var(--gp-text) !important;
-        box-shadow: var(--gp-card-shadow) !important;
       }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__entry:hover {
-        background: var(--gp-surface) !important;
+      html[data-dp-theme="blue"] .applications-list__entry:hover {
+        background: var(--gp-elevated) !important;
         border-top-color: var(--gp-accent) !important;
         border-right-color: var(--gp-accent) !important;
         border-bottom-color: var(--gp-accent) !important;
       }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__title,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__entry .qe-label,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__info h4,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__info .row .columns.small-9 {
-        color: var(--gp-heading) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__info .row .columns.small-3 {
-        color: var(--gp-muted) !important;
-      }
-
-      /* Panels, tables, white-boxes, settings cards */
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .white-box,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .settings-overview__redirect-panel,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-table-list__row,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .application-status-panel,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .application-status-panel__item,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__body,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__header,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__wrapper,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .application-resource-tree__node,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .application-details__node,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .filter__item,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__filters-container {
+      html[data-dp-theme="blue"] .white-box,
+      html[data-dp-theme="blue"] .settings-overview__redirect-panel,
+      html[data-dp-theme="blue"] .argo-table-list__row,
+      html[data-dp-theme="blue"] .application-status-panel,
+      html[data-dp-theme="blue"] .application-status-panel__item,
+      html[data-dp-theme="blue"] .sliding-panel__body,
+      html[data-dp-theme="blue"] .sliding-panel__header,
+      html[data-dp-theme="blue"] .application-resource-tree__node,
+      html[data-dp-theme="blue"] .application-details__node,
+      html[data-dp-theme="blue"] .filter__item,
+      html[data-dp-theme="blue"] .applications-list__filters-container,
+      html[data-dp-theme="blue"] .popup-container,
+      html[data-dp-theme="blue"] .argo-popup {
         background: var(--gp-surface) !important;
         border-color: var(--gp-border) !important;
         color: var(--gp-text) !important;
       }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .white-box {
-        border-radius: 12px !important;
-        box-shadow: var(--gp-card-shadow) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .white-box__details-row .small-9,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .white-box__details-row > *,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .white-box__details-row span,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .white-box__details-row div,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-summary,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-summary *,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .settings-overview__redirect-panel h4,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .application-details__status-panel h6,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__header h4 {
-        color: var(--gp-heading) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .white-box__details-row .small-3,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .white-box__details-row .small-3 * {
-        color: var(--gp-muted) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-table-list__head,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .white-box__details-row .small-3,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .settings-overview__redirect-panel p,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .settings-overview__redirect-panel__content,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .settings-overview__redirect-panel__description,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .settings-overview__redirect-panel div {
-        color: var(--gp-muted) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .settings-overview__redirect-panel__title,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .settings-overview__redirect-panel h4,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .settings-overview__redirect-panel a {
-        color: var(--gp-accent) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-table-list__row:hover {
-        background: var(--gp-elevated) !important;
-      }
-
-      /* Inputs, dropdowns, search bars */
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) input:not(.dp-search),
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) select,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) textarea,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-field,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .select__value,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .search-bar,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__search,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__search input,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__search-wrapper,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .autocomplete,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .autocomplete__input,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .autocomplete__icon,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .autocomplete__shortcut,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .search-bar__icon,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .select__search,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar__action-search,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__search-bar,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__search-container,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar div:has(> input[placeholder*="Search"]),
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar [class*="search"],
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar__action kbd,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) kbd {
-        background: var(--gp-surface-2) !important;
-        border-color: var(--gp-border) !important;
-        color: var(--gp-heading) !important;
-      }
-      /* Modals / confirmation dialogs (Close Panel, Delete, etc.) */
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .popup-container,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .popup-container__header,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .popup-container__body,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .popup-container__footer,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-popup,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-popup__header,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-popup__body,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-popup__footer {
-        background: var(--gp-surface) !important;
-        border-color: var(--gp-border) !important;
-        color: var(--gp-text) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .popup-container__header,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .popup-container__header *,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-popup__header,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-popup__header * {
-        color: var(--gp-heading) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .popup-container__body,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-popup__body {
-        color: var(--gp-text) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .autocomplete__icon,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .autocomplete__shortcut,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__search .fa-search,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .top-bar .fa-search,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) kbd {
-        color: var(--gp-muted) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) input:not(.dp-search)::placeholder,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__search input::placeholder {
-        color: var(--gp-muted) !important;
-      }
-      /* Fix invisible text inside sliding panels (Refresh, Sync, App details) */
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__body label,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__body .argo-form-row__label,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__body .argo-checkbox,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__body .select,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__body h4,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__body p,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .sliding-panel__body span:not(.fa):not([style*="color"]),
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-form-row__label {
-        color: var(--gp-heading) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__entry .qe-label-list span,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__entry .applications-list__target-revision,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__entry [class*="tag"],
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .applications-list__entry [class*="label-list"] > * {
-        background: var(--gp-elevated) !important;
-        color: var(--gp-heading) !important;
-        border-color: var(--gp-border) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .select__list,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-dropdown__content {
-        background: var(--gp-surface) !important;
-        border: 1px solid var(--gp-border) !important;
-        color: var(--gp-text) !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-dropdown__content a,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .select__option {
-        color: var(--gp-text) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-dropdown__content a:hover,
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .select__option:hover {
-        background: var(--gp-elevated) !important;
-        color: var(--gp-heading) !important;
-      }
-
-      /* Tabs & Buttons */
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .tabs__nav-wrapper {
+      html[data-dp-theme="blue"] .tabs__nav-wrapper {
         background: var(--gp-surface) !important;
         border-bottom: 1px solid var(--gp-border) !important;
       }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .tabs__nav-wrapper .tabs__nav-item {
-        color: var(--gp-muted) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .tabs__nav-wrapper .tabs__nav-item.active {
-        color: var(--gp-heading) !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .tabs__indicator {
+      html[data-dp-theme="blue"] .tabs__indicator {
         background: var(--gp-accent) !important;
       }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-button--base {
+      html[data-dp-theme="blue"] .argo-button--base {
         background: var(--gp-accent) !important;
         border-color: var(--gp-accent) !important;
         color: #ffffff !important;
-        border-radius: 8px !important;
       }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-button--base:hover {
+      html[data-dp-theme="blue"] .argo-button--base:hover {
         background: var(--gp-accent-hover) !important;
       }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-button--base-o {
-        background: transparent !important;
-        border-color: var(--gp-border) !important;
-        color: var(--gp-text) !important;
-        border-radius: 8px !important;
-      }
-      html:is([data-dp-theme="dark"], [data-dp-theme="black"]) .argo-button--base-o:hover {
-        background: var(--gp-elevated) !important;
-        border-color: var(--gp-accent) !important;
-        color: var(--gp-heading) !important;
-      }
 
-      /* Compact horizontal sidebar theme switcher */
+      /* Compact horizontal sidebar theme switcher (always crisp in all 3 modes) */
       #dp-sidebar-theme {
         display: flex;
         flex-direction: row;
@@ -408,8 +197,8 @@
         gap: 4px;
         margin: 14px 14px 18px;
         padding: 4px;
-        background: var(--gp-elevated);
-        border: 1px solid var(--gp-border);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
         border-radius: 8px;
         order: -2 !important;
       }
@@ -418,7 +207,7 @@
         background: transparent;
         border: 1px solid transparent;
         border-radius: 6px;
-        color: var(--gp-muted);
+        color: rgba(255, 255, 255, 0.68);
         font-size: 13px;
         font-weight: 700;
         padding: 5px 0;
@@ -428,34 +217,22 @@
         transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
       }
       .dp-sb-theme-btn:hover {
-        background: var(--gp-elevated);
-        color: var(--gp-heading);
-      }
-      html[data-dp-theme="light"] #dp-sidebar-theme {
-        background: rgba(255, 255, 255, 0.10);
-        border-color: rgba(255, 255, 255, 0.18);
-      }
-      html[data-dp-theme="light"] .dp-sb-theme-btn {
-        color: rgba(255, 255, 255, 0.72);
-      }
-      html[data-dp-theme="light"] .dp-sb-theme-btn:hover {
-        background: rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.14);
         color: #ffffff;
-      }
-      html[data-dp-theme="light"] .dp-sb-theme-btn--active {
-        background: rgba(255, 255, 255, 0.25);
-        color: #ffffff;
-        border-color: rgba(255, 255, 255, 0.35);
       }
       .dp-sb-theme-btn--active {
-        background: var(--gp-surface);
-        color: var(--gp-accent);
-        border-color: var(--gp-border);
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.30);
       }
-      html[data-dp-theme="dark"] .dp-sb-theme-btn--active,
-      html[data-dp-theme="black"] .dp-sb-theme-btn--active {
-        color: var(--gp-gold);
+      html[data-dp-theme="blue"] #dp-sidebar-theme {
+        background: #172736;
+        border-color: #263e54;
+      }
+      html[data-dp-theme="blue"] .dp-sb-theme-btn--active {
+        background: #131f2b;
+        color: #e3b440;
+        border-color: #263e54;
       }
     `;
   }
@@ -476,9 +253,9 @@
     wrap.setAttribute("role", "group");
     wrap.setAttribute("aria-label", "Argo CD theme mode");
     const modes = [
-      { key: "light", label: "☀", title: "Light mode" },
-      { key: "dark", label: "◐", title: "Dark mode" },
-      { key: "black", label: "●", title: "Black mode" },
+      { key: "light", label: "☀", title: "Light (built-in Argo CD)" },
+      { key: "dark", label: "◐", title: "Dark (built-in Argo CD)" },
+      { key: "blue", label: "◆", title: "Blue (garpunkal.dev theme)" },
     ];
     for (const m of modes) {
       const btn = document.createElement("button");
@@ -794,19 +571,19 @@
         --dp-err-text: #991b1b;
         --dp-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
       }
-      .dp-page[data-theme="black"] {
-        --dp-bg: #000000;
-        --dp-surface: #0b0d10;
-        --dp-stage: #050709;
-        --dp-elevated: #12161c;
-        --dp-hover: #1b222c;
-        --dp-border: #222933;
-        --dp-divider: #1a2029;
-        --dp-heading: #ffffff;
-        --dp-text: #e5e7eb;
+      .dp-page[data-theme="dark"] {
+        --dp-bg: #171a1f;
+        --dp-surface: #22262c;
+        --dp-stage: #1a1e23;
+        --dp-elevated: #2c313a;
+        --dp-hover: #353b46;
+        --dp-border: #3a404a;
+        --dp-divider: #2e333b;
+        --dp-heading: #f3f4f6;
+        --dp-text: #d1d5db;
         --dp-muted: #9ca3af;
         --dp-accent: #077da0;
-        --dp-accent-soft: rgba(7, 125, 160, 0.65);
+        --dp-accent-soft: rgba(7, 125, 160, 0.55);
         --dp-link: #7dd3fc;
         --dp-link-hover: #ffffff;
         --dp-link-line: rgba(125, 211, 252, 0.4);
@@ -814,13 +591,13 @@
         --dp-link-muted-line: rgba(203, 213, 225, 0.35);
         --dp-kargo: #e3b440;
         --dp-kargo-bg: rgba(227, 180, 64, 0.08);
-        --dp-kargo-bg-hover: rgba(227, 180, 64, 0.22);
-        --dp-kargo-border: rgba(227, 180, 64, 0.42);
+        --dp-kargo-bg-hover: rgba(227, 180, 64, 0.20);
+        --dp-kargo-border: rgba(227, 180, 64, 0.38);
         --dp-kargo-hover-text: #fef08a;
         --dp-ok: #10b981;
         --dp-gold: #e3b440;
         --dp-err: #ef4444;
-        --dp-err-bg: #2a0707;
+        --dp-err-bg: #3b1212;
         --dp-err-text: #fecaca;
         --dp-shadow: none;
       }
@@ -1798,6 +1575,8 @@
   }
   function enhanceShell() {
     ensureGlobalThemeStyle();
+    const cur = getSavedTheme();
+    syncArgoNativeTheme(cur === "light" ? "light" : "dark");
     pinEnvironmentsFirst();
     ensureSidebarThemeSwitcher();
   }
