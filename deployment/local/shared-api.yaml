@@ -102,6 +102,10 @@ spec:
                 name: shared-key-secret
           ports:
             - containerPort: 80
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5"]
           volumeMounts:
             - name: nginx-conf
               mountPath: /etc/nginx/conf.d
