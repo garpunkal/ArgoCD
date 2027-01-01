@@ -16,14 +16,12 @@ Checks that Docker/Kubernetes is reachable, applies the local dev Vault auto-see
 | **garpunkal UAT** | http://garpunkal-uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **garpunkal PROD** | http://garpunkal-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **wall-astro QA** | http://wall-qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
-| **wall-astro UAT** | http://wall-uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
+| **wall-astro TEST** | http://wall-test.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **wall-astro PROD** | http://wall-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **videoposter QA** | http://videoposter-qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
 | **videoposter PROD** | http://videoposter-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **textreveal PROD** | http://textreveal-prod.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
-| **mask-animation QA** | http://mask-animation-qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
-| **mask-animation UAT** | http://mask-animation-uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
-| **mask-animation PROD** | http://mask-animation-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
+| **mask-animation PROD** | http://mask-animation-prod.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
 | **Argo CD UI** | https://localhost:8080 | `admin` / `admin` *(local sandbox only)* |
 | **Kargo UI** | http://localhost:8088 | `admin` / `admin` (`qa → uat → prod` pipeline) |
 | **Traefik Dashboard** | http://localhost:9000/dashboard/ | HTTP Routers & Services |

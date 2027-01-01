@@ -11,7 +11,7 @@ metadata:
 spec:
   promotionPolicies:
     - stageSelector:
-        name: qa
+        name: prod
       autoPromotionEnabled: true
   webhookReceivers:
     - name: github-ghcr
@@ -38,75 +38,6 @@ spec:
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage
 metadata:
-  name: qa
-  namespace: mask-animation
-spec:
-  requestedFreight:
-    - origin:
-        kind: Warehouse
-        name: mask-animation
-      sources:
-        direct: true
-  promotionTemplate:
-    spec:
-      steps:
-        - task:
-            kind: ClusterPromotionTask
-            name: promote-site
-          vars:
-            - name: siteDir
-              value: mask-animation
-            - name: imageRepo
-              value: ghcr.io/garpunkal/mask-animation
-            - name: env
-              value: qa
-            - name: argoApp
-              value: mask-animation-qa
-  verification:
-    analysisTemplates:
-      - name: http-smoke-test
-    args:
-      - name: url
-        value: http://mask-animation-qa.mask-animation-qa.svc.cluster.local/
----
-apiVersion: kargo.akuity.io/v1alpha1
-kind: Stage
-metadata:
-  name: uat
-  namespace: mask-animation
-spec:
-  requestedFreight:
-    - origin:
-        kind: Warehouse
-        name: mask-animation
-      sources:
-        stages:
-          - qa
-  promotionTemplate:
-    spec:
-      steps:
-        - task:
-            kind: ClusterPromotionTask
-            name: promote-site
-          vars:
-            - name: siteDir
-              value: mask-animation
-            - name: imageRepo
-              value: ghcr.io/garpunkal/mask-animation
-            - name: env
-              value: uat
-            - name: argoApp
-              value: mask-animation-uat
-  verification:
-    analysisTemplates:
-      - name: http-smoke-test
-    args:
-      - name: url
-        value: http://mask-animation-uat.mask-animation-uat.svc.cluster.local/
----
-apiVersion: kargo.akuity.io/v1alpha1
-kind: Stage
-metadata:
   name: prod
   namespace: mask-animation
 spec:
@@ -115,8 +46,7 @@ spec:
         kind: Warehouse
         name: mask-animation
       sources:
-        stages:
-          - uat
+        direct: true
   promotionTemplate:
     spec:
       steps:

@@ -27,7 +27,7 @@ if (Test-Path $envLocal) {
 
     if ($vars.ContainsKey("INFISICAL_CLIENT_ID") -and $vars.ContainsKey("INFISICAL_CLIENT_SECRET")) {
         Write-Host "Ensuring Infisical Cloud auth Secrets are applied in all 6 namespaces..." -ForegroundColor Cyan
-        foreach ($ns in @("garpunkal-qa", "garpunkal-uat", "garpunkal-prod", "wall-astro-qa", "wall-astro-uat", "wall-astro-prod", "videoposter-qa", "videoposter-prod", "textreveal-prod", "mask-animation-qa", "mask-animation-uat", "mask-animation-prod")) {
+        foreach ($ns in @("garpunkal-qa", "garpunkal-uat", "garpunkal-prod", "wall-astro-qa", "wall-astro-test", "wall-astro-prod", "videoposter-qa", "videoposter-prod", "textreveal-prod", "mask-animation-prod")) {
             kubectl -n $ns create secret generic infisical-auth `
                 --from-literal="clientId=$($vars['INFISICAL_CLIENT_ID'])" `
                 --from-literal="clientSecret=$($vars['INFISICAL_CLIENT_SECRET'])" `
@@ -50,13 +50,11 @@ Write-Host "  garpunkal QA      : http://garpunkal-qa.localhost:8000" -Foregroun
 Write-Host "  garpunkal UAT     : http://garpunkal-uat.localhost:8000" -ForegroundColor Yellow
 Write-Host "  garpunkal PROD    : http://garpunkal-prod.localhost:8000" -ForegroundColor Yellow
 Write-Host "  wall-astro QA     : http://wall-qa.localhost:8000" -ForegroundColor Yellow
-Write-Host "  wall-astro UAT    : http://wall-uat.localhost:8000" -ForegroundColor Yellow
+Write-Host "  wall-astro TEST   : http://wall-test.localhost:8000" -ForegroundColor Yellow
 Write-Host "  wall-astro PROD   : http://wall-prod.localhost:8000" -ForegroundColor Yellow
 Write-Host "  videoposter QA    : http://videoposter-qa.localhost:8000" -ForegroundColor Yellow
 Write-Host "  videoposter PROD  : http://videoposter-prod.localhost:8000" -ForegroundColor Yellow
 Write-Host "  textreveal PROD   : http://textreveal-prod.localhost:8000" -ForegroundColor Yellow
-Write-Host "  mask-animation QA : http://mask-animation-qa.localhost:8000" -ForegroundColor Yellow
-Write-Host "  mask-animation UAT: http://mask-animation-uat.localhost:8000" -ForegroundColor Yellow
 Write-Host "  mask-animation PRD: http://mask-animation-prod.localhost:8000" -ForegroundColor Yellow
 Write-Host ""
 

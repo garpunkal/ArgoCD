@@ -10,7 +10,7 @@ spec:
     - list:
         elements:
           - env: qa
-          - env: uat
+          - env: test
           - env: prod
   template:
     metadata:

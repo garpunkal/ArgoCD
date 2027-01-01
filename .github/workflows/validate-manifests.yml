@@ -37,7 +37,7 @@ jobs:
           set -e
           for site_dir in deployment/sites/*/; do
             site=$(basename "$site_dir")
-            for env in qa uat prod; do
+            for env in qa test uat prod; do
               if [ ! -f "${site_dir}values-${env}.yaml" ]; then
                 continue
               fi

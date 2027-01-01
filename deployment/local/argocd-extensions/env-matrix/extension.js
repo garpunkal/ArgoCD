@@ -19,9 +19,10 @@
     err: "#ef4444",
   };
 
-  const ENVS = ["qa", "uat", "prod"];
+  const ENVS = ["qa", "test", "uat", "prod"];
   const ENV_META = {
     qa: { label: "QA", color: THEME.text, bg: THEME.elevated },
+    test: { label: "TEST", color: THEME.text, bg: THEME.elevated },
     uat: { label: "UAT", color: THEME.text, bg: THEME.elevated },
     prod: { label: "PROD", color: THEME.text, bg: THEME.elevated },
   };
@@ -518,8 +519,8 @@
     let issueCount = 0;
 
     for (const app of apps) {
-      const site = app?.metadata?.labels?.app || app?.metadata?.name?.replace(/-(qa|uat|prod)$/, "");
-      const env = app?.metadata?.labels?.env || (app?.metadata?.name?.match(/-(qa|uat|prod)$/) || [])[1];
+      const site = app?.metadata?.labels?.app || app?.metadata?.name?.replace(/-(qa|test|uat|prod)$/, "");
+      const env = app?.metadata?.labels?.env || (app?.metadata?.name?.match(/-(qa|test|uat|prod)$/) || [])[1];
       const health = app?.status?.health?.status || "Unknown";
       const sync = app?.status?.sync?.status || "Unknown";
       if (health === "Healthy") healthyCount++;
@@ -1138,7 +1139,7 @@
               visibleSites.map((site) => {
                 const presentEnvs = ENVS.filter((e) => !!sitesMap[site][e]);
                 const firstAppName = presentEnvs.length > 0 ? sitesMap[site][presentEnvs[0]]?.metadata?.name || site : site;
-                const searchPrefix = firstAppName.replace(/-(qa|uat|prod)$/, "");
+                const searchPrefix = firstAppName.replace(/-(qa|test|uat|prod)$/, "");
                 const stageTags = presentEnvs.map((e) => extractTag(sitesMap[site][e]));
                 const uniqueTags = Array.from(new Set(stageTags.filter((t) => t && t !== "—")));
                 const headEnv = presentEnvs[0];
@@ -1378,7 +1379,7 @@
   function ReleaseSecurityTab(props) {
     const app = props.application || props.resource || {};
     const name = app?.metadata?.name || "—";
-    const site = app?.metadata?.labels?.app || name.replace(/-(qa|uat|prod)$/, "");
+    const site = app?.metadata?.labels?.app || name.replace(/-(qa|test|uat|prod)$/, "");
     const image = extractImage(app) || "—";
     const tag = extractTag(app);
     const pkg = extractPkgName(app);

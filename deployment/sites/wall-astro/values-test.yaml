@@ -1,4 +1,4 @@
-envName: uat
+envName: test
 envColor: "#38bdf8"
 replicaCount: 2
 
@@ -7,7 +7,7 @@ image:
   tag: wall-v1.0.6
 
 ingress:
-  host: wall-uat.localhost
+  host: wall-test.localhost
 
 vault:
-  secretKeyPath: "wall-astro/uat"
+  secretKeyPath: "wall-astro/test"

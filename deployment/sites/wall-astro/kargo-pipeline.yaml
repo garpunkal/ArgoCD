@@ -72,7 +72,7 @@ spec:
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage
 metadata:
-  name: uat
+  name: test
   namespace: wall-astro
 spec:
   requestedFreight:
@@ -94,15 +94,15 @@ spec:
             - name: imageRepo
               value: ghcr.io/garpunkal/wall-astro
             - name: env
-              value: uat
+              value: test
             - name: argoApp
-              value: wall-astro-uat
+              value: wall-astro-test
   verification:
     analysisTemplates:
       - name: http-smoke-test
     args:
       - name: url
-        value: http://wall-astro-uat.wall-astro-uat.svc.cluster.local/api/sources
+        value: http://wall-astro-test.wall-astro-test.svc.cluster.local/api/sources
 ---
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage
@@ -116,7 +116,7 @@ spec:
         name: wall-astro
       sources:
         stages:
-          - uat
+          - test
   promotionTemplate:
     spec:
       steps:
