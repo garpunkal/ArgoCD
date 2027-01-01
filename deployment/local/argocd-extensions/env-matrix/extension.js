@@ -127,18 +127,16 @@
     const [syncing, setSyncing] = React.useState({});
     const [mode, setMode] = React.useState(() => {
       try {
-        return window.localStorage.getItem("dp-theme") === "light" ? "light" : "dark";
+        const saved = window.localStorage.getItem("dp-theme");
+        return saved === "light" || saved === "black" ? saved : "dark";
       } catch {
         return "dark";
       }
     });
 
-    const toggleMode = React.useCallback(() => {
-      setMode((prev) => {
-        const next = prev === "dark" ? "light" : "dark";
-        try { window.localStorage.setItem("dp-theme", next); } catch {}
-        return next;
-      });
+    const chooseMode = React.useCallback((next) => {
+      setMode(next);
+      try { window.localStorage.setItem("dp-theme", next); } catch {}
     }, []);
 
     const load = React.useCallback(async () => {
@@ -251,7 +249,7 @@
         --dp-err-text: #fecaca;
         --dp-shadow: none;
 
-        padding: 26px 32px 56px;
+        padding: 36px 32px 56px;
         font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
         background: var(--dp-bg);
         color: var(--dp-text);
@@ -287,6 +285,36 @@
         --dp-err-bg: #fef2f2;
         --dp-err-text: #991b1b;
         --dp-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+      }
+      .dp-page[data-theme="black"] {
+        --dp-bg: #000000;
+        --dp-surface: #0b0d10;
+        --dp-stage: #050709;
+        --dp-elevated: #12161c;
+        --dp-hover: #1b222c;
+        --dp-border: #222933;
+        --dp-divider: #1a2029;
+        --dp-heading: #ffffff;
+        --dp-text: #e5e7eb;
+        --dp-muted: #9ca3af;
+        --dp-accent: #077da0;
+        --dp-accent-soft: rgba(7, 125, 160, 0.65);
+        --dp-link: #7dd3fc;
+        --dp-link-hover: #ffffff;
+        --dp-link-line: rgba(125, 211, 252, 0.4);
+        --dp-link-muted: #cbd5e1;
+        --dp-link-muted-line: rgba(203, 213, 225, 0.35);
+        --dp-kargo: #e3b440;
+        --dp-kargo-bg: rgba(227, 180, 64, 0.08);
+        --dp-kargo-bg-hover: rgba(227, 180, 64, 0.22);
+        --dp-kargo-border: rgba(227, 180, 64, 0.42);
+        --dp-kargo-hover-text: #fef08a;
+        --dp-ok: #10b981;
+        --dp-gold: #e3b440;
+        --dp-err: #ef4444;
+        --dp-err-bg: #2a0707;
+        --dp-err-text: #fecaca;
+        --dp-shadow: none;
       }
       @keyframes dp-pulse {
         0%, 100% { opacity: 1; }
@@ -704,13 +732,24 @@
           "div",
           { className: "dp-header-actions" },
           h(
-            "button",
-            {
-              onClick: toggleMode,
-              className: "dp-theme-btn",
-              title: mode === "dark" ? "Switch to light mode" : "Switch to dark mode",
-            },
-            mode === "dark" ? "☀ Light" : "☾ Dark"
+            "div",
+            { className: "dp-seg", role: "group", "aria-label": "Theme mode" },
+            ...[
+              { key: "light", label: "☀ Light" },
+              { key: "dark", label: "◐ Dark" },
+              { key: "black", label: "● Black" },
+            ].map((t) =>
+              h(
+                "button",
+                {
+                  key: t.key,
+                  onClick: () => chooseMode(t.key),
+                  className: "dp-seg-btn" + (mode === t.key ? " dp-seg-btn--active" : ""),
+                  title: `Switch to ${t.key} mode`,
+                },
+                t.label
+              )
+            )
           ),
           h(
             "a",
