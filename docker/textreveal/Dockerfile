@@ -1,6 +1,6 @@
 # Multi-stage build for TextReveal (static Vite demo) served via nginx:alpine.
 # Uses --base=/ so assets resolve from root (zero changes to garpunkal/TextReveal).
-FROM node:22-slim AS builder
+FROM node:26-slim AS builder
 WORKDIR /app
 
 COPY sites/textreveal/src/package.json sites/textreveal/src/package-lock.json ./
