@@ -3,7 +3,7 @@ envColor: "#10b981"
 replicaCount: 2
 
 rollout:
-  enabled: true
+  enabled: false
 
 image:
   repository: ghcr.io/garpunkal/garpunkal-web

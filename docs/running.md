@@ -14,11 +14,11 @@ Checks that Docker/Kubernetes is reachable, applies the local dev Vault auto-see
 |---------|-----|---------------|
 | **QA (via Traefik)** | http://qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
 | **UAT (via Traefik)** | http://uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
-| **PROD (via Traefik)** | http://prod.localhost:8000 | 2 replicas (manual promote in Kargo, canary Rollout) |
+| **PROD (via Traefik)** | http://prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **Shared Key API (JSON)** | http://api.localhost:8000 | 2 replicas (reads the shared `secret/shared/api` key) |
 | **wall-astro QA** | http://wall-qa.localhost:8000 | 2 replicas (auto-promoted by Kargo) |
 | **wall-astro UAT** | http://wall-uat.localhost:8000 | 2 replicas (manual promote in Kargo) |
-| **wall-astro PROD** | http://wall-prod.localhost:8000 | 2 replicas (manual promote in Kargo, canary Rollout) |
+| **wall-astro PROD** | http://wall-prod.localhost:8000 | 2 replicas (manual promote in Kargo) |
 | **Argo CD UI** | https://localhost:8080 | `admin` / `admin` *(local sandbox only)* |
 | **Kargo UI** | http://localhost:8088 | `admin` / `admin` (`qa → uat → prod` pipeline) |
 | **Traefik Dashboard** | http://localhost:9000/dashboard/ | HTTP Routers & Services |
