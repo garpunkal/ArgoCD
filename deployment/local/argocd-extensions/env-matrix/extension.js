@@ -925,7 +925,7 @@
                         className: "dp-kargo-link",
                         title: `Open ${site} promotion pipeline in Kargo`,
                       },
-                      "Open Kargo Pipeline ↗"
+                      "Kargo ↗"
                     )
                   ),
                   h("div", { className: "dp-track" }, ...stageNodes)
