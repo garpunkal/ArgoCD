@@ -6,16 +6,8 @@ configs:
   cm:
     # Fast polling for local demo (typically 180s + GitHub/ADO webhooks in prod)
     timeout.reconciliation: "30s"
-    # Authenticated proxy to least-privilege kargo-promoter service (creates Kargo Promotion CRDs)
-    extension.config: |
-      extensions:
-        - name: kargo-promoter
-          backend:
-            services:
-              - url: http://kargo-promoter.argocd.svc.cluster.local:8080
   params:
     server.insecure: false
-    server.enable.proxy.extension: true
   # Base layout/status rules (Light / Dark / Black palette is injected dynamically by extension.js)
   styles: |
     .sidebar__nav-container,
