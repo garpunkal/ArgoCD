@@ -38,6 +38,9 @@ jobs:
           for site_dir in deployment/sites/*/; do
             site=$(basename "$site_dir")
             for env in qa uat prod; do
+              if [ ! -f "${site_dir}values-${env}.yaml" ]; then
+                continue
+              fi
               echo "Rendering $site-$env..."
               helm template "$site-$env" deployment/common/helm/web-app \
                 -f "${site_dir}values.yaml" \

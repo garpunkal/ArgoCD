@@ -27,7 +27,7 @@ if (Test-Path $envLocal) {
 
     if ($vars.ContainsKey("INFISICAL_CLIENT_ID") -and $vars.ContainsKey("INFISICAL_CLIENT_SECRET")) {
         Write-Host "Ensuring Infisical Cloud auth Secrets are applied in all 6 namespaces..." -ForegroundColor Cyan
-        foreach ($ns in @("garpunkal-qa", "garpunkal-uat", "garpunkal-prod", "wall-astro-qa", "wall-astro-uat", "wall-astro-prod", "videoposter-qa", "videoposter-uat", "videoposter-prod", "textreveal-qa", "textreveal-uat", "textreveal-prod")) {
+        foreach ($ns in @("garpunkal-qa", "garpunkal-uat", "garpunkal-prod", "wall-astro-qa", "wall-astro-uat", "wall-astro-prod", "videoposter-qa", "videoposter-prod", "textreveal-prod")) {
             kubectl -n $ns create secret generic infisical-auth `
                 --from-literal="clientId=$($vars['INFISICAL_CLIENT_ID'])" `
                 --from-literal="clientSecret=$($vars['INFISICAL_CLIENT_SECRET'])" `
@@ -53,10 +53,7 @@ Write-Host "  wall-astro QA     : http://wall-qa.localhost:8000" -ForegroundColo
 Write-Host "  wall-astro UAT    : http://wall-uat.localhost:8000" -ForegroundColor Yellow
 Write-Host "  wall-astro PROD   : http://wall-prod.localhost:8000" -ForegroundColor Yellow
 Write-Host "  videoposter QA    : http://videoposter-qa.localhost:8000" -ForegroundColor Yellow
-Write-Host "  videoposter UAT   : http://videoposter-uat.localhost:8000" -ForegroundColor Yellow
 Write-Host "  videoposter PROD  : http://videoposter-prod.localhost:8000" -ForegroundColor Yellow
-Write-Host "  textreveal QA     : http://textreveal-qa.localhost:8000" -ForegroundColor Yellow
-Write-Host "  textreveal UAT    : http://textreveal-uat.localhost:8000" -ForegroundColor Yellow
 Write-Host "  textreveal PROD   : http://textreveal-prod.localhost:8000" -ForegroundColor Yellow
 Write-Host ""
 

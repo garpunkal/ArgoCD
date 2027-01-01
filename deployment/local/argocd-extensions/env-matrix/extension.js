@@ -652,10 +652,12 @@
               "div",
               { className: "dp-list" },
               visibleSites.map((site) => {
+                const presentEnvs = ENVS.filter((e) => !!sitesMap[site][e]);
+                const trackTemplate = presentEnvs.map(() => "minmax(0, 1fr)").join(" 44px ");
                 const stageNodes = [];
-                ENVS.forEach((env, idx) => {
+                presentEnvs.forEach((env, idx) => {
                   const app = sitesMap[site][env];
-                  const prevEnv = idx > 0 ? ENVS[idx - 1] : null;
+                  const prevEnv = idx > 0 ? presentEnvs[idx - 1] : null;
                   const prevApp = prevEnv ? sitesMap[site][prevEnv] : null;
                   const tag = app ? extractTag(app) : "—";
                   const prevTag = prevApp ? extractTag(prevApp) : "—";
@@ -677,17 +679,6 @@
                         )
                       )
                     );
-                  }
-
-                  if (!app) {
-                    stageNodes.push(
-                      h(
-                        "div",
-                        { key: `${site}-${env}`, className: "dp-stage", style: { borderLeftColor: THEME.border, justifyContent: "center", alignItems: "center", color: THEME.muted, fontSize: "12px" } },
-                        `${ENV_META[env].label} not configured`
-                      )
-                    );
-                    return;
                   }
 
                   const appName = app.metadata.name;
@@ -789,7 +780,7 @@
                       "Open Kargo Pipeline ↗"
                     )
                   ),
-                  h("div", { className: "dp-track" }, ...stageNodes)
+                  h("div", { className: "dp-track", style: { gridTemplateColumns: trackTemplate } }, ...stageNodes)
                 );
               })
             )

@@ -11,7 +11,7 @@ metadata:
 spec:
   promotionPolicies:
     - stageSelector:
-        name: qa
+        name: prod
       autoPromotionEnabled: true
   webhookReceivers:
     - name: github-ghcr
@@ -38,75 +38,6 @@ spec:
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage
 metadata:
-  name: qa
-  namespace: textreveal
-spec:
-  requestedFreight:
-    - origin:
-        kind: Warehouse
-        name: textreveal
-      sources:
-        direct: true
-  promotionTemplate:
-    spec:
-      steps:
-        - task:
-            kind: ClusterPromotionTask
-            name: promote-site
-          vars:
-            - name: siteDir
-              value: textreveal
-            - name: imageRepo
-              value: ghcr.io/garpunkal/textreveal
-            - name: env
-              value: qa
-            - name: argoApp
-              value: textreveal-qa
-  verification:
-    analysisTemplates:
-      - name: http-smoke-test
-    args:
-      - name: url
-        value: http://textreveal-qa.textreveal-qa.svc.cluster.local/
----
-apiVersion: kargo.akuity.io/v1alpha1
-kind: Stage
-metadata:
-  name: uat
-  namespace: textreveal
-spec:
-  requestedFreight:
-    - origin:
-        kind: Warehouse
-        name: textreveal
-      sources:
-        stages:
-          - qa
-  promotionTemplate:
-    spec:
-      steps:
-        - task:
-            kind: ClusterPromotionTask
-            name: promote-site
-          vars:
-            - name: siteDir
-              value: textreveal
-            - name: imageRepo
-              value: ghcr.io/garpunkal/textreveal
-            - name: env
-              value: uat
-            - name: argoApp
-              value: textreveal-uat
-  verification:
-    analysisTemplates:
-      - name: http-smoke-test
-    args:
-      - name: url
-        value: http://textreveal-uat.textreveal-uat.svc.cluster.local/
----
-apiVersion: kargo.akuity.io/v1alpha1
-kind: Stage
-metadata:
   name: prod
   namespace: textreveal
 spec:
@@ -115,8 +46,7 @@ spec:
         kind: Warehouse
         name: textreveal
       sources:
-        stages:
-          - uat
+        direct: true
   promotionTemplate:
     spec:
       steps:
