@@ -9,8 +9,5 @@ image:
 vault:
   secretKeyPath: "garpunkal/uat"
 
-secretStore:
-  environmentSlug: staging
-
 ingress:
   host: garpunkal-uat.localhost

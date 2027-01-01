@@ -28,7 +28,7 @@ Checks that Docker/Kubernetes is reachable, applies the local dev Vault auto-see
 
 ## Rotating Secrets (Infisical Cloud)
 
-Secrets are stored persistently in **Infisical Cloud** (`dev` → `qa`, `staging` → `uat`, `prod` → `prod`) and synced into all 6 namespaces every `10s` by **External Secrets Operator**.
+Secrets are stored persistently in **Infisical Cloud** (single `dev` environment shared across `qa`, `uat`, and `prod` for the sandbox) and synced into all 6 namespaces every `10s` by **External Secrets Operator**.
 
 Rotate `SHARED_KEY` across **all 6 apps** (`garpunkal-{qa,uat,prod}`, `wall-astro-{qa,uat,prod}`):
 

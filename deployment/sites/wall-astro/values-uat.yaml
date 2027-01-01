@@ -6,9 +6,6 @@ image:
   repository: ghcr.io/garpunkal/wall-astro
   tag: wall-v1.0.6
 
-secretStore:
-  environmentSlug: staging
-
 ingress:
   host: wall-uat.localhost
 

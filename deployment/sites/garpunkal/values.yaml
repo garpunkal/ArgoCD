@@ -22,8 +22,8 @@ resources:
     memory: 64Mi
 
 secretStore:
-  provider: infisical
   projectSlug: kubernetes-sandbox-gk8-e
+  environmentSlug: dev
 
 externalSecret:
   targetSecretName: garpunkal-secret

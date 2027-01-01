@@ -36,8 +36,8 @@ $login = Invoke-RestMethod -Method Post -Uri "$hostApi/v1/auth/universal-auth/lo
 
 $headers = @{ Authorization = "Bearer $($login.accessToken)" }
 
-Write-Host "Rotating SHARED_KEY in Infisical ($slug) -> $Value" -ForegroundColor Cyan
-foreach ($envSlug in @("dev", "staging", "prod")) {
+Write-Host "Rotating SHARED_KEY in Infisical ($slug / dev) -> $Value" -ForegroundColor Cyan
+foreach ($envSlug in @("dev")) {
     $body = @{
         workspaceSlug = $slug
         environment   = $envSlug
