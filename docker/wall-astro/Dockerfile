@@ -1,7 +1,7 @@
 # Multi-stage build for wall-astro (Astro 7 SSR with @astrojs/node + sharp).
 # Built directly from the read-only wall-astro submodule with zero changes to that repo.
 # Runtime wraps entry.mjs with badge-proxy.mjs to inject the shared /env-badge.js widget.
-FROM node:22-slim AS builder
+FROM node:26-slim AS builder
 WORKDIR /app
 
 COPY sites/wall-astro/package.json sites/wall-astro/package-lock.json ./
@@ -10,7 +10,7 @@ RUN npm ci
 COPY sites/wall-astro/ ./
 RUN npm run build
 
-FROM node:22-slim AS runner
+FROM node:26-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
