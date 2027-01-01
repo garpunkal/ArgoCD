@@ -21,9 +21,9 @@
 
   const ENVS = ["qa", "uat", "prod"];
   const ENV_META = {
-    qa: { label: "QA", color: THEME.gold, bg: "rgba(227, 180, 64, 0.12)" },
-    uat: { label: "UAT", color: THEME.teal, bg: "rgba(7, 125, 160, 0.16)" },
-    prod: { label: "PROD", color: THEME.ok, bg: "rgba(16, 185, 129, 0.12)" },
+    qa: { label: "QA", color: THEME.text, bg: THEME.elevated },
+    uat: { label: "UAT", color: THEME.text, bg: THEME.elevated },
+    prod: { label: "PROD", color: THEME.text, bg: THEME.elevated },
   };
 
   const REPO_URL = "https://github.com/garpunkal/KubernetesSandbox";
@@ -465,7 +465,7 @@
                                       href: openUrl,
                                       target: "_blank",
                                       rel: "noreferrer",
-                                      style: { color: ENV_META[env].color, textDecoration: "none", fontWeight: 700 },
+                                      style: { color: THEME.teal, textDecoration: "none", fontWeight: 700 },
                                     },
                                     "Open ↗"
                                   ),
