@@ -192,7 +192,7 @@ resource esoSharedKvRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = 
     principalId: esoIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
-}]
+}
 
 // ---------------------------------------------------------------------------
 // Outputs
