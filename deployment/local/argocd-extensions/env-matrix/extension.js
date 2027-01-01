@@ -438,6 +438,28 @@
     return m ? parseInt(m[1], 10) : null;
   }
 
+  function formatRelativeTime(iso) {
+    if (!iso) return "—";
+    const ts = Date.parse(iso);
+    if (!Number.isFinite(ts)) return "—";
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 60) return `${diffSec}s ago`;
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr}h ago`;
+    const diffDay = Math.floor(diffHr / 24);
+    return `${diffDay}d ago`;
+  }
+
+  function extractDeployedAt(app) {
+    const opFinished = app?.status?.operationState?.finishedAt;
+    if (opFinished) return opFinished;
+    const hist = app?.status?.history || [];
+    if (hist.length > 0) return hist[hist.length - 1]?.deployedAt || null;
+    return null;
+  }
+
   function extractPkgName(app) {
     const first = extractImage(app);
     const match = first.match(/\/([^/:]+)(?::|$)/);
@@ -1064,10 +1086,13 @@
       .dp-stage-foot {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
         gap: 8px;
         padding: 8px 12px;
         border-top: 1px solid var(--dp-divider);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--dp-muted);
       }
       .dp-stage-links {
         display: flex;
@@ -1310,9 +1335,54 @@
                                 target: "_blank",
                                 rel: "noreferrer",
                                 className: "dp-head-icon",
-                                title: `Open Kargo promote drawer for ${prevTag} → ${ENV_META[env].label}`,
+                                title: `Promote ${prevTag} → ${ENV_META[env].label} in Kargo`,
                               },
-                              "Promote ↗"
+                              h(
+                                "svg",
+                                {
+                                  width: 13,
+                                  height: 13,
+                                  viewBox: "0 0 24 24",
+                                  fill: "none",
+                                  stroke: "currentColor",
+                                  strokeWidth: 2,
+                                  strokeLinecap: "round",
+                                  strokeLinejoin: "round",
+                                  style: { display: "block" },
+                                },
+                                h("path", { d: "M1 3h15v13H1z" }),
+                                h("path", { d: "M16 8h4l3 3v5h-7V8z" }),
+                                h("circle", { cx: 5.5, cy: 18.5, r: 2.5 }),
+                                h("circle", { cx: 18.5, cy: 18.5, r: 2.5 })
+                              )
+                            ),
+                          openUrl &&
+                            h(
+                              "a",
+                              {
+                                href: openUrl,
+                                target: "_blank",
+                                rel: "noreferrer",
+                                className: "dp-head-icon",
+                                title: `Open ${openUrl}`,
+                              },
+                              h(
+                                "svg",
+                                {
+                                  width: 13,
+                                  height: 13,
+                                  viewBox: "0 0 24 24",
+                                  fill: "none",
+                                  stroke: "currentColor",
+                                  strokeWidth: 2,
+                                  strokeLinecap: "round",
+                                  strokeLinejoin: "round",
+                                  style: { display: "block" },
+                                },
+                                h("circle", { cx: 12, cy: 12, r: 10 }),
+                                h("path", { d: "M2 12h20" }),
+                                h("path", { d: "M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" })
+                              )
                             ),
                           h(
                             "a",
@@ -1379,17 +1449,8 @@
                       ),
                       h(
                         "div",
-                        { className: "dp-stage-foot" },
-                        h(
-                          "div",
-                          { className: "dp-stage-links" },
-                          openUrl &&
-                            h(
-                              "a",
-                              { href: openUrl, target: "_blank", rel: "noreferrer", className: "dp-link", title: `Open ${openUrl}` },
-                              "Open ↗"
-                            )
-                        )
+                        { className: "dp-stage-foot", title: extractDeployedAt(app) ? new Date(extractDeployedAt(app)).toLocaleString() : "No deployment timestamp" },
+                        `Deployed ${formatRelativeTime(extractDeployedAt(app))}`
                       )
                     )
                   );
@@ -1424,9 +1485,8 @@
                             ? [
                                 h("span", { key: "p", className: "dp-diff-plus" }, `+${maxDelta}`),
                                 h("span", { key: "m", className: "dp-diff-minus" }, `-${maxDelta}`),
-                                h("span", { key: "t", className: "dp-diff-text" }, `${ENV_META[headEnv].label} ahead`),
                               ]
-                            : h("span", { className: "dp-diff-minus" }, `≠ ${uniqueTags.length} versions`)
+                            : h("span", { className: "dp-diff-minus" }, `≠ ${uniqueTags.length}`)
                         )
                     ),
                     h(
