@@ -118,7 +118,7 @@
     const [error, setError] = React.useState(null);
     const [updatedAt, setUpdatedAt] = React.useState(null);
     const [search, setSearch] = React.useState("");
-    const [filter, setFilter] = React.useState("all"); // all | issues | drift
+    const [filter, setFilter] = React.useState("all"); // all | issues
     const [syncing, setSyncing] = React.useState({});
     const [sharedKeys, setSharedKeys] = React.useState({}); // appName -> { ok, value }
 
@@ -193,7 +193,6 @@
     let healthyCount = 0;
     let syncedCount = 0;
     let issueCount = 0;
-    let driftCount = 0;
 
     for (const app of apps) {
       const site = app?.metadata?.labels?.app || app?.metadata?.name?.replace(/-(qa|uat|prod)$/, "");
@@ -216,14 +215,6 @@
     const allKeysMatch = consensusKey && allKeyValues.every((v) => v === consensusKey);
 
     const allSiteNames = Object.keys(sitesMap).sort();
-    for (const site of allSiteNames) {
-      const qaTag = sitesMap[site].qa ? extractTag(sitesMap[site].qa) : null;
-      for (const env of ["uat", "prod"]) {
-        if (sitesMap[site][env] && qaTag && qaTag !== "—" && extractTag(sitesMap[site][env]) !== qaTag) {
-          driftCount++;
-        }
-      }
-    }
 
     const q = search.trim().toLowerCase();
     const visibleSites = allSiteNames.filter((site) => {
@@ -234,10 +225,6 @@
           if (!a) return false;
           return a?.status?.health?.status !== "Healthy" || a?.status?.sync?.status !== "Synced";
         });
-      }
-      if (filter === "drift") {
-        const qaTag = sitesMap[site].qa ? extractTag(sitesMap[site].qa) : null;
-        return ["uat", "prod"].some((env) => sitesMap[site][env] && qaTag && qaTag !== "—" && extractTag(sitesMap[site][env]) !== qaTag);
       }
       return true;
     });
@@ -335,7 +322,6 @@
         statCard("Total Apps", apps.length, THEME.teal),
         statCard("Healthy", healthyCount, THEME.ok),
         statCard("Synced", syncedCount, THEME.gold),
-        statCard("Drift vs QA", driftCount, driftCount > 0 ? THEME.gold : THEME.border),
         statCard("Issues", issueCount, issueCount > 0 ? THEME.err : THEME.border),
         statCard("Shared Key", consensusKey ? (allKeysMatch ? "MATCH" : "DRIFT") : "—", allKeysMatch ? THEME.ok : THEME.gold)
       ),
@@ -360,8 +346,7 @@
           },
         }),
         filterBtn("all", `All (${allSiteNames.length})`),
-        filterBtn("issues", "Issues Only"),
-        filterBtn("drift", "Needs Promote")
+        filterBtn("issues", "Issues Only")
       ),
       error &&
         h(
@@ -416,7 +401,6 @@
                       h("td", { colSpan: 4, style: { padding: "24px", textAlign: "center", color: THEME.muted } }, "No matching sites.")
                     )
                   : visibleSites.map((site) => {
-                      const qaTag = sitesMap[site].qa ? extractTag(sitesMap[site].qa) : null;
                       return h(
                         "tr",
                         { key: site, style: { borderTop: `1px solid ${THEME.border}` } },
@@ -435,7 +419,6 @@
                           const sync = app?.status?.sync?.status || "Unknown";
                           const tag = extractTag(app);
                           const openUrl = extractUrl(app);
-                          const isDrift = env !== "qa" && qaTag && qaTag !== "—" && tag !== qaTag;
                           const sk = sharedKeys[appName];
                           const skMatch = sk && sk.ok && consensusKey && sk.value === consensusKey;
 
@@ -447,7 +430,6 @@
                                 padding: "14px 18px",
                                 borderLeft: `1px solid ${THEME.border}`,
                                 verticalAlign: "top",
-                                background: isDrift ? "rgba(227, 180, 64, 0.06)" : "transparent",
                               },
                             },
                             h(
@@ -458,7 +440,6 @@
                                 { style: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" } },
                                 pill(health, statusColor(health)),
                                 pill(sync, statusColor(sync)),
-                                isDrift && pill("Needs Promote", THEME.gold),
                                 sk && sk.ok && pill(skMatch ? "Key OK" : "Key Drift", skMatch ? THEME.ok : THEME.gold)
                               ),
                               h(
