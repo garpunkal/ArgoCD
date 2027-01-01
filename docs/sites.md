@@ -1,6 +1,6 @@
 # Hosted Sites & Webhooks
 
-All 4 sites live as **read-only Git submodules** under `sites/` (zero changes to upstream repos) and share one CI template, one Helm chart, and one Kargo `ClusterPromotionTask`.
+All 5 sites live as **read-only Git submodules** under `sites/` (zero changes to upstream repos) and share one CI template, one Helm chart, and one Kargo `ClusterPromotionTask`.
 
 ## Sites & URLs
 
@@ -8,8 +8,9 @@ All 4 sites live as **read-only Git submodules** under `sites/` (zero changes to
 |------|-----------|------------|--------------|----|-----|------|
 | **`garpunkal.dev`** | `sites/garpunkal` | `gp-` | Static Astro → `nginx:alpine` | http://garpunkal-qa.localhost:8000 | http://garpunkal-uat.localhost:8000 | http://garpunkal-prod.localhost:8000 |
 | **`wall-astro`** | `sites/wall-astro` | `wall-` | Astro 7 SSR → `node:22-slim` | http://wall-qa.localhost:8000 | http://wall-uat.localhost:8000 | http://wall-prod.localhost:8000 |
-| **`videoposter`** | `sites/videoposter` | `vp-` | Static Vite (`--base=/`) → `nginx:alpine` | http://videoposter-qa.localhost:8000 | http://videoposter-uat.localhost:8000 | http://videoposter-prod.localhost:8000 |
-| **`textreveal`** | `sites/textreveal` | `tr-` | Static Vite (`--base=/`) → `nginx:alpine` | http://textreveal-qa.localhost:8000 | http://textreveal-uat.localhost:8000 | http://textreveal-prod.localhost:8000 |
+| **`videoposter`** | `sites/videoposter` | `vp-` | Static Vite (`--base=/`) → `nginx:alpine` | http://videoposter-qa.localhost:8000 | — | http://videoposter-prod.localhost:8000 |
+| **`textreveal`** | `sites/textreveal` | `tr-` | Static Vite (`--base=/`) → `nginx:alpine` | — | — | http://textreveal-prod.localhost:8000 |
+| **`mask-animation`** | `sites/mask-animation` | `ma-` | Single HTML → `nginx:alpine` | http://mask-animation-qa.localhost:8000 | http://mask-animation-uat.localhost:8000 | http://mask-animation-prod.localhost:8000 |
 
 - Every environment runs **2 replicas** with `RollingUpdate` (`maxUnavailable: 0`, `maxSurge: 1`).
 - Every site Ingress also has an automatic **cert-manager** TLS cert served on **`https://<host>:8443`**.

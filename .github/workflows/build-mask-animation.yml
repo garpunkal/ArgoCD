@@ -1,0 +1,25 @@
+name: mask-animation (CI -> GHCR -> Kargo)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sites/mask-animation/**"
+      - "docker/mask-animation/**"
+      - ".github/workflows/build-mask-animation.yml"
+      - ".github/workflows/_build-and-push-template.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-and-push:
+    uses: ./.github/workflows/_build-and-push-template.yml
+    with:
+      image_name: mask-animation
+      context: .
+      dockerfile: ./docker/mask-animation/Dockerfile
+      tag_prefix: ma-
+      trivy_exit_code: "1"

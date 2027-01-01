@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+dist
+deployment
+docs
+scripts
+sites/garpunkal
+sites/wall-astro
+sites/videoposter
+sites/textreveal
+docker/garpunkal
+docker/wall-astro
+docker/videoposter
+docker/textreveal
+*.md

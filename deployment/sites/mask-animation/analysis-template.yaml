@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: http-smoke-test
+  namespace: mask-animation
+spec:
+  args:
+    - name: url
+  metrics:
+    - name: http-check
+      interval: 5s
+      count: 2
+      successCondition: result[0] == "200"
+      failureLimit: 1
+      provider:
+        job:
+          spec:
+            ttlSecondsAfterFinished: 60
+            backoffLimit: 1
+            template:
+              spec:
+                restartPolicy: Never
+                containers:
+                  - name: smoke-test
+                    image: curlimages/curl:8.11.1
+                    command:
+                      - sh
+                      - -c
+                      - |
+                        CODE=$(curl -s -o /dev/null -w "%{http_code}" "{{ args.url }}")
+                        echo "HTTP status from {{ args.url }}: $CODE"
+                        echo "$CODE"

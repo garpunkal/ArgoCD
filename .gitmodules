@@ -11,3 +11,6 @@
 [submodule "sites/textreveal"]
 	path = sites/textreveal
 	url = https://github.com/garpunkal/TextReveal.git
+[submodule "sites/mask-animation"]
+	path = sites/mask-animation
+	url = https://github.com/garpunkal/mask-animation.git
