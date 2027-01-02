@@ -4,11 +4,11 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/garpunkal/garpunkal-web
-  tag: gp-v1.0.11
+  tag: gp-v1.0.12
 
 
 ingress:
   host: garpunkal-uat.localhost
 
 kargo:
-  freight: e55ac7e0d6f0e2c4058c8e59860bb02f5526ab7a
+  freight: 04f8a8a6ab2127959f4a7aeca70a46406562dc56
