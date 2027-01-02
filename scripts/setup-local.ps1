@@ -161,6 +161,28 @@ if (Get-Command gh -ErrorAction SilentlyContinue) {
     }
 }
 
+# 7. Create Kargo GitHub webhook HMAC Secrets from gitignored .env.local (if configured)
+$envLocal = Join-Path $repoRoot ".env.local"
+$kargoWebhookSecret = $null
+if (Test-Path $envLocal) {
+    Get-Content $envLocal | ForEach-Object {
+        $line = $_.Trim()
+        if ($line -and -not $line.StartsWith("#") -and $line.StartsWith("KARGO_GITHUB_WEBHOOK_SECRET=")) {
+            $kargoWebhookSecret = ($line.Split("=", 2)[1]).Trim()
+        }
+    }
+}
+if ($kargoWebhookSecret) {
+    foreach ($ns in @("garpunkal-web", "wall-astro", "videoposter", "textreveal", "mask-animation")) {
+        Write-Host "Configuring Kargo kargo-github-webhook-secret in '$ns' from .env.local..." -ForegroundColor Cyan
+        kubectl create secret generic kargo-github-webhook-secret -n $ns `
+            --from-literal="secret=$kargoWebhookSecret" `
+            --dry-run=client -o yaml | kubectl apply -f -
+    }
+} else {
+    Write-Host "  (KARGO_GITHUB_WEBHOOK_SECRET not set in .env.local; skipping Kargo webhook Secret creation)" -ForegroundColor DarkYellow
+}
+
 Write-Host ""
 Write-Host "=========================================================" -ForegroundColor Green
 Write-Host " KubernetesSandbox is bootstrapped!" -ForegroundColor Green
