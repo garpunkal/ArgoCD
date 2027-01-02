@@ -4,10 +4,10 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/garpunkal/mask-animation
-  tag: ma-v1.0.3
+  tag: ma-v1.0.4
 
 ingress:
   host: mask-animation-prod.localhost
 
 kargo:
-  freight: e2845db27557fce70689d05ea2317a7dfb8a1e79
+  freight: c6704a704afd3ec1da2e3a962024e49ca1e6ccbe
