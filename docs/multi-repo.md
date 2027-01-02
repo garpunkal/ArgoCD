@@ -48,11 +48,13 @@ flowchart TB
 ## What Already Works Multi-Repo in `KubernetesSandbox`
 - **Argo CD `ApplicationSet`s:** each defines its own `repoURL`.
 - **Kargo `promote-site`:** already takes `vars.gitRepo` per site.
-- **Kargo `github-creds`:** scoped per Kargo Project namespace (each repo can use its own credentials).
-- **Pipelines dashboard (`extension.js`):** auto-discovers every app from `/api/v1/applications` regardless of repo.
+- **Kargo `github-creds` & `kargo-github-webhook-secret`:** scoped per Kargo Project namespace (each repo can use its own credentials and HMAC secret; `KARGO_GITHUB_WEBHOOK_SECRET` in `.env.local` bootstraps the shared default).
+- **Pipelines dashboard (`argocd-pipelines-extension`, submoduled at `deployment/local/argocd-extensions/pipelines`):** auto-discovers every app from `/api/v1/applications` and derives the Git repo URL (`spec.source(s).repoURL`) and GHCR owner/package (`ghcr.io/<owner>/<pkg>`) with config fallbacks.
+- **ngrok webhook sync (`scripts/start.ps1`):** loops over `$webhookRepos`.
+- **Webhook routing (`deployment/local/webhook-routes.yaml`):** forwards `/api/webhook` and `/github/` for any repo.
 - **Shared cluster stack:** Helm chart, Traefik, cert-manager, `NetworkPolicy`, and Infisical/ESO are all repo-agnostic.
 
-### 3 Small Spots to Generalize When Splitting Out
-1. **`extension.js`:** derive the Git repo URL from `app.spec.sources[0].repoURL` and the GHCR owner/package from the image string (`ghcr.io/<owner>/<pkg>`) instead of hardcoded `REPO_URL` / `GHCR_PKG_BASE`.
-2. **`scripts/start.ps1`:** loop over a list of repos when syncing ngrok webhook URLs instead of only `garpunkal/KubernetesSandbox`.
-3. **Argo CD webhook:** add one `/api/webhook` per GitOps repo (Kargo webhooks are already isolated per Project).
+### Checklist When Splitting Out a Repo
+1. **`scripts/start.ps1`:** add the new `owner/repo` to `$webhookRepos` so ngrok URL syncing updates it too.
+2. **`scripts/setup-local.ps1`:** update `github-creds`'s `repoURL` for that project namespace (currently defaults to `https://github.com/garpunkal/KubernetesSandbox.git` for all 5).
+3. **GitHub webhooks:** add an `/api/webhook` (Argo CD) on each new GitOps repo, plus the Kargo `/github/<hash>` webhook for that Project.
