@@ -8,7 +8,7 @@ docker/<name>/                       # Dockerfile (+ optional runtime proxy/entr
 .github/workflows/build-<name>.yml   # Calls _build-and-push-template.yml
 deployment/sites/<name>/
 ├── values.yaml                      # Site defaults layered onto deployment/common/helm/web-app
-├── values-qa.yaml                   # QA overrides (host, replicas, image tag, Vault path)
+├── values-qa.yaml                   # QA overrides (host, replicas, image tag, envColor, kargo.freight)
 ├── values-uat.yaml                  # UAT overrides
 ├── values-prod.yaml                 # PROD overrides
 ├── argocd-applicationset.yaml       # Generates <name>-{qa,uat,prod} Argo CD apps
@@ -102,14 +102,13 @@ After the first push creates the GHCR package, flip it from **Private → Public
 
 Copy `deployment/sites/wall-astro/` (for SSR) or `deployment/sites/garpunkal/` (for static) and replace the site name:
 
-1. **`values.yaml`** — container name/port, probe path, `extraEnv`, `externalSecret.data` (including `SHARED_KEY` from `secret/shared/api`), and `rollout.enabled: false` (set `true` on `values-prod.yaml` to turn on Argo Rollouts canary).
+1. **`values.yaml`** — container name/port, probe path, `extraEnv`, `secretStore` (`projectSlug` / `environmentSlug`), `externalSecret.data` (including `SHARED_KEY`), and `rollout.enabled: false` (set `true` on `values-prod.yaml` to turn on Argo Rollouts canary).
 2. **`values-{qa,uat,prod}.yaml`** — set:
-   - `envName`, `envColor` (`#f59e0b` QA / `#38bdf8` UAT / `#10b981` PROD)
+   - `envName`, `envColor` (`#10b981` QA / `#3b82f6` TEST / `#9333ea` UAT / `#f43f5e` PROD)
    - `replicaCount: 2`
    - `ingress.host: <name>-{qa,uat,prod}.localhost`
    - `image.repository: ghcr.io/<owner>/<name>`
    - `kargo.freight: ""` *(auto-updated by Kargo's `promote-site` task)*
-   - `vault.secretKeyPath: "<name>/{qa,uat,prod}"`
 3. **`argocd-applicationset.yaml`** — multi-source `ApplicationSet` combining `deployment/common/helm/web-app` with `$values/deployment/sites/<name>/values{,-{{.env}}}.yaml`.
 4. **`kargo-pipeline.yaml`** & **`analysis-template.yaml`** — separate Kargo `Project`, `ProjectConfig` (`qa` auto-promote), `Warehouse` (image-only regex matching `^<name>-...$`), and `qa → uat → prod` Stages pointing `yaml-update` to `./src/deployment/sites/<name>/values-${{ vars.env }}.yaml`.
 

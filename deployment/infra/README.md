@@ -6,14 +6,14 @@ Provisions the real **Azure / AKS** equivalent of the local `kind` sandbox:
 |----------|---------|
 | **AKS** (`1` system + `2` worker nodes) | OIDC Issuer & **Azure Workload Identity** enabled |
 | **ACR** (Basic, `adminUserEnabled: false`) | Private container registry with `AcrPull` RBAC assigned to AKS |
-| **Key Vault × 4** (`qa`, `uat`, `prod`, `shared`) | RBAC-enabled Key Vaults mirroring our per-env + shared Vault paths |
+| **Key Vault × 4** (`qa`, `uat`, `prod`, `shared`) | RBAC-enabled Key Vaults replacing local **Infisical Cloud** secrets on AKS |
 | **Managed Identity + Federated Credential** | Lets **ESO** read all 4 Key Vaults with **zero static secrets** |
 
 ## Files
 - `main.bicep` — core Azure resources and RBAC assignments
 - `main.bicepparam` — default parameters (`uksouth`, `Standard_D2s_v5`, 2 worker nodes)
 - `bootstrap-cluster.ps1` — installs `cert-manager`, `Argo CD`, `Kargo`, `ESO` (Workload Identity), `Stakater Reloader`, and `Traefik` via Helm
-- `azurekv-secretstores.yaml` — drop-in `ClusterSecretStore` manifests replacing local HashiCorp Vault
+- `azurekv-secretstores.yaml` — drop-in `ClusterSecretStore` manifests replacing local **Infisical Cloud** `SecretStore`
 
 ## Deploy
 

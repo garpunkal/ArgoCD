@@ -6,8 +6,6 @@ image:
   repository: ghcr.io/garpunkal/garpunkal-web
   tag: gp-v1.0.11
 
-vault:
-  secretKeyPath: "garpunkal/qa"
 
 ingress:
   host: garpunkal-qa.localhost

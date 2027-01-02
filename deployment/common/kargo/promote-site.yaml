@@ -1,4 +1,4 @@
-# Shared Kargo ClusterPromotionTask used by every site (garpunkal.dev, wall-astro, ...).
+# Shared Kargo ClusterPromotionTask used by every site.
 # Updates deployment/sites/<siteDir>/values-<env>.yaml in Git and pokes Argo CD.
 apiVersion: kargo.akuity.io/v1alpha1
 kind: ClusterPromotionTask

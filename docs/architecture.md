@@ -21,15 +21,15 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-    participant Vault as "Vault / Azure Key Vault"
+    participant SecProv as "Infisical Cloud / Azure Key Vault"
     participant ESO as "External Secrets Operator"
     participant Sec as "K8s Secret (garpunkal-secret)"
     participant Rel as "Stakater Reloader"
-    participant Pods as "App Pods (qa / uat / prod / api)"
+    participant Pods as "App Pods (qa / test / uat / prod)"
 
-    Vault->>Vault: Key rotated (single env or shared)
+    SecProv->>SecProv: Key rotated (single env or shared)
     loop Every refreshInterval (10s demo / 1m-1h prod)
-        ESO->>Vault: Fetch latest secret value
+        ESO->>SecProv: Fetch latest secret value
     end
     ESO->>Sec: Update K8s Secret
     Rel-->>Sec: Detects Secret change
@@ -89,7 +89,7 @@ In real AKS teams, **you still use Azure DevOps (or GitHub Actions) for CI**, an
 | `ghcr.io/garpunkal/garpunkal-web` | Azure Container Registry (ACR) |
 | Infisical Cloud (free tier) | Azure Key Vault |
 | `infisical-auth` Secret | Azure Workload Identity |
-| `ExternalSecret` (`vault`, `10s` demo) | `ExternalSecret` (`azurekv`, typically `1m`–`1h` in prod) |
+| `ExternalSecret` (`infisical`, `10s` demo) | `ExternalSecret` (`azurekv`, typically `1m`–`1h` in prod) |
 | Stakater Reloader | Stakater Reloader *(same — optional for apps using Key Vault SDK directly)* |
 | Traefik Ingress | Traefik / NGINX / App Gateway for Containers |
 | Argo CD `ApplicationSet` + Kargo | Argo CD `ApplicationSet` + Kargo *(Entra ID SSO + group RBAC)* |

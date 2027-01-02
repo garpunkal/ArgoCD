@@ -9,8 +9,6 @@ image:
 ingress:
   host: wall-uat.localhost
 
-vault:
-  secretKeyPath: "wall-astro/uat"
 
 kargo:
   freight: 556c34103e0fb64ad3e2be8179d22c7d3a9430b5

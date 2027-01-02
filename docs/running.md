@@ -6,7 +6,7 @@
 powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ```
 
-Checks that Docker/Kubernetes is reachable, applies the local dev Vault auto-seeder, prints all URLs, forwards **Argo CD**, **Kargo**, and **Traefik**, starts **ngrok** hidden in the background (so it won't clear your terminal, and reuses an existing tunnel if one is already running on port `8000`), updates the GitHub webhooks, and stops the processes it started cleanly on `Ctrl+C`.
+Checks that Docker/Kubernetes is reachable, creates the `infisical-auth` Secret from gitignored `.env.local` (for **Infisical Cloud + ESO**), prints all URLs, forwards **Argo CD**, **Kargo**, and **Traefik**, starts **ngrok** hidden in the background (so it won't clear your terminal, and reuses an existing tunnel if one is already running on port `8000`), updates the GitHub webhooks, and stops the processes it started cleanly on `Ctrl+C`.
 
 ## Master URL List
 
