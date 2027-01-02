@@ -1,6 +1,6 @@
 # Argo CD Custom UI Extensions & Theme
 
-This folder mounts the standalone zero-build-step React extension submoduled from **[garpunkal/argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension)** (currently pinned to **[`v1.1.1`](https://github.com/garpunkal/argocd-pipelines-extension/releases/tag/v1.1.1)**), the official **Argo Rollouts UI extension**, and a native **`Light` / `Dark`** sidebar switcher on top of Argo CD — with zero extra pods or backend services.
+This folder mounts the standalone Vite-bundled React extension submoduled from **[garpunkal/argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension)** (currently pinned to **[`v2.0.0`](https://github.com/garpunkal/argocd-pipelines-extension/releases/tag/v2.0.0)**), the official **Argo Rollouts UI extension**, and a native **`Light` / `Dark`** sidebar switcher on top of Argo CD — with zero extra pods or backend services.
 
 ## What's Included
 
@@ -37,9 +37,9 @@ All 5 sites use consistent prefixes (`gp-`, `wall-`, `vp-`, `tr-`, `ma-`) so ima
 ## Applying / Updating Locally
 
 ```powershell
-# 1. Update the ConfigMap from extension.js
+# 1. Update the ConfigMap from dist/extension.js
 kubectl create configmap argocd-env-matrix-extension -n argocd `
-  --from-file=extension.js=deployment/local/argocd-extensions/env-matrix/extension.js `
+  --from-file=extension.js=deployment/local/argocd-extensions/env-matrix/dist/extension.js `
   --dry-run=client -o yaml | kubectl apply -f -
 
 # 2. Apply Helm values (theme + extension mount + rollout-extension)
