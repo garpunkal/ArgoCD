@@ -1,6 +1,6 @@
 # Argo CD Custom UI Extensions & Theme
 
-This folder mounts the standalone Vite-bundled React extension submoduled from **[garpunkal/argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension)** (currently pinned to **[`v2.1.0`](https://github.com/garpunkal/argocd-pipelines-extension/releases/tag/v2.1.0)**), the official **Argo Rollouts UI extension**, and a native **`Light` / `Dark`** sidebar switcher on top of Argo CD — with zero extra pods or backend services.
+This folder mounts the standalone Vite + Tailwind CSS v4 React extension submoduled from **[garpunkal/argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension)** (currently pinned to **[`v2.2.0`](https://github.com/garpunkal/argocd-pipelines-extension/releases/tag/v2.2.0)**), the official **Argo Rollouts UI extension**, and a native **`Light` / `Dark`** sidebar switcher on top of Argo CD — with zero extra pods or backend services.
 
 ## What's Included
 
