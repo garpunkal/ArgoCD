@@ -39,7 +39,7 @@ All 5 sites use consistent prefixes (`gp-`, `wall-`, `vp-`, `tr-`, `ma-`) so ima
 ```powershell
 # 1. Update the ConfigMap from dist/extension.js
 kubectl create configmap argocd-env-matrix-extension -n argocd `
-  --from-file=extension.js=deployment/local/argocd-extensions/env-matrix/dist/extension.js `
+  --from-file=extension.js=deployment/local/argocd-extensions/pipelines/dist/extension.js `
   --dry-run=client -o yaml | kubectl apply -f -
 
 # 2. Apply Helm values (theme + extension mount + rollout-extension)

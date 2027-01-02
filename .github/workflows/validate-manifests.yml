@@ -54,7 +54,7 @@ jobs:
           set -e
           node --check docker/wall-astro/badge-proxy.mjs
           # argocd-pipelines-extension is validated in its own repo (check.yml)
-          if [ -f deployment/local/argocd-extensions/env-matrix/dist/extension.js ]; then
-            node --check deployment/local/argocd-extensions/env-matrix/dist/extension.js
+          if [ -f deployment/local/argocd-extensions/pipelines/dist/extension.js ]; then
+            node --check deployment/local/argocd-extensions/pipelines/dist/extension.js
           fi
           echo "All JS syntax checks passed!"

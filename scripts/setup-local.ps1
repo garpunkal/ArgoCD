@@ -60,7 +60,7 @@ helm upgrade --install cert-manager jetstack/cert-manager `
 
 Write-Host "2/7 Installing Argo CD + custom Pipelines extension..." -ForegroundColor Cyan
 kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
-$extPath = Join-Path $deployRoot "local\argocd-extensions\env-matrix\dist\extension.js"
+$extPath = Join-Path $deployRoot "local\argocd-extensions\pipelines\dist\extension.js"
 if (-not (Test-Path $extPath)) {
     Write-Error "Extension not found at $extPath (check argocd-pipelines-extension submodule)."
     exit 1

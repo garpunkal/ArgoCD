@@ -1,6 +1,6 @@
 # Custom Argo CD Pipelines Dashboard
 
-A Vite + Tailwind CSS v4 (preflight-free, `dp:`-prefixed) React extension ([dist/extension.js](../deployment/local/argocd-extensions/env-matrix/dist/extension.js) — submoduled from [garpunkal/argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension) @ [`v2.3.0`](https://github.com/garpunkal/argocd-pipelines-extension/releases/tag/v2.3.0)) mounted directly into Argo CD with **zero extra pods or tokens**, pinned at the top of the left sidebar as **`Pipelines`** (`/env-matrix`).
+A Vite + Tailwind CSS v4 (preflight-free, `dp:`-prefixed) React extension ([dist/extension.js](../deployment/local/argocd-extensions/pipelines/dist/extension.js) — submoduled from [garpunkal/argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension) @ [`v2.3.0`](https://github.com/garpunkal/argocd-pipelines-extension/releases/tag/v2.3.0)) mounted directly into Argo CD with **zero extra pods or tokens**, pinned at the top of the left sidebar as **`Pipelines`** (`/env-matrix`).
 
 ## Features
 

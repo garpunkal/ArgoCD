@@ -107,20 +107,25 @@ if (Get-Command ngrok -ErrorAction SilentlyContinue) {
     if ($ngrokUrl) {
         Write-Host "  Webhook Tunnel    : $ngrokUrl" -ForegroundColor Magenta
         if (Get-Command gh -ErrorAction SilentlyContinue) {
+            # Repos to sync ngrok webhook URLs for (add new GitOps/app repos here when splitting out)
+            $webhookRepos = @("garpunkal/KubernetesSandbox")
             # Dynamically look up GitHub webhook IDs by path (no hardcoded hook IDs!)
-            $hooks = gh api repos/garpunkal/KubernetesSandbox/hooks 2>$null | ConvertFrom-Json
             $targets = @(@{ Name = "Argo CD"; Path = "/api/webhook" })
             $kargoProjects = kubectl get projectconfig -A -o json 2>$null | ConvertFrom-Json
             foreach ($pc in $kargoProjects.items) {
                 $p = $pc.status.webhookReceivers[0].path
                 if ($p) { $targets += @{ Name = "Kargo ($($pc.metadata.name))"; Path = $p } }
             }
-            foreach ($t in $targets) {
-                $hook = $hooks | Where-Object { $_.config.url -like "*$($t.Path)" } | Select-Object -First 1
-                if ($hook) {
-                    $newUrl = "$ngrokUrl$($t.Path)"
-                    gh api -X PATCH "repos/garpunkal/KubernetesSandbox/hooks/$($hook.id)/config" -f url="$newUrl" --silent 2>$null
-                    Write-Host ("  {0,-20}: {1} (updated)" -f $t.Name, $newUrl) -ForegroundColor DarkMagenta
+            foreach ($repo in $webhookRepos) {
+                $hooks = gh api "repos/$repo/hooks" 2>$null | ConvertFrom-Json
+                if (-not $hooks) { continue }
+                foreach ($t in $targets) {
+                    $hook = $hooks | Where-Object { $_.config.url -like "*$($t.Path)" } | Select-Object -First 1
+                    if ($hook) {
+                        $newUrl = "$ngrokUrl$($t.Path)"
+                        gh api -X PATCH "repos/$repo/hooks/$($hook.id)/config" -f url="$newUrl" --silent 2>$null
+                        Write-Host ("  {0,-20}: {1} (updated, {2})" -f $t.Name, $newUrl, $repo) -ForegroundColor DarkMagenta
+                    }
                 }
             }
         }
