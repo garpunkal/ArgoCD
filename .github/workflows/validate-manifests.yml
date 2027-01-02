@@ -49,9 +49,12 @@ jobs:
           done
           echo "All Helm renders passed!"
 
-      - name: Syntax-check JS runtime wrappers & Argo CD extensions
+      - name: Syntax-check JS runtime wrappers
         run: |
           set -e
           node --check docker/wall-astro/badge-proxy.mjs
-          node --check deployment/local/argocd-extensions/env-matrix/extension.js
+          # argocd-pipelines-extension is validated in its own repo (check.yml)
+          if [ -f deployment/local/argocd-extensions/env-matrix/extension.js ]; then
+            node --check deployment/local/argocd-extensions/env-matrix/extension.js
+          fi
           echo "All JS syntax checks passed!"
