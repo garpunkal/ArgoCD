@@ -4,10 +4,10 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/garpunkal/textreveal
-  tag: tr-v1.0.9
+  tag: tr-v1.0.10
 
 ingress:
   host: textreveal-prod.localhost
 
 kargo:
-  freight: 687e5e2cd40f7277546fba296111d9d7c8bd5553
+  freight: 4b7afe59ebae7c9cf8165b75d75438d0466bcee9
