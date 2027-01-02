@@ -39,18 +39,18 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1        # Port-forwa
 
 | Guide | What's Inside |
 |-------|---------------|
-| **[Custom Argo CD Pipelines Dashboard](docs/pipelines-dashboard.md)** | Kargo-style Pipelines view (`/env-matrix`), `Health` / `Sync` / `Operation` tables, Light/Dark switcher, `Secrets Status` & `Release & Security` tabs, and screenshots |
-| **[Hosted Sites & Webhooks](docs/sites.md)** | All 5 sites, URLs, tag prefixes, stacks, and GitHub webhook IDs |
-| **[Security & Secrets](docs/security.md)** | Trivy CVE gating, Infisical Cloud + ESO flow, cert-manager TLS, `NetworkPolicy`, Dependabot |
-| **[Argo CD Extension Setup](deployment/local/argocd-extensions/README.md)** | Submodule pinning (`v1.0.0`), ConfigMap updates, Helm values & Rollouts ext |
-| **[Adding a New Site](docs/adding-a-site.md)** | Manual guide + [`add-sandbox-site`](.agents/skills/add-sandbox-site/SKILL.md) skill |
 | **[Setup](docs/setup.md)** | Prerequisites, local manifests, and cluster setup order |
 | **[Running Locally](docs/running.md)** | Launcher, Master URL List, secret rotation, and Docker restart tips |
-| **[5-Minute Live Demo](docs/demo.md)** | Step-by-step demo script and UI screenshots |
+| **[Hosted Sites & Webhooks](docs/sites.md)** | All 5 sites, URLs, tag prefixes, stacks, and GitHub webhook IDs |
 | **[Architecture & AKS Comparison](docs/architecture.md)** | Diagrams, ADO comparison, approvals, Freight retention, and AKS mapping |
+| **[Security & Secrets](docs/security.md)** | Trivy CVE gating, Infisical Cloud + ESO flow, cert-manager TLS, `NetworkPolicy`, Dependabot |
+| **[Custom Argo CD Pipelines Dashboard](docs/pipelines-dashboard.md)** | Kargo-style Pipelines view (`/env-matrix`), `Health` / `Sync` / `Operation` tables, Light/Dark switcher, `Secrets Status` & `Release & Security` tabs, and screenshots |
+| **[Argo CD Extension Setup](deployment/local/argocd-extensions/README.md)** | Submodule pinning (`v1.0.0`), ConfigMap updates, Helm values & Rollouts ext |
+| **[Adding a New Site](docs/adding-a-site.md)** | Manual guide + [`add-sandbox-site`](.agents/skills/add-sandbox-site/SKILL.md) skill |
+| **[5-Minute Live Demo](docs/demo.md)** | Step-by-step demo script and UI screenshots |
 | **[Multi-Repo Split](docs/multi-repo.md)** | Scaling beyond one repo: App Repos vs Platform Repo, OCI charts, and where `values-*.yaml` live |
-| **[Tools & Links](docs/links.md)** | Official documentation links for every tool used |
 | **[Azure Bicep (`deployment/infra/`)](deployment/infra/README.md)** | Bicep templates for AKS, ACR, Key Vaults, Workload Identity, and Helm bootstrap |
+| **[Tools & Links](docs/links.md)** | Official documentation links for every tool used |
 
 ---
 
