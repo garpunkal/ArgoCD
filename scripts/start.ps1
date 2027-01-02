@@ -43,7 +43,7 @@ kubectl rollout status deployment/kargo-api -n kargo --timeout=90s | Out-Null
 kubectl rollout status deployment/traefik -n traefik --timeout=90s | Out-Null
 
 Write-Host "Starting port-forwards..." -ForegroundColor Cyan
-Write-Host "  Argo CD           : https://localhost:8080  (admin / admin)" -ForegroundColor Green
+Write-Host "  Argo CD           : http://localhost:8080  (admin / admin)" -ForegroundColor Green
 Write-Host "  Kargo             : http://localhost:8088  (admin / admin)" -ForegroundColor Green
 Write-Host "  Traefik Dashboard : http://localhost:9000/dashboard/" -ForegroundColor Green
 Write-Host "  garpunkal QA      : http://garpunkal-qa.localhost:8000" -ForegroundColor Yellow
@@ -65,7 +65,7 @@ function Test-PortInUse($port) {
 
 $procs = @()
 if (-not (Test-PortInUse 8080)) {
-    $procs += Start-Process -PassThru -NoNewWindow kubectl -ArgumentList "port-forward", "svc/argocd-server", "-n", "argocd", "8080:443"
+    $procs += Start-Process -PassThru -NoNewWindow kubectl -ArgumentList "port-forward", "svc/argocd-server", "-n", "argocd", "8080:80"
 } else {
     Write-Host "  (port 8080 already listening, skipping Argo CD port-forward)" -ForegroundColor DarkGray
 }
@@ -113,8 +113,10 @@ if (Get-Command ngrok -ErrorAction SilentlyContinue) {
             $targets = @(@{ Name = "Argo CD"; Path = "/api/webhook" })
             $kargoProjects = kubectl get projectconfig -A -o json 2>$null | ConvertFrom-Json
             foreach ($pc in $kargoProjects.items) {
-                $p = $pc.status.webhookReceivers[0].path
-                if ($p) { $targets += @{ Name = "Kargo ($($pc.metadata.name))"; Path = $p } }
+                if ($pc.status -and $pc.status.webhookReceivers -and $pc.status.webhookReceivers.Count -gt 0) {
+                    $p = $pc.status.webhookReceivers[0].path
+                    if ($p) { $targets += @{ Name = "Kargo ($($pc.metadata.name))"; Path = $p } }
+                }
             }
             foreach ($repo in $webhookRepos) {
                 $hooks = gh api "repos/$repo/hooks" 2>$null | ConvertFrom-Json

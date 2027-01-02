@@ -7,7 +7,7 @@ configs:
     # Fast polling for local demo (typically 180s + GitHub/ADO webhooks in prod)
     timeout.reconciliation: "30s"
   params:
-    server.insecure: false
+    server.insecure: true
   # Base layout/status rules (Light / Dark / Black palette is injected dynamically by extension.js)
   styles: |
     .sidebar__nav-container,

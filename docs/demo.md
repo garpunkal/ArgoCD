@@ -30,7 +30,7 @@ Point out the floating **info badge** (bottom-right):
 4. Click **Promote** on **`uat`**, then **`prod`** in Kargo — zero rebuild, exact same image digest!
 
 ### 3. Show GitOps & Drift Healing (Argo CD)
-Open **https://localhost:8080** to show the resource tree, **`Synced` / `Healthy`** status, and ReplicaSet rollback history (`revisionHistoryLimit: 3`).
+Open **http://localhost:8080** to show the resource tree, **`Synced` / `Healthy`** status, and ReplicaSet rollback history (`revisionHistoryLimit: 3`).
 
 - *Drift demo:* run `kubectl scale deployment garpunkal-prod -n garpunkal-prod --replicas=6` and watch Argo CD automatically revert it back to `4`.
 

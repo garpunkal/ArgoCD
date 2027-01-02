@@ -21,7 +21,7 @@ Check metadata and build config via `gh` (without cloning first):
 - Visibility, default branch, description: `gh repo view <owner>/<repo> --json name,visibility,defaultBranchRef,description`
 - Check root and `src/` for `package.json`, `astro.config.*`, `vite.config.*`, `render.yaml`, or `README.md`.
 - Identify:
-  - **Static site** (e.g., Astro static, Vite) → serve `dist/` with `nginx:alpine`.
+  - **Static site** (e.g., Astro static, Vite) → serve `dist/` with `httpd:alpine`.
   - **SSR Node.js app** (e.g., `@astrojs/node` standalone) → multi-stage `node:22-slim` runtime.
   - **Non-root `base:` path** (e.g., Vite GitHub Pages config) → pass `--base=/` at build time in the Dockerfile.
   - **Optional API keys** → add to Infisical Cloud (`dev`) and `externalSecret.data`.
@@ -32,7 +32,7 @@ Check metadata and build config via `gh` (without cloning first):
 - Create `docker/<name>/Dockerfile` (always `context: .` when copying from `sites/<name>/` and `docker/<name>/`).
 - Create `docker/<name>/Dockerfile.dockerignore` excluding `.git`, `node_modules`, `dist`, other sites, `deployment`, `docs`, `scripts`, `.github`, `*.md`.
 - Add runtime env badge wrapper (never editing the upstream repo):
-  - Static (`nginx:alpine`): `docker/<name>/entrypoint.sh` (strip CRLF with `sed -i 's/\r$//'`), exposing `/env-badge.js` and `/shared-key.json` (with `Access-Control-Allow-Origin: *`).
+  - Static (`httpd:alpine`): `docker/<name>/entrypoint.sh` (strip CRLF with `sed -i 's/\r$//'`), exposing `/env-badge.js` and `/shared-key.json` (with `Access-Control-Allow-Origin: *`).
   - SSR (Node): `docker/<name>/badge-proxy.mjs` proxying internal port → public port, injecting `/env-badge.js` into `text/html` and serving `/shared-key.json`.
 
 ### 3. Add CI Workflow Calling the Shared Template

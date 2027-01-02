@@ -31,7 +31,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-local.ps1  # Fresh clon
 powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1        # Port-forwards, ngrok, secrets & webhooks
 ```
 
-- **Argo CD:** https://localhost:8080 (`admin` / `admin`)
+- **Argo CD:** http://localhost:8080 (`admin` / `admin`)
 - **Kargo:** http://localhost:8088 (`admin` / `admin`)
 - **Traefik:** http://localhost:9000/dashboard/
 

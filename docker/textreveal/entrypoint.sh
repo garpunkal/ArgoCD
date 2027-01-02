@@ -13,29 +13,22 @@ POD_NAME="$(hostname)"
 STARTED_AT="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
 DEMO_MSG="$(tr -d '\r\n' < /message.txt 2>/dev/null | sed "s/'/\\\\'/g" || echo '')"
 
-cat <<EOF > /usr/share/nginx/html/shared-key.json
+cat <<EOF > /usr/local/apache2/htdocs/shared-key.json
 {"sharedKey":"${SHARED_KEY}","pod":"${POD_NAME}","env":"${ENV_NAME}","startedAt":"${STARTED_AT}"}
 EOF
 
-cat <<'EOF' > /etc/nginx/conf.d/default.conf
-server {
-    listen 80;
-    server_name _;
-    root /usr/share/nginx/html;
-    index index.html;
-
-    location = /shared-key.json {
-        add_header Access-Control-Allow-Origin "*" always;
-        add_header Cache-Control "no-store" always;
-    }
-
-    location / {
-        try_files $uri $uri/ =404;
-    }
-}
+sed -i 's/^#LoadModule headers_module/LoadModule headers_module/' /usr/local/apache2/conf/httpd.conf
+cat <<'EOF' > /usr/local/apache2/conf/extra/sandbox-headers.conf
+<Location "/shared-key.json">
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Cache-Control "no-store"
+</Location>
 EOF
+if ! grep -q "sandbox-headers.conf" /usr/local/apache2/conf/httpd.conf; then
+  printf '\nInclude conf/extra/sandbox-headers.conf\n' >> /usr/local/apache2/conf/httpd.conf
+fi
 
-cat <<EOF > /usr/share/nginx/html/env-badge.js
+cat <<EOF > /usr/local/apache2/htdocs/env-badge.js
 (function () {
   if (document.getElementById("argocd-env-badge")) return;
   var myKey = "${SHARED_KEY}";
@@ -102,11 +95,11 @@ cat <<EOF > /usr/share/nginx/html/env-badge.js
 })();
 EOF
 
-INDEX="/usr/share/nginx/html/index.html"
+INDEX="/usr/local/apache2/htdocs/index.html"
 if [ -f "$INDEX" ]; then
   if ! grep -q "env-badge.js" "$INDEX"; then
     printf '\n<script src="/env-badge.js?t=%s"></script>\n' "$(date +%s)" >> "$INDEX"
   fi
 fi
 
-exec nginx -g "daemon off;"
+exec httpd-foreground

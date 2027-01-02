@@ -58,7 +58,12 @@ helm upgrade --install cert-manager jetstack/cert-manager `
     --namespace cert-manager --create-namespace `
     --set crds.enabled=true --wait --timeout 5m
 
-Write-Host "2/7 Installing Argo CD + custom Pipelines extension..." -ForegroundColor Cyan
+# Generate local bcrypt hash for admin/admin (shared by Argo CD and Kargo)
+Write-Host "Generating local admin/admin bcrypt hash..." -ForegroundColor Cyan
+$line = docker run --rm httpd:alpine htpasswd -bnBC 10 u admin
+$hash = ($line -split ':')[1].Trim() -replace '^\$2y\$', '$2a$'
+
+Write-Host "2/7 Installing Argo CD + custom Pipelines extension (local admin/admin)..." -ForegroundColor Cyan
 kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
 $extPath = Join-Path $deployRoot "local\argocd-extensions\pipelines\dist\extension.js"
 if (-not (Test-Path $extPath)) {
@@ -72,6 +77,17 @@ helm upgrade --install argocd argo/argo-cd `
     --namespace argocd --create-namespace `
     -f (Join-Path $deployRoot "local\argocd-values.yaml") `
     --wait --timeout 5m
+$argoAdminPatch = "$env:TEMP\argocd-admin-patch.json"
+$mtime = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+@{
+    stringData = @{
+        "admin.password"      = $hash
+        "admin.passwordMtime" = $mtime
+    }
+} | ConvertTo-Json -Depth 3 | Set-Content $argoAdminPatch -Encoding ascii
+kubectl -n argocd patch secret argocd-secret --type merge --patch-file $argoAdminPatch | Out-Null
+Remove-Item $argoAdminPatch -Force -ErrorAction SilentlyContinue
+kubectl -n argocd delete secret argocd-initial-admin-secret --ignore-not-found | Out-Null
 
 Write-Host "3/7 Installing Argo Rollouts (for Kargo AnalysisTemplate verification)..." -ForegroundColor Cyan
 helm upgrade --install argo-rollouts argo/argo-rollouts `
@@ -79,8 +95,6 @@ helm upgrade --install argo-rollouts argo/argo-rollouts `
     --wait --timeout 4m
 
 Write-Host "4/7 Installing Kargo (local admin/admin)..." -ForegroundColor Cyan
-$line = docker run --rm httpd:alpine htpasswd -bnBC 10 u admin
-$hash = ($line -split ':')[1].Trim() -replace '^\$2y\$', '$2a$'
 $signingKey = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 32 | ForEach-Object { [char]$_ })
 $kargoVals = "$env:TEMP\kargo-local-values.yaml"
 @"

@@ -142,4 +142,4 @@ kubectl -n <name> create secret generic github-creds `
 
 Finally:
 - Add the new URLs (`http://<name>-{qa,uat,prod}.localhost:8000`) to `scripts/start.ps1`, `README.md`, and `docs/running.md`.
-- Verify in **Argo CD** (`https://localhost:8080`), **Kargo** (`http://localhost:8088`), and your browser!
+- Verify in **Argo CD** (`http://localhost:8080`), **Kargo** (`http://localhost:8088`), and your browser!
