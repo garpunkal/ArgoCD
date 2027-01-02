@@ -45,7 +45,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1        # Port-forwa
 | **[Architecture & AKS Comparison](docs/architecture.md)** | Diagrams, ADO comparison, approvals, Freight retention, and AKS mapping |
 | **[Security & Secrets](docs/security.md)** | Trivy CVE gating, Infisical Cloud + ESO flow, cert-manager TLS, `NetworkPolicy`, Dependabot |
 | **[Custom Argo CD Pipelines Dashboard](docs/pipelines-dashboard.md)** | Kargo-style Pipelines view (`/env-matrix`), `Health` / `Sync` / `Operation` tables, Light/Dark switcher, `Secrets Status` & `Release & Security` tabs, and screenshots |
-| **[Argo CD Extension Setup](deployment/local/argocd-extensions/README.md)** | Submodule pinning (`v1.0.0`), ConfigMap updates, Helm values & Rollouts ext |
+| **[Argo CD Extension Setup](deployment/local/argocd-extensions/README.md)** | Submodule pinning (`v1.1.0`), ConfigMap updates, Helm values & Rollouts ext |
 | **[Adding a New Site](docs/adding-a-site.md)** | Manual guide + [`add-sandbox-site`](.agents/skills/add-sandbox-site/SKILL.md) skill |
 | **[5-Minute Live Demo](docs/demo.md)** | Step-by-step demo script and UI screenshots |
 | **[Multi-Repo Split](docs/multi-repo.md)** | Scaling beyond one repo: App Repos vs Platform Repo, OCI charts, and where `values-*.yaml` live |

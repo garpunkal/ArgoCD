@@ -5,7 +5,7 @@ Curated references for every repo, tool, and Azure equivalent actually used in *
 ## Project Repositories
 
 ### Extensions & Platform
-- **[argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension)** (`v1.0.0`) — standalone zero-build Argo CD UI extension submoduled into this repo
+- **[argocd-pipelines-extension](https://github.com/garpunkal/argocd-pipelines-extension)** (`v1.1.0`) — standalone zero-build Argo CD UI extension submoduled into this repo
 - **[KubernetesSandbox](https://github.com/garpunkal/KubernetesSandbox)** — this platform repo (Helm, Argo CD, Kargo, CI/CD, Bicep, docs)
 
 ### Hosted Sites (Read-Only Submodules)
